@@ -1,0 +1,314 @@
+[
+  {
+    "row": 1,
+    "connectiveType": "negation",
+    "difficulty": 1,
+    "formula": "¬p",
+    "variableAssignment": {
+      "p": true
+    },
+    "claimedCorrectValue": false
+  },
+  {
+    "row": 2,
+    "connectiveType": "negation",
+    "difficulty": 1,
+    "formula": "¬p",
+    "variableAssignment": {
+      "p": false
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 3,
+    "connectiveType": "negation",
+    "difficulty": 1,
+    "formula": "¬q",
+    "variableAssignment": {
+      "q": true
+    },
+    "claimedCorrectValue": false
+  },
+  {
+    "row": 4,
+    "connectiveType": "negation",
+    "difficulty": 2,
+    "formula": "¬¬p",
+    "variableAssignment": {
+      "p": true
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 5,
+    "connectiveType": "negation",
+    "difficulty": 2,
+    "formula": "¬(p∧q)",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 6,
+    "connectiveType": "negation",
+    "difficulty": 3,
+    "formula": "¬(p∧q∧r)",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": false
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 7,
+    "connectiveType": "negation",
+    "difficulty": 3,
+    "formula": "¬¬¬¬p",
+    "variableAssignment": {
+      "p": true
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 8,
+    "connectiveType": "conjunction",
+    "difficulty": 2,
+    "formula": "p∧q",
+    "variableAssignment": {
+      "p": true,
+      "q": true
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 9,
+    "connectiveType": "conjunction",
+    "difficulty": 2,
+    "formula": "p∧q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": false
+  },
+  {
+    "row": 10,
+    "connectiveType": "conjunction",
+    "difficulty": 2,
+    "formula": "p∧¬q",
+    "variableAssignment": {
+      "p": true,
+      "q": true
+    },
+    "claimedCorrectValue": false
+  },
+  {
+    "row": 11,
+    "connectiveType": "conjunction",
+    "difficulty": 3,
+    "formula": "p∧q∧r",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": true
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 12,
+    "connectiveType": "conjunction",
+    "difficulty": 3,
+    "formula": "p∧q∧r",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": false
+    },
+    "claimedCorrectValue": false
+  },
+  {
+    "row": 13,
+    "connectiveType": "disjunction",
+    "difficulty": 2,
+    "formula": "p∨q",
+    "variableAssignment": {
+      "p": false,
+      "q": false
+    },
+    "claimedCorrectValue": false
+  },
+  {
+    "row": 14,
+    "connectiveType": "disjunction",
+    "difficulty": 2,
+    "formula": "p∨q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 15,
+    "connectiveType": "disjunction",
+    "difficulty": 2,
+    "formula": "p∨¬q",
+    "variableAssignment": {
+      "p": false,
+      "q": false
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 16,
+    "connectiveType": "disjunction",
+    "difficulty": 3,
+    "formula": "p∨q∨r",
+    "variableAssignment": {
+      "p": false,
+      "q": false,
+      "r": false
+    },
+    "claimedCorrectValue": false
+  },
+  {
+    "row": 17,
+    "connectiveType": "disjunction",
+    "difficulty": 3,
+    "formula": "p∨q∨r",
+    "variableAssignment": {
+      "p": false,
+      "q": false,
+      "r": true
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 18,
+    "connectiveType": "implication",
+    "difficulty": 2,
+    "formula": "p→q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": false
+  },
+  {
+    "row": 19,
+    "connectiveType": "implication",
+    "difficulty": 2,
+    "formula": "p→q",
+    "variableAssignment": {
+      "p": true,
+      "q": true
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 20,
+    "connectiveType": "implication",
+    "difficulty": 2,
+    "formula": "p→q",
+    "variableAssignment": {
+      "p": false,
+      "q": true
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 21,
+    "connectiveType": "implication",
+    "difficulty": 2,
+    "formula": "¬p→q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 22,
+    "connectiveType": "implication",
+    "difficulty": 3,
+    "formula": "p→(q∧r)",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": false
+    },
+    "claimedCorrectValue": false
+  },
+  {
+    "row": 23,
+    "connectiveType": "implication",
+    "difficulty": 3,
+    "formula": "(p∧q)→r",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": true
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 24,
+    "connectiveType": "biconditional",
+    "difficulty": 2,
+    "formula": "p↔q",
+    "variableAssignment": {
+      "p": true,
+      "q": true
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 25,
+    "connectiveType": "biconditional",
+    "difficulty": 2,
+    "formula": "p↔q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": false
+  },
+  {
+    "row": 26,
+    "connectiveType": "biconditional",
+    "difficulty": 2,
+    "formula": "¬p↔q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 27,
+    "connectiveType": "biconditional",
+    "difficulty": 3,
+    "formula": "p↔(q∧r)",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": true
+    },
+    "claimedCorrectValue": true
+  },
+  {
+    "row": 28,
+    "connectiveType": "biconditional",
+    "difficulty": 3,
+    "formula": "(p∨q)↔r",
+    "variableAssignment": {
+      "p": false,
+      "q": false,
+      "r": false
+    },
+    "claimedCorrectValue": true
+  }
+]

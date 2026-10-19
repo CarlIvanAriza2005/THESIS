@@ -1,0 +1,67 @@
+[
+  {
+    "identifier": "NEG_FALSE_NOT_INVERTED",
+    "assignment": {
+      "q": false
+    },
+    "milliseconds": 2658,
+    "attempts": 1,
+    "wordCount": 28,
+    "explanation": "You evaluated ¬q with q = false; the observed value was false, but ¬q is true. Check that negation flips false to true; adjust your final value accordingly."
+  },
+  {
+    "identifier": "AND_ALL_TRUE_REJECTED",
+    "assignment": {
+      "p": true,
+      "q": true
+    },
+    "milliseconds": 2587,
+    "attempts": 1,
+    "wordCount": 31,
+    "explanation": "With p true and q true, the conjunction (p ∧ q) evaluates to true; you answered false while the correct value is true. Recheck that AND requires every operand be true."
+  },
+  {
+    "identifier": "OR_TRUE_OPERAND_REJECTED",
+    "assignment": {
+      "p": false,
+      "q": true
+    },
+    "milliseconds": 2587,
+    "attempts": 1,
+    "wordCount": 32,
+    "explanation": "With p false and q true, the operands were false and true; you gave (p ∨ q) as false, but the correct value is true. Check that OR accepts any true operand."
+  },
+  {
+    "identifier": "OR_ALL_FALSE_ACCEPTED",
+    "assignment": {
+      "p": false,
+      "q": false
+    },
+    "milliseconds": 2575,
+    "attempts": 1,
+    "wordCount": 25,
+    "explanation": "With p false and q false, p ∨ q evaluates to false, but you gave true. Re-evaluate using inclusive OR; adjust this single result accordingly."
+  },
+  {
+    "identifier": "IMP_TRUE_CASE_REJECTED",
+    "assignment": {
+      "p": false,
+      "q": true
+    },
+    "milliseconds": 3043,
+    "attempts": 1,
+    "wordCount": 33,
+    "explanation": "With p false and q true, p → q evaluates to true. You gave false as the final value; the correct value is true. Check material implication: false antecedent makes the implication true."
+  },
+  {
+    "identifier": "IFF_MATCH_REJECTED",
+    "assignment": {
+      "p": false,
+      "q": false
+    },
+    "milliseconds": 2574,
+    "attempts": 1,
+    "wordCount": 29,
+    "explanation": "With p false and q false, p ↔ q is true; you gave false. Check that biconditional yields true when both operands match. Good attempt; adjust that single evaluation."
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "identifier": "NEG_TRUE_NOT_INVERTED",
+    "milliseconds": 2146,
+    "attempts": 1,
+    "whitespaceDelimitedWords": 29,
+    "status": "generated"
+  },
+  {
+    "identifier": "AND_FALSE_OPERAND_ACCEPTED",
+    "milliseconds": 2199,
+    "attempts": 1,
+    "whitespaceDelimitedWords": 32,
+    "status": "generated"
+  },
+  {
+    "identifier": "IMP_COUNTEREXAMPLE_ACCEPTED",
+    "milliseconds": 2622,
+    "attempts": 1,
+    "whitespaceDelimitedWords": 33,
+    "status": "generated"
+  },
+  {
+    "identifier": "IFF_MISMATCH_ACCEPTED",
+    "milliseconds": 2187,
+    "attempts": 1,
+    "whitespaceDelimitedWords": 33,
+    "status": "generated"
+  }
+]

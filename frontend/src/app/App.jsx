@@ -1,0 +1,47 @@
+import CTAPage from '../pages/CTAPage.jsx';
+import CTAScoringPage from '../pages/CTAScoringPage.jsx';
+import TestPage from '../pages/TestPage.jsx';
+import {AnswerDraftProvider} from '../context/AnswerDraftContext.jsx';
+import ProgressPage from '../pages/ProgressPage.jsx';
+import ExercisePage from '../pages/ExercisePage.jsx';
+import ExercisesPage from '../pages/ExercisesPage.jsx';
+import {Routes,Route,Navigate} from 'react-router-dom';
+import {useAuth} from '../context/AuthContext.jsx';
+import AuthPage from '../pages/AuthPage.jsx';
+import HomePage from '../pages/HomePage.jsx';
+import ConsentPage from '../pages/ConsentPage.jsx';
+import {ConsentStatusMessage, ResearchConsentProvider, useResearchConsent} from '../context/ResearchConsentContext.jsx';
+
+function Protected({children, requireConsent = true}) {
+  const {session} = useAuth();
+  const {status, error, loading} = useResearchConsent();
+  if (!session) return <Navigate to="/login" replace/>;
+  if (requireConsent) {
+    if (loading || error || !status) return <ConsentStatusMessage/>;
+    if (status.required && !status.accepted) return <Navigate to="/consent" replace/>;
+  }
+  return children;
+}
+
+export default function App() {
+  const {session} = useAuth();
+  return <ResearchConsentProvider key={session?.token ?? 'signed-out'}>
+    <AnswerDraftProvider key={session?.email ?? 'signed-out'}>
+      <Routes>
+        <Route path="/consent" element={<Protected requireConsent={false}><ConsentPage/></Protected>}/>
+        <Route path="/cta/:posttestId" element={<Protected><CTAPage/></Protected>}/>
+        <Route path="/research/cta" element={<Protected><CTAScoringPage/></Protected>}/>
+        <Route path="/tests" element={<Protected><TestPage/></Protected>}/>
+        <Route path="/tests/sessions/:sessionId" element={<Protected><TestPage/></Protected>}/>
+        <Route path="/tests/sessions/:sessionId/results" element={<Protected><TestPage results/></Protected>}/>
+        <Route path="/login" element={<AuthPage/>}/>
+        <Route path="/register" element={<AuthPage register/>}/>
+        <Route path="/app" element={<Protected><HomePage/></Protected>}/>
+        <Route path="/exercises" element={<Protected><ExercisesPage/></Protected>}/>
+        <Route path="/exercises/:exerciseId" element={<Protected><ExercisePage/></Protected>}/>
+        <Route path="/progress" element={<Protected><ProgressPage/></Protected>}/>
+        <Route path="*" element={<Navigate to="/app" replace/>}/>
+      </Routes>
+    </AnswerDraftProvider>
+  </ResearchConsentProvider>;
+}

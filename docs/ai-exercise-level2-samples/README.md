@@ -1,0 +1,3 @@
+# Real Level 2 candidate validation samples
+
+Three gpt-5-mini requests using exercise-prompt-v2. Full HTTP response bodies were saved before parsing. Each candidate was independently evaluated against the current database catalog plus known manual seeded formulas. All three were rejected; none was corrected or stored. Negation has an incorrect claimed answer; all three have actual difficulty Level 3. The fail-fast production validator reports the answer mismatch first for negation; results.json also records its independently measured difficulty. Implication reused an independently revalidated stored Level 2 exercise; the other requests returned unavailable. Raw content is untrusted research evidence, not a question bank.

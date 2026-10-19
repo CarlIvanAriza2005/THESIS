@@ -1,0 +1,72 @@
+import { randomUUID } from 'node:crypto';
+import { ApplicationError } from '../application/errors.js';
+
+export function createTestRepository(pool) {
+  async function transaction(work) {
+    const client = await pool.connect();
+    try { await client.query('BEGIN'); const result = await work(client); await client.query('COMMIT'); return result; }
+    catch(error) { await client.query('ROLLBACK'); throw error; }
+    finally { client.release(); }
+  }
+  const notFound = () => new ApplicationError(404,'TEST_NOT_FOUND','Test not found.');
+  return {
+    async feedbackEpoch(studentId) {
+      return (await pool.query('SELECT count(*)::int AS epoch FROM test_sessions WHERE student_id=$1', [studentId])).rows[0].epoch;
+    },
+    async deliverFeedback(studentId, epoch, deliver) {
+      return transaction(async client => {
+        await client.query('SELECT id FROM students WHERE id=$1 FOR UPDATE', [studentId]);
+        const {rows} = await client.query(`SELECT count(*)::int AS epoch,
+          count(*) FILTER (WHERE submitted_at IS NULL)::int AS active FROM test_sessions WHERE student_id=$1`, [studentId]);
+        if (rows[0].active || rows[0].epoch !== epoch) {
+          throw new ApplicationError(409, 'TEST_ACTIVE', 'Practice feedback was discarded because a test started.');
+        }
+        // HTTP serialization is synchronous under the lock: no check/send gap.
+        return deliver();
+      });
+    },
+    async list() { return (await pool.query('SELECT id, kind, jsonb_array_length(items) AS count FROM test_sets ORDER BY id')).rows; },
+    async active(studentId) { return (await pool.query('SELECT id FROM test_sessions WHERE student_id=$1 AND submitted_at IS NULL',[studentId])).rows[0]?.id ?? null; },
+    async start(testSetId,studentId) {
+      return transaction(async client => {
+        // Serializes simultaneous starts for this student, including different sets.
+        await client.query('SELECT id FROM students WHERE id=$1 FOR UPDATE',[studentId]);
+        const prior = (await client.query('SELECT * FROM test_sessions WHERE student_id=$1 AND test_set_id=$2',[studentId,testSetId])).rows[0];
+        if(prior) return prior;
+        if((await client.query('SELECT id FROM test_sessions WHERE student_id=$1 AND submitted_at IS NULL',[studentId])).rows.length) {
+          throw new ApplicationError(409,'TEST_ACTIVE','Complete your active test first.');
+        }
+        const set = (await client.query('SELECT * FROM test_sets WHERE id=$1',[testSetId])).rows[0];
+        if(!set) throw notFound();
+        return (await client.query(`INSERT INTO test_sessions (id,student_id,test_set_id,kind,items)
+          VALUES ($1,$2,$3,$4,$5) RETURNING *`,[randomUUID(),studentId,set.id,set.kind,JSON.stringify(set.items)])).rows[0];
+      });
+    },
+    async read(id,studentId) {
+      const row = (await pool.query('SELECT * FROM test_sessions WHERE id=$1 AND student_id=$2',[id,studentId])).rows[0];
+      if(!row) throw notFound(); return row;
+    },
+    async submit(id,studentId,evaluate) {
+      return transaction(async client => {
+        const session = (await client.query('SELECT * FROM test_sessions WHERE id=$1 AND student_id=$2 FOR UPDATE',[id,studentId])).rows[0];
+        if(!session) throw notFound();
+        if(session.submitted_at) throw new ApplicationError(409,'TEST_SUBMITTED','This test has already been submitted.');
+        const records = evaluate(session); // Validate/evaluate everything before any write.
+        for (const [position,record] of records.entries()) await client.query(`INSERT INTO test_responses
+          (session_id,position,exercise_id,response,diagnostic,rule_version) VALUES ($1,$2,$3,$4,$5,$6)`,
+          [id,position,record.exerciseId,JSON.stringify(record.response),JSON.stringify(record.diagnostic),'rules-v1']);
+        await client.query('UPDATE test_sessions SET submitted_at=clock_timestamp() WHERE id=$1',[id]);
+        return {sessionId:id,status:'submitted',resultsUrl:`/api/v1/tests/sessions/${id}/results`};
+      });
+    },
+    async results(id,studentId) {
+      const session = await this.read(id,studentId);
+      if(!session.submitted_at) throw new ApplicationError(409,'TEST_INCOMPLETE','Results are available only after full submission.');
+      const {rows} = await pool.query(`SELECT count(*)::int AS total,
+        count(*) FILTER (WHERE (diagnostic->>'isCorrect')::boolean IS TRUE)::int AS correct
+        FROM test_responses WHERE session_id=$1`,[id]);
+      return {sessionId:id,testSetId:session.test_set_id,kind:session.kind,status:'submitted',
+        correct:rows[0].correct,total:rows[0].total,submittedAt:new Date(session.submitted_at).toISOString()};
+    },
+  };
+}

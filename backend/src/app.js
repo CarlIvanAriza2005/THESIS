@@ -1,0 +1,86 @@
+import {createCTARouter} from './api/routes/cta.routes.js';
+import express from 'express';
+import { createAssessmentService } from './application/services/assessment.service.js';
+import { ApplicationError } from './application/errors.js';
+import { createAssessmentRouter } from './api/routes/assessment.routes.js';
+import { createExerciseRouter } from './api/routes/exercise.routes.js';
+import { createAIFeedbackService } from './application/services/ai-feedback.service.js';
+import { createAuthRateLimits } from './security/auth-rate-limits.js';
+import { createCors } from './security/cors.js';
+import { createTestRouter } from './api/routes/test.routes.js';
+import { createResearchConsentRouter } from './api/routes/research-consent.routes.js';
+import { createResearchConsentService } from './application/services/research-consent.service.js';
+
+// Production supplies JWT middleware and repositories. Diagnostic-only mode is
+// explicit and confined to the earlier nonpersistent integration harness.
+export function createApp({ exerciseReader, exerciseCatalog, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
+  if (!attempts && !diagnosticOnly) throw new Error('Attempt repository is required.');
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', trustProxy);
+  app.use(createCors(corsOrigins));
+  app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+  app.use('/api/v1', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+  const limits = authService ? createAuthRateLimits({ policy: authRateLimitPolicy, now: authRateLimitNow }) : null;
+  if (limits) {
+    // Before parsing and credential work, so malformed POSTs also count.
+    app.post('/api/v1/auth/login', limits.login);
+    app.post('/api/v1/auth/register', limits.register);
+  }
+  app.use(express.json());
+  if (authService) {
+    app.post('/api/v1/auth/register', async (req, res, next) => {
+      try { res.status(201).json(await authService.register(req.body)); } catch (error) { next(error); }
+    });
+    app.post('/api/v1/auth/login', limits.loginAccount, async (req, res, next) => {
+      try { res.json(await authService.login(req.body)); } catch (error) { next(error); }
+    });
+  }
+  app.use('/api/v1', authenticate, (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    if (typeof req.auth?.studentId !== 'string' || !req.auth.studentId.trim()) {
+      return next(new ApplicationError(401, 'UNAUTHENTICATED', 'Authentication required.'));
+    }
+    next();
+  });
+  // Both existing and new accounts can review/accept information, including
+  // accounts with an active test. The server gates learning writes and reads.
+  app.use('/api/v1/research/consent', createResearchConsentRouter(researchConsentService));
+  app.use('/api/v1', async (req, _res, next) => {
+    try { await researchConsentService.requireAccepted(req.auth.studentId); next(); }
+    catch (error) { next(error); }
+  });
+  const assessmentService = createAssessmentService({ exerciseReader, attempts });
+  if(testRepository) {
+    app.use('/api/v1/tests',createTestRouter(testRepository));
+    app.use('/api/v1',async(req,_res,next)=>{
+      try {
+        if(await testRepository.active(req.auth.studentId)) throw new ApplicationError(409,'TEST_ACTIVE','Complete your active test before returning to practice.');
+        next();
+      } catch(error) { next(error); }
+    });
+  }
+  if (ctaRepository) app.use('/api/v1/cta',createCTARouter(ctaRepository));
+  if (progressReader) app.get('/api/v1/progress', async (req, res, next) => {
+    try { res.json({ connectives: await progressReader.findForStudent(req.auth.studentId) }); }
+    catch (error) { next(error); }
+  });
+  app.use('/api/v1', createAssessmentRouter(assessmentService, { persistent: Boolean(attempts) }));
+  if (exerciseCatalog && feedbackProvider) app.use('/api/v1', createExerciseRouter({ exerciseReader, exerciseCatalog,
+    feedbackService: createAIFeedbackService({ assessmentService, provider: feedbackProvider, reviewedFeedback, feedbackAudit, fallbackVersion, testRepository }) }));
+  app.use((_req, _res, next) => next(new ApplicationError(404, 'NOT_FOUND', 'Route not found.')));
+  app.use((error, _req, res, _next) => {
+    if (error.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: { code: 'INVALID_REQUEST', message: 'Malformed JSON body.' } });
+    }
+    if (error.type === 'entity.too.large') {
+      return res.status(413).json({ error: { code: 'REQUEST_TOO_LARGE', message: 'Request body too large.' } });
+    }
+    const known = error instanceof ApplicationError;
+    res.status(known ? error.status : 500).json({ error: {
+      code: known ? error.code : 'INTERNAL_ERROR',
+      message: known ? error.message : 'Unable to assess the response.',
+    } });
+  });
+  return app;
+}

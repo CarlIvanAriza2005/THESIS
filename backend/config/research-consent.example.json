@@ -1,0 +1,25 @@
+{
+  "version": "draft-v1",
+  "published": false,
+  "content": {
+    "researchConsent": {
+      "title": "",
+      "purpose": "",
+      "procedures": "",
+      "risksAndBenefits": "",
+      "voluntaryParticipation": "",
+      "withdrawal": "",
+      "contact": ""
+    },
+    "privacyAcknowledgment": {
+      "title": "",
+      "dataCollected": "",
+      "dataUse": "",
+      "accessAndSharing": "",
+      "retention": "",
+      "withdrawalAndDeletion": "",
+      "aiProcessing": "",
+      "contact": ""
+    }
+  }
+}

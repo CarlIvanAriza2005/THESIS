@@ -1,0 +1,35 @@
+{
+  "id": "chatcmpl-EPkiKLoVs4gxjoguUA66mocpOTVXd",
+  "object": "chat.completion",
+  "created": 1789806476,
+  "model": "gpt-5-mini-2025-08-07",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"explanation\":\"You evaluated (p ∧ q) with p false and q true and gave true; the correct value is false. Check that AND requires every operand true; adjust that one operand causes falsity.\"}",
+        "refusal": null,
+        "annotations": []
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 420,
+    "completion_tokens": 54,
+    "total_tokens": 474,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "service_tier": "default",
+  "system_fingerprint": null
+}

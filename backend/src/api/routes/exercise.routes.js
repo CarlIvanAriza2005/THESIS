@@ -1,0 +1,49 @@
+import { Router } from 'express';
+import { parseFormula } from '../../domain/logic/formula-parser.js';
+import { classifyDifficulty } from '../../domain/rule-engine/difficulty-classifier.js';
+import { CONNECTIVES } from '../../domain/logic/formula.js';
+import { ApplicationError } from '../../application/errors.js';
+
+const operators = { conjunction: '\\land', disjunction: '\\lor', implication: '\\rightarrow', biconditional: '\\leftrightarrow' };
+function tex(node) {
+  if (node.type === 'variable') return `\\mathrm{${node.name.replaceAll('_', '\\_')}}`;
+  if (node.type === 'negation') return `\\neg ${tex(node.operand)}`;
+  return `\\left(${tex(node.left)} ${operators[node.type]} ${tex(node.right)}\\right)`;
+}
+export function exerciseView(exercise) {
+  const ast = parseFormula(exercise.formula);
+  const intermediateSteps = [];
+  function visit(node, path) {
+    if (node.type === 'variable') return;
+    for (const edge of node.type === 'negation' ? ['operand'] : ['left', 'right']) visit(node[edge], `${path === '/' ? '' : path}/${edge}`);
+    if (path !== '/') intermediateSteps.push({ operationPath: path, formulaTex: tex(node) });
+  }
+  visit(ast, '/');
+  return { exerciseId: exercise.id, version: exercise.version, formulaTex: tex(ast),
+    variableAssignment: exercise.variableAssignment, targetConnective: exercise.targetConnective,
+    difficultyLevel: classifyDifficulty(ast).level, intermediateSteps };
+}
+export function createExerciseRouter({ exerciseReader, exerciseCatalog, feedbackService }) {
+  const router = Router();
+  router.get('/exercises', async (_req, res, next) => {
+    try {
+      const rows = await exerciseCatalog.listValidated();
+      res.json({ exercises: rows.filter(e => CONNECTIVES.includes(e.targetConnective)).map(exerciseView) });
+    } catch (error) { next(error); }
+  });
+  router.get('/exercises/:exerciseId', async (req, res, next) => {
+    try {
+      if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(req.params.exerciseId)) throw new ApplicationError(404, 'EXERCISE_NOT_FOUND', 'Exercise not found.');
+      const exercise = await exerciseReader.findById(req.params.exerciseId);
+      if (!exercise || !CONNECTIVES.includes(exercise.targetConnective)) throw new ApplicationError(404, 'EXERCISE_NOT_FOUND', 'Exercise not found.');
+      res.json(exerciseView(exercise));
+    } catch (error) { next(error); }
+  });
+  router.post('/attempts/:attemptId/explanation', async (req, res, next) => {
+    try {
+      if (req.body && Object.keys(req.body).length) throw new ApplicationError(400, 'INVALID_REQUEST', 'No explanation input is accepted.');
+      await feedbackService.explainAttempt({ attemptId: req.params.attemptId, studentId: req.auth.studentId, deliver: result => { res.json(result); } });
+    } catch (error) { next(error); }
+  });
+  return router;
+}

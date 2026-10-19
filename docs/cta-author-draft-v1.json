@@ -1,0 +1,47 @@
+{
+  "id": "cta-author-draft-v1",
+  "rubricVersion": "cta-author-descriptors-v1",
+  "reviewStatus": "pending-expert-review",
+  "pilotEnabled": true,
+  "reviewReference": "Pending expert review and CVI; user-authored content for functional testing only.",
+  "tasks": [
+    {
+      "taskType": 1,
+      "prompt": "A university's library system should only let a student borrow a book if their account is in good standing AND the book is currently available. Write the Boolean conditional expression (using IF-THEN logic) that determines whether a borrow request should be approved, using accountGood and bookAvailable as your two boolean variables."
+    },
+    {
+      "taskType": 2,
+      "prompt": "Consider this code fragment: if (!isWeekend && (hasPermit || isStaff)) { allowEntry = true; } Given isWeekend = false, hasPermit = false, isStaff = true, what is the value of allowEntry after this code runs? Show the truth value of each sub-expression as you work through it."
+    },
+    {
+      "taskType": 3,
+      "prompt": "A developer wrote this pseudocode to block access when a user is BOTH under 18 AND not verified: IF (age >= 18 OR isVerified) THEN denyAccess(). This code has a logical error and doesn't do what the developer intended. Identify the error and explain, in your own words, what the condition should be instead."
+    }
+  ],
+  "rubricDescriptors": {
+    "logicalAccuracy": [
+      "incorrect throughout",
+      "partially correct, with an error affecting the conclusion",
+      "correct with one minor error not affecting the conclusion",
+      "correct throughout, no errors"
+    ],
+    "reasoningExplanation": [
+      "no reasoning provided",
+      "attempted explanation, but unclear or incomplete",
+      "mostly clear, minor gaps in justification",
+      "clear, complete justification"
+    ],
+    "connectiveApplication": [
+      "incorrect connective used",
+      "connective partially correct or misapplied",
+      "correct connective, imprecise or awkward application",
+      "correct connective used precisely"
+    ],
+    "transferToCodeContext": [
+      "no connection to code context",
+      "weak or partial connection to code context",
+      "maps logic to code with minor inconsistency",
+      "seamlessly maps logic to code"
+    ]
+  }
+}

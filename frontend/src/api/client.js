@@ -1,0 +1,51 @@
+const KEY = 'logic-lab-session';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '');
+export const sessionStore = {
+  read() { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } },
+  write(value) { sessionStorage.setItem(KEY, JSON.stringify(value)); },
+  clear() { sessionStorage.removeItem(KEY); },
+};
+export function tokenExpiry(token) {
+  try { const claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return Number.isFinite(claims.exp) ? claims.exp * 1000 : 0; } catch { return 0; }
+}
+export function expireSession() { sessionStore.clear(); window.dispatchEvent(new Event('session-expired')); }
+export async function apiRequest(path, {body, method = body ? 'POST' : 'GET', authenticated = true, timeoutMs = 15000} = {}) {
+  const session = sessionStore.read();
+  if (authenticated && (!session?.token || tokenExpiry(session.token) <= Date.now())) { expireSession(); throw new Error('Your session has expired. Please sign in again.'); }
+  let response;
+  try { response = await fetch(`${API_BASE_URL}${path}`, {method, headers:{'Content-Type':'application/json', ...(authenticated ? {Authorization:`Bearer ${session.token}`} : {})}, ...(body ? {body:JSON.stringify(body)} : {}), signal:AbortSignal.timeout(timeoutMs)}); }
+  catch { throw new Error('Unable to reach the server. Please try again.'); }
+  const data = await response.json().catch(() => null);
+  if (response.status === 401 && authenticated) {
+    if (sessionStore.read()?.token === session.token) expireSession();
+    throw new Error('Your session has expired. Please sign in again.');
+  }
+  if (!response.ok) {
+    const error = new Error(response.status >= 500 ? 'The server could not complete your request. Please try again.' : data?.error?.message || 'Request failed. Please try again.');
+    error.code = data?.error?.code;
+    error.status = response.status;
+    if (authenticated && error.code === 'RESEARCH_CONSENT_REQUIRED' && sessionStore.read()?.token === session.token) {
+      window.dispatchEvent(new Event('research-consent-required'));
+    }
+    throw error;
+  }
+  return data;
+}
+export const authApi = {
+  // Concurrent lab sign-ins run bcrypt in the single backend process. Allow
+  // the burst to finish instead of inviting duplicate submissions after 15s.
+  register: body => apiRequest('/auth/register', {body,authenticated:false,timeoutMs:60000}),
+  login: body => apiRequest('/auth/login', {body,authenticated:false,timeoutMs:60000}),
+};
+export const consentApi = {
+  status: () => apiRequest('/research/consent'),
+  accept: body => apiRequest('/research/consent', {body}),
+};
+export const assessmentApi = {
+  progress: () => apiRequest('/progress'),
+  exercises: () => apiRequest('/exercises'),
+  exercise: id => apiRequest(`/exercises/${encodeURIComponent(id)}`),
+  explanation: id => apiRequest(`/attempts/${encodeURIComponent(id)}/explanation`, {method:'POST'}),
+  submit: (id,response) => apiRequest(`/exercises/${encodeURIComponent(id)}/attempts`, {body:{response}}),
+  diagnostics: id => apiRequest(`/attempts/${encodeURIComponent(id)}/diagnostics`),
+};

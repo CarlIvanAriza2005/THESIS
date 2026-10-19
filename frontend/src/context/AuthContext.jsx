@@ -1,0 +1,19 @@
+import {createContext,useContext,useEffect,useState} from 'react';
+import {authApi,sessionStore,tokenExpiry,expireSession} from '../api/client.js';
+const AuthContext=createContext(null);
+export function AuthProvider({children}) {
+  const [session,setSession]=useState(() => {const saved=sessionStore.read(); if(saved?.token && tokenExpiry(saved.token)>Date.now()) return saved; return null;});
+  const [expired,setExpired]=useState(() => { const token=sessionStore.read()?.token; return Boolean(token && tokenExpiry(token)<=Date.now()); });
+  useEffect(() => {const onExpiry=()=>{setSession(null);setExpired(true);};window.addEventListener('session-expired',onExpiry);return()=>window.removeEventListener('session-expired',onExpiry);},[]);
+  useEffect(() => {
+    if(!session){sessionStore.clear();return;}
+    const check=()=>{if(tokenExpiry(session.token)<=Date.now())expireSession();};
+    const timer=setTimeout(check,Math.max(0,tokenExpiry(session.token)-Date.now()));
+    window.addEventListener('focus',check);
+    return()=>{clearTimeout(timer);window.removeEventListener('focus',check);};
+  },[session]);
+  async function login(email,password) {const data=await authApi.login({email,password});const next={token:data.accessToken,email};if(tokenExpiry(next.token)<=Date.now())throw new Error('The server returned an invalid session.');sessionStore.write(next);setSession(next);setExpired(false);}
+  function logout(){sessionStore.clear();setSession(null);setExpired(false);}
+  return <AuthContext.Provider value={{session,expired,login,logout}}>{children}</AuthContext.Provider>;
+}
+export const useAuth=()=>useContext(AuthContext);

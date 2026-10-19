@@ -1,0 +1,74 @@
+﻿# Local environment and secrets (at any directory depth)
+.env
+.env.*
+!.env.example
+!.env.*.example
+.envrc
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Dependencies and package-manager caches
+node_modules/
+.npm/
+.pnpm-store/
+
+# Generated builds and caches
+dist/
+build/
+coverage/
+.nyc_output/
+.cache/
+.vite/
+*.tsbuildinfo
+
+# Logs and runtime files
+logs/
+*.log
+*.log.*
+*.pid
+*.pid.lock
+
+# Test output and browser authentication state
+test-results/
+playwright-report/
+blob-report/
+playwright/.auth/
+/backend/cta-setup-test-results.txt
+
+# Local databases, backups, and exports (keep SQL migrations)
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.dump
+*.backup
+/backups/
+/exports/
+
+# Live verification artifacts containing account/response identifiers
+/docs/cta-live-verification.json
+/docs/live-http-test-verification.json
+/docs/feedback-audit/
+/docs/frontend-phase2/real-feedback.json
+/docs/frontend-phase3/real-progress.json
+
+# Local hosting-provider metadata
+.vercel/
+.netlify/
+
+# Editor, OS, and temporary files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+*.tmp
+*.bak
+/backend/q'

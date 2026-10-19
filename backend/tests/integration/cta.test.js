@@ -1,0 +1,57 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {randomUUID} from 'node:crypto';
+import {PGlite} from '@electric-sql/pglite';
+import {migrate} from '../../src/persistence/migrate.js';
+import {createRepositories} from '../../src/persistence/repositories.js';
+import {createApp} from '../../src/app.js';
+import {createJwtAuth} from '../../src/security/jwt.js';
+import {CTA_CRITERIA} from '../../src/domain/cta/rubric.js';
+import {validateInstrument} from '../../src/domain/cta/instrument.js';
+test('CTA HTTP sequencing, ownership, researcher authorization, full text and independent ratings',async()=>{
+ const db=new PGlite(),pool={async query(sql,args){return args?db.query(sql,args):(await db.exec(sql)).at(-1);},async connect(){return {query:pool.query,release(){}};}};let server,aiCalls=0;
+ try{
+ await migrate(pool);const [student,other,rater1,rater2]=[1,2,3,4].map(()=>randomUUID());
+ for(const id of [student,other,rater1,rater2])await pool.query('INSERT INTO students(id) VALUES($1)',[id]);
+ for(const id of [rater1,rater2])await pool.query('INSERT INTO researcher_accounts(account_id) VALUES($1)',[id]);
+ const pre=randomUUID(),post=randomUUID();const items=[{exerciseId:randomUUID(),formula:'¬p',variableAssignment:{p:true},version:'fixture'}];
+ for(const kind of ['pretest','posttest'])await pool.query('INSERT INTO test_sets(id,kind,items) VALUES($1,$2,$3)',[kind,kind,JSON.stringify(items)]);
+ await pool.query("INSERT INTO test_sessions(id,student_id,test_set_id,kind,items,submitted_at) VALUES($1,$2,'pretest','pretest',$3,CURRENT_TIMESTAMP)",[pre,student,JSON.stringify(items)]);
+ await pool.query("INSERT INTO test_sessions(id,student_id,test_set_id,kind,items) VALUES($1,$2,'posttest','posttest',$3)",[post,student,JSON.stringify(items)]);
+ const tokens=createJwtAuth({secret:'cta-integration-only-secret-more-than-32-bytes'});
+ server=createApp({...createRepositories(pool),authenticate:tokens.authenticate,feedbackProvider:{async generateFeedbackExplanation(){aiCalls++;throw new Error('No AI in CTA');}}}).listen(0,'127.0.0.1');await once(server,'listening');
+ const call=async(path,body,who=student)=>{const r=await fetch(`http://127.0.0.1:${server.address().port}/api/v1${path}`,{method:body?'POST':'GET',headers:{Authorization:`Bearer ${tokens.issue(who)}`,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,body:await r.json()};};
+ assert.equal((await call(`/cta/student/${post}`)).status,409);
+ await pool.query('UPDATE test_sessions SET submitted_at=CURRENT_TIMESTAMP WHERE id=$1',[post]);
+ assert.equal((await call(`/cta/student/${pre}`)).status,409);
+ assert.equal((await call(`/cta/student/${post}`,undefined,other)).status,404);
+ assert.equal((await call(`/cta/student/${post}`)).body.status,'content-pending');
+ assert.equal((await call('/cta/research/submissions')).status,403);
+ const fixture={id:'fixture-only',tasks:[1,2,3].map(taskType=>({taskType,prompt:`TEST FIXTURE ONLY type ${taskType}`})),rubricVersion:'fixture-rubric',rubricDescriptors:Object.fromEntries(CTA_CRITERIA.map(k=>[k,['fixture 1','fixture 2','fixture 3','fixture 4']])),reviewReference:'test fixture, NOT CVI approval'};
+ validateInstrument(fixture);assert.throws(()=>validateInstrument({...fixture,reviewReference:''}));
+ await pool.query('INSERT INTO cta_instruments(id,tasks,rubric_version,rubric_descriptors,review_reference,pilot_enabled) VALUES($1,$2,$3,$4,$5,true)',[fixture.id,JSON.stringify(fixture.tasks),fixture.rubricVersion,JSON.stringify(fixture.rubricDescriptors),fixture.reviewReference]);
+ const view=(await call(`/cta/student/${post}`)).body;assert.equal(view.instruments.length,1);assert.equal(Object.hasOwn(view.instruments[0],'rubricDescriptors'),false);
+ const body={posttestSessionId:post,instrumentId:fixture.id,responses:[1,2,3].map(taskType=>({taskType,text:`Full answer ${taskType}\nincluding explanation <not executable>`}))};
+ assert.equal((await call('/cta/submissions',{...body,responses:body.responses.slice(0,2)})).status,400);
+ assert.equal((await call('/cta/submissions',{...body,studentId:other})).status,400);
+ const submitted=await call('/cta/submissions',body);assert.equal(submitted.status,201);const id=submitted.body.submissionId;
+ assert.equal((await call('/cta/submissions',body)).status,409);
+ assert.equal((await call(`/cta/student/${post}`)).body.status,'submitted');
+ assert.equal((await call(`/cta/research/submissions/${id}`)).status,403);
+ const detail=(await call(`/cta/research/submissions/${id}`,undefined,rater1)).body;
+ assert.deepEqual(detail.responses.map(r=>r.text),body.responses.map(r=>r.text));assert.equal(detail.summary.total,null);
+ const scores=n=>Object.fromEntries(CTA_CRITERIA.map(k=>[k,n]));
+ const path=`/cta/research/responses/${detail.responses[0].id}/ratings`;
+ assert.equal((await call(path,{scores:scores(4),evidence:'Evidence'})).status,403);
+ assert.equal((await call(path,{scores:scores(5),evidence:'Evidence'},rater1)).status,400);
+ assert.equal((await call(path,{scores:scores(4),evidence:'Evidence',raterId:rater2},rater1)).status,400);
+ for(const response of detail.responses){assert.equal((await call(`/cta/research/responses/${response.id}/ratings`,{scores:scores(4),evidence:'Rater one evidence'},rater1)).status,201);assert.equal((await call(`/cta/research/responses/${response.id}/ratings`,{scores:scores(2),evidence:'Rater two evidence'},rater2)).status,201);}
+ assert.equal((await call(path,{scores:scores(3),evidence:'Overwrite'},rater1)).status,409);
+ const first=(await call(`/cta/research/submissions/${id}`,undefined,rater1)).body,second=(await call(`/cta/research/submissions/${id}`,undefined,rater2)).body;
+ assert.equal(first.reviewStatus,'pending-expert-review');assert.equal(first.ratings.length,3);assert.equal(first.summary.total,48);assert.equal(first.summary.classification,'High Transfer');assert.equal(second.summary.total,24);assert.equal(second.summary.classification,'Minimal');
+ assert.equal((await pool.query('SELECT * FROM cta_ratings')).rows.length,6);
+ assert.equal((await pool.query('SELECT * FROM attempts')).rows.length,0);assert.equal((await pool.query('SELECT * FROM student_connective_progress')).rows.length,0);assert.equal(aiCalls,0);
+ await pool.query('DELETE FROM researcher_accounts WHERE account_id=$1',[rater1]);assert.equal((await call(`/cta/research/submissions/${id}`,undefined,rater1)).status,403);
+ }finally{if(server)await new Promise(r=>server.close(r));await db.close();}
+});

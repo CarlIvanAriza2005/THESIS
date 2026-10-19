@@ -1,0 +1,875 @@
+{
+  "startedAt": "2026-09-19T10:51:18.507Z",
+  "calls": 25,
+  "results": [
+    {
+      "label": "negation-1",
+      "connectiveType": "negation",
+      "candidate": {
+        "formula": "¬(p)",
+        "variableAssignment": {
+          "p": false
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": true,
+      "exerciseId": "62f3c8b5-14ab-47d9-9622-5bd6d227148b",
+      "validationStatus": "passed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 1,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 1
+        },
+        "difficultyMatches": true,
+        "duplicateFormula": false
+      },
+      "exercise": {
+        "formula": "¬(p)",
+        "variableAssignment": {
+          "p": false
+        },
+        "correctValue": true
+      }
+    },
+    {
+      "label": "negation-2",
+      "connectiveType": "negation",
+      "candidate": {
+        "formula": "¬p",
+        "variableAssignment": {
+          "p": false
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": true,
+      "exerciseId": "11530d25-117e-4aef-a8fe-47d0e20557e1",
+      "validationStatus": "passed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 1,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 1
+        },
+        "difficultyMatches": true,
+        "duplicateFormula": false
+      },
+      "exercise": {
+        "formula": "¬p",
+        "variableAssignment": {
+          "p": false
+        },
+        "correctValue": true
+      }
+    },
+    {
+      "label": "negation-3",
+      "connectiveType": "negation",
+      "candidate": {
+        "formula": "¬(p)",
+        "variableAssignment": {
+          "p": true
+        },
+        "proposedCorrectValue": false
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": false,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 1,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 1
+        },
+        "difficultyMatches": true,
+        "duplicateFormula": true,
+        "reason": "Formula exactly duplicates an existing exercise."
+      },
+      "exercise": null
+    },
+    {
+      "label": "negation-4",
+      "connectiveType": "negation",
+      "candidate": {
+        "formula": "¬(p)",
+        "variableAssignment": {
+          "p": true
+        },
+        "proposedCorrectValue": false
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": false,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 1,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 1
+        },
+        "difficultyMatches": true,
+        "duplicateFormula": true,
+        "reason": "Formula exactly duplicates an existing exercise."
+      },
+      "exercise": null
+    },
+    {
+      "label": "negation-5",
+      "connectiveType": "negation",
+      "candidate": {
+        "formula": "¬(p)",
+        "variableAssignment": {
+          "p": false
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 1,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 1
+        },
+        "difficultyMatches": true,
+        "duplicateFormula": true,
+        "reason": "Formula exactly duplicates an existing exercise."
+      },
+      "exercise": null
+    },
+    {
+      "label": "conjunction-1",
+      "connectiveType": "conjunction",
+      "candidate": {
+        "formula": "(p ∧ q)",
+        "variableAssignment": {
+          "p": true,
+          "q": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "conjunction-2",
+      "connectiveType": "conjunction",
+      "candidate": {
+        "formula": "(p) ∧ (q)",
+        "variableAssignment": {
+          "p": true,
+          "q": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "conjunction-3",
+      "connectiveType": "conjunction",
+      "candidate": {
+        "formula": "(p ∧ q)",
+        "variableAssignment": {
+          "p": true,
+          "q": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "conjunction-4",
+      "connectiveType": "conjunction",
+      "candidate": {
+        "formula": "(p ∧ q) ∧ r",
+        "variableAssignment": {
+          "p": true,
+          "q": true,
+          "r": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 3,
+        "measures": {
+          "connectiveCount": 2,
+          "distinctVariableCount": 3
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "conjunction-5",
+      "connectiveType": "conjunction",
+      "candidate": {
+        "formula": "(A ∧ B) ∧ C",
+        "variableAssignment": {
+          "A": true,
+          "B": true,
+          "C": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 3,
+        "measures": {
+          "connectiveCount": 2,
+          "distinctVariableCount": 3
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "disjunction-1",
+      "connectiveType": "disjunction",
+      "candidate": {
+        "formula": "(p ∨ q)",
+        "variableAssignment": {
+          "p": true,
+          "q": false
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "disjunction-2",
+      "connectiveType": "disjunction",
+      "candidate": {
+        "formula": "(p ∨ q)",
+        "variableAssignment": {
+          "p": false,
+          "q": false
+        },
+        "proposedCorrectValue": false
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": false,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "disjunction-3",
+      "connectiveType": "disjunction",
+      "candidate": {
+        "formula": "(p ∨ q)",
+        "variableAssignment": {
+          "p": false,
+          "q": false
+        },
+        "proposedCorrectValue": false
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": false,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "disjunction-4",
+      "connectiveType": "disjunction",
+      "candidate": {
+        "formula": "(p ∨ q)",
+        "variableAssignment": {
+          "p": true,
+          "q": false
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "disjunction-5",
+      "connectiveType": "disjunction",
+      "candidate": {
+        "formula": "(p ∨ q)",
+        "variableAssignment": {
+          "p": false,
+          "q": false
+        },
+        "proposedCorrectValue": false
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": false,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "implication-1",
+      "connectiveType": "implication",
+      "candidate": {
+        "formula": "p -> q",
+        "variableAssignment": {
+          "p": true,
+          "q": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "implication-2",
+      "connectiveType": "implication",
+      "candidate": {
+        "formula": "p -> q",
+        "variableAssignment": {
+          "p": false,
+          "q": false
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "implication-3",
+      "connectiveType": "implication",
+      "candidate": {
+        "formula": "p -> q",
+        "variableAssignment": {
+          "p": true,
+          "q": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "implication-4",
+      "connectiveType": "implication",
+      "candidate": {
+        "formula": "p -> q",
+        "variableAssignment": {
+          "p": false,
+          "q": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "implication-5",
+      "connectiveType": "implication",
+      "candidate": {
+        "formula": "p -> q",
+        "variableAssignment": {
+          "p": false,
+          "q": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "biconditional-1",
+      "connectiveType": "biconditional",
+      "candidate": {
+        "formula": "(p<->q)",
+        "variableAssignment": {
+          "p": true,
+          "q": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "biconditional-2",
+      "connectiveType": "biconditional",
+      "candidate": {
+        "formula": "(p<->q) <-> r",
+        "variableAssignment": {
+          "p": true,
+          "q": true,
+          "r": false
+        },
+        "proposedCorrectValue": false
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": false,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 3,
+        "measures": {
+          "connectiveCount": 2,
+          "distinctVariableCount": 3
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "biconditional-3",
+      "connectiveType": "biconditional",
+      "candidate": {
+        "formula": "(p<->q)",
+        "variableAssignment": {
+          "p": false,
+          "q": false
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 2,
+        "measures": {
+          "connectiveCount": 1,
+          "distinctVariableCount": 2
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "biconditional-4",
+      "connectiveType": "biconditional",
+      "candidate": {
+        "formula": "(p <-> q) <-> r",
+        "variableAssignment": {
+          "p": true,
+          "q": true,
+          "r": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 3,
+        "measures": {
+          "connectiveCount": 2,
+          "distinctVariableCount": 3
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    },
+    {
+      "label": "biconditional-5",
+      "connectiveType": "biconditional",
+      "candidate": {
+        "formula": "(p <-> q) <-> r",
+        "variableAssignment": {
+          "p": true,
+          "q": true,
+          "r": true
+        },
+        "proposedCorrectValue": true
+      },
+      "stored": false,
+      "validationStatus": "failed",
+      "evidence": {
+        "formulaParsed": true,
+        "assignmentComplete": true,
+        "computedCorrectValue": true,
+        "answerMatches": true,
+        "connectiveMatches": true,
+        "actualDifficulty": 3,
+        "measures": {
+          "connectiveCount": 2,
+          "distinctVariableCount": 3
+        },
+        "difficultyMatches": false,
+        "reason": "Actual difficulty does not match the request."
+      },
+      "exercise": null
+    }
+  ],
+  "priorNegation": {
+    "stored": true,
+    "exerciseId": "4f779c58-e92b-40e9-9ff4-28d7a7429153",
+    "validationStatus": "passed",
+    "evidence": {
+      "formulaParsed": true,
+      "assignmentComplete": true,
+      "computedCorrectValue": true,
+      "answerMatches": true,
+      "connectiveMatches": true,
+      "actualDifficulty": 2,
+      "measures": {
+        "connectiveCount": 2,
+        "distinctVariableCount": 2
+      },
+      "difficultyMatches": true,
+      "duplicateFormula": false
+    },
+    "exercise": {
+      "formula": "¬(p -> q)",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      },
+      "correctValue": true
+    }
+  },
+  "coverage": [
+    {
+      "connectiveType": "negation",
+      "difficulty": 1,
+      "count": 2,
+      "ids": [
+        "62f3c8b5-14ab-47d9-9622-5bd6d227148b",
+        "11530d25-117e-4aef-a8fe-47d0e20557e1"
+      ]
+    },
+    {
+      "connectiveType": "negation",
+      "difficulty": 2,
+      "count": 1,
+      "ids": [
+        "4f779c58-e92b-40e9-9ff4-28d7a7429153"
+      ]
+    },
+    {
+      "connectiveType": "negation",
+      "difficulty": 3,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "conjunction",
+      "difficulty": 1,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "conjunction",
+      "difficulty": 2,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "conjunction",
+      "difficulty": 3,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "disjunction",
+      "difficulty": 1,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "disjunction",
+      "difficulty": 2,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "disjunction",
+      "difficulty": 3,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "implication",
+      "difficulty": 1,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "implication",
+      "difficulty": 2,
+      "count": 1,
+      "ids": [
+        "5a2234a1-0958-4628-97ec-f22f032dd17f"
+      ]
+    },
+    {
+      "connectiveType": "implication",
+      "difficulty": 3,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "biconditional",
+      "difficulty": 1,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "biconditional",
+      "difficulty": 2,
+      "count": 0,
+      "ids": []
+    },
+    {
+      "connectiveType": "biconditional",
+      "difficulty": 3,
+      "count": 0,
+      "ids": []
+    }
+  ],
+  "completedAt": "2026-09-19T10:51:52.577Z"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "identifier": "NEG_TRUE_NOT_INVERTED",
+    "promptVersion": "feedback-prompt-v2",
+    "milliseconds": 2830,
+    "explanation": "You supplied the operand value true for the negation ¬q under the assignment q = true, observed value true, but the correct value is false because negation should invert true to false; you failed to invert the operand. You can fix this single-step mistake and keep going — you're close to the correct result."
+  },
+  {
+    "identifier": "AND_FALSE_OPERAND_ACCEPTED",
+    "promptVersion": "feedback-prompt-v2",
+    "milliseconds": 2766,
+    "explanation": "You set p = true and q = false (operand values: true, false), observed value: true, correct value: false, and what went wrong: the conjunction (p ∧ q) was evaluated as true despite one operand being false. You can fix this by ensuring an AND returns false when any operand is false — keep going, you’re close to getting it right."
+  },
+  {
+    "identifier": "IMP_COUNTEREXAMPLE_ACCEPTED",
+    "promptVersion": "feedback-prompt-v2",
+    "milliseconds": 2479,
+    "explanation": "You had p = true and q = false, your observed value was true but the correct value of (p → q) is false because material implication is false exactly when antecedent is true and consequent is false. Keep going—you can fix this by remembering that an implication only fails in that one case."
+  },
+  {
+    "identifier": "IFF_MISMATCH_ACCEPTED",
+    "promptVersion": "feedback-prompt-v2",
+    "milliseconds": 2348,
+    "explanation": "You evaluated (p ↔ q) with p = true and q = false, observed true, but the correct value is false because a biconditional is true only when both operands share the same truth value. You can fix this specific evaluation and keep going — good work for checking the case values.}"
+  }
+]

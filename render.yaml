@@ -1,0 +1,35 @@
+# Review docs/deployment.md before connecting this Blueprint.
+# Choose the service name, region, and compute plan before provisioning.
+# An existing service must have autoscaling disabled in Render's dashboard:
+# numInstances does not override existing autoscaling settings.
+services:
+  - type: web
+    name: thesis-backend
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run migrate && npm run start:prod
+    healthCheckPath: /health
+    numInstances: 1
+    # Keep deployment timing deliberate during participant evaluation.
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      # Enter the verified ingress hop count (normally 1 for direct Render ingress).
+      - key: TRUST_PROXY_HOPS
+        sync: false
+      # Preparation only. Before participant evaluation, change this to required
+      # and provision an approved published JSON file at RESEARCH_CONSENT_FILE.
+      - key: RESEARCH_CONSENT_MODE
+        value: disabled

@@ -1,0 +1,59 @@
+# Assessment backend
+
+Install dependencies with `npm ci`; run all tests with `npm test`.
+
+## Local startup
+
+1. Create `backend/.env` using `.env.example`. Configure `DATABASE_URL` for the intended PostgreSQL database and a randomly generated `JWT_SECRET` of at least 32 bytes. Do not commit credentials.
+2. Run `npm run migrate`. The runner applies migrations transactionally, records checksums, and skips already-applied files. It refuses changed applied migrations. It does not automatically adopt an existing schema without a migration ledger.
+3. Run `npm start`. The API binds to `0.0.0.0` on port 3000 by default and respects `HOST`/`PORT`; use `HOST=127.0.0.1` for loopback-only development. HTTPS termination belongs to deployment; do not expose credential endpoints over public plain HTTP.
+
+The automated integration suite applies all migrations to isolated embedded PostgreSQL instances (PGlite). See [the Phase 1 report](../docs/phase1-stabilization.md) for current results and live-deployment verification limits.
+
+## Authentication
+
+`POST /api/v1/auth/register` accepts only `{ "email": "student@example.test", "password": "your-password" }` and returns 201 with `{ "studentId": "UUID" }`. Email is normalized to lowercase; duplicates return 409. This is self-registration for student accounts only, not instructor/admin provisioning. Email verification and account recovery are not implemented.
+
+`POST /api/v1/auth/login` accepts the same fields and returns `{ "accessToken": "JWT", "tokenType": "Bearer", "expiresIn": 900 }`. Invalid credentials return 401. Passwords are bcrypt hashes with cost 12; passwords must have at least 12 characters and at most 72 UTF-8 bytes. These security choices are engineering defaults, not thesis assessment rules. Passwords and hashes are never returned by the API.
+
+Protected routes require `Authorization: Bearer <token>`. `createJwtAuth` preserves the `authenticate(req, res, next)` interface and sets `req.auth.studentId` only after verifying HS256 signature, issuer, audience, expiration, and UUID subject. Expiration and issued-at claims are required. Tokens expire after 15 minutes. No refresh/revocation system is implemented. The server has no development identity injector; tests also pass real signed tokens through verification.
+
+## Assessment and persistence
+
+`POST /api/v1/exercises/:exerciseId/attempts` accepts `{ response: { finalValue, intermediateValues } }`. Values remain strings `"true"`/`"false"` or null, not JSON booleans. Formula text and variable assignments come from the PostgreSQL exercise repository. No exercise fixtures are seeded into the live question bank.
+
+POST now returns the original 201 acknowledgement contract with a diagnostic URL and server timestamp. The attempt and its violations commit in one transaction, with student ownership taken exclusively from the verified token. `GET /api/v1/attempts/:attemptId/diagnostics` returns the stored diagnostic-results shape; missing and other students' attempts both return 404. Queries use parameters, and failures roll back the attempt and violations together.
+
+A null intermediate response is missing evidence, not a misconception. A parsed incorrect final answer with unsupported attribution has `isCorrect: false` and `violations: []`. The top-level response status describes the final answer only.
+
+`createApp` requires an attempt repository unless `diagnosticOnly: true` is explicitly supplied. That isolated legacy harness is used only for focused route tests; `src/server.js` wires PostgreSQL repositories, JWT authentication, research consent, and the AI feedback provider. The domain layer has no database dependency. It computes diagnostics, difficulty, remediation, and mastery deterministically; mastery requires at least four correct among the latest five scored attempts for the assigned connective. AI provides explanations without changing these decisions.
+
+## Test scope and references
+
+Tests cover bcrypt login, invalid/expired JWTs, owner isolation, persisted response semantics, PostgreSQL constraints, rollback and repeat migrations, plus the existing domain and HTTP regressions. Embedded PostgreSQL executes the actual SQL; tests do not prove connectivity to the unconfigured Windows server.
+
+Implementation references: [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken), [bcrypt.js and its 72-byte input limit](https://github.com/dcodeIO/bcrypt.js), and [node-postgres parameterized queries](https://node-postgres.com/features/queries). Migrations include credential storage, connective progress and adaptive snapshots, feedback audits, separate test records, CTA, and versioned research acknowledgments.
+
+## Authentication rate limits
+
+`express-rate-limit` protects POST /api/v1/auth/login (normally 10 requests per IP per 15 minutes) and POST /api/v1/auth/register (normally 15 requests per IP per 15 minutes). A separate login cap always allows at most 10 attempts per normalized email per 15 minutes across IPs. Independent IP counters include successful, failed, and malformed submissions and run before JSON parsing. The account cap runs after parsing and before credential work. Other endpoints do not consume these quotas.
+
+For a shared-network evaluation of approximately 40 participants, configure both `AUTH_EVALUATION_STARTS_AT` and `AUTH_EVALUATION_ENDS_AT` as UTC ISO timestamps. During that bounded window only (at most eight hours), the IP budgets become 120 login and 60 registration requests per 15 minutes; the account cap stays 10. Blank dates retain ordinary operation. See [the design comparison, activation procedure, and real concurrent-authentication proof](../docs/evaluation-auth-limits.md).
+
+Blocked requests return HTTP 429 with `{ "error": { "code": "AUTH_RATE_LIMITED", "message": "Too many sign-in attempts. Please wait up to 15 minutes before trying again." } }` (registration uses "registration" instead of "sign-in"). Responses include standard RateLimit headers; blocked responses include Retry-After seconds. The frontend's existing error handler displays this message.
+
+Limits use the middleware's default in-memory store: appropriate for one backend process, reset on restart, not shared across replicas. Keep Render manual scaling at one instance, autoscaling disabled, and one Node worker; use a shared store before increasing these. Express trust proxy defaults to disabled and production startup accepts `TRUST_PROXY_HOPS` for a verified ingress topology. The middleware retains its IPv6 subnet handling. Do not blindly trust arbitrary forwarding headers. Shared networks still share the finite IP budget; the evaluation schedule increases capacity without exempting campus traffic. Counters carry across schedule boundaries, and the account cap can temporarily block even a correct password after exhaustion.
+
+## Research consent preparation
+
+See [research consent configuration and rollout](../docs/research-consent.md). `RESEARCH_CONSENT_MODE=disabled` is the development/preparation default. Before participant evaluation, supply the approved published document through `RESEARCH_CONSENT_FILE` and set the mode to `required`. Both existing and new accounts must explicitly accept the current document before protected learning APIs can be used. Draft documents cannot be activated, and no existing account is given inferred consent.
+
+Configuration: src/security/auth-rate-limits.js (relative to backend). Reference: https://express-rate-limit.mintlify.app/reference/configuration
+# Production deployment
+
+See [deployment audit and Render/Vercel instructions](../docs/deployment.md) for current production settings. `npm run start:prod` reads platform environment variables without loading `.env`. Set `NODE_ENV=production`, `CORS_ORIGINS` to exact frontend origins, and the documented proxy hop setting; the server now defaults to `0.0.0.0` and respects `PORT`. This supersedes earlier loopback-only startup notes below. No deployment was performed during preparation.
+
+
+## Pre-Test / Post-Test
+
+See [test-mode.md](../docs/test-mode.md) for migration 005, explicit fixed-set creation, the separate test API and UI, and administration defaults. Test answers use separate tables and never invoke the practice assessment service or AI provider.

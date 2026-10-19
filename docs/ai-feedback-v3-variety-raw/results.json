@@ -1,0 +1,73 @@
+[
+  {
+    "identifier": "NEG_FALSE_NOT_INVERTED",
+    "formula": "¬q",
+    "assignment": {
+      "q": false
+    },
+    "observedValue": "false",
+    "milliseconds": 2529,
+    "attempts": 1,
+    "explanation": "You evaluated ¬q with q = false, you gave false, but ¬q is true. Flip the truth value for ¬q next time — nice work spotting the formula."
+  },
+  {
+    "identifier": "AND_ALL_TRUE_REJECTED",
+    "formula": "p ∧ q",
+    "assignment": {
+      "p": true,
+      "q": true
+    },
+    "observedValue": "false",
+    "milliseconds": 2308,
+    "attempts": 1,
+    "explanation": "You evaluated (p ∧ q) with p = true and q = true as false, but p and q were true so (p ∧ q) is true. Check that you allow conjunction to be true only when both operands are true — nice work."
+  },
+  {
+    "identifier": "OR_TRUE_OPERAND_REJECTED",
+    "formula": "p ∨ q",
+    "assignment": {
+      "p": false,
+      "q": true
+    },
+    "observedValue": "false",
+    "milliseconds": 2269,
+    "attempts": 1,
+    "explanation": "You evaluated (p ∨ q) with p = false and q = true as false; with those operand values the correct value is true. Keep checking each operand — nice work persisting."
+  },
+  {
+    "identifier": "OR_ALL_FALSE_ACCEPTED",
+    "formula": "p ∨ q",
+    "assignment": {
+      "p": false,
+      "q": false
+    },
+    "observedValue": "true",
+    "milliseconds": 2297,
+    "attempts": 1,
+    "explanation": "You evaluated (p ∨ q) with p = false and q = false and gave true; the correct value is false. Check that inclusive OR yields false only when both operands are false — nice effort."
+  },
+  {
+    "identifier": "IMP_TRUE_CASE_REJECTED",
+    "formula": "p -> q",
+    "assignment": {
+      "p": false,
+      "q": true
+    },
+    "observedValue": "false",
+    "milliseconds": 2258,
+    "attempts": 1,
+    "explanation": "You marked (p → q) as false with p = false and q = true; (p → q) is true under those values. Keep applying material implication rules — nice effort, keep going."
+  },
+  {
+    "identifier": "IFF_MATCH_REJECTED",
+    "formula": "p <-> q",
+    "assignment": {
+      "p": false,
+      "q": false
+    },
+    "observedValue": "false",
+    "milliseconds": 2410,
+    "attempts": 1,
+    "explanation": "You marked (p ↔ q) as false with p = false and q = false, but (p ↔ q) is true when both are false. Keep checking equivalence truth conditions — good work, keep going."
+  }
+]

@@ -1,0 +1,51 @@
+import { parseFormula } from './formula-parser.js';
+import { evaluateFormula } from './truth-evaluator.js';
+import { CONNECTIVES } from './formula.js';
+import { classifyDifficulty } from '../rule-engine/difficulty-classifier.js';
+import { DIFFICULTY_BANDS } from '../../config/policy-constants.js';
+
+export const MAX_EXERCISE_FORMULA_LENGTH = 256;
+
+// Provider-independent pure validation. A proposed answer is never authoritative.
+export function validateExerciseCandidate(candidate, connectiveType, { difficulty, existingFormulas = [] } = {}) {
+  if (!CONNECTIVES.includes(connectiveType)) throw new TypeError('Unsupported requested connective.');
+  if (difficulty !== undefined && (!Number.isInteger(difficulty) || !Object.hasOwn(DIFFICULTY_BANDS, difficulty))) {
+    throw new TypeError('Difficulty must be Level 1, 2, or 3.');
+  }
+  const evidence = {};
+  function failed(reason) {
+    return { validationStatus: 'failed', evidence: { ...evidence, reason }, exercise: null };
+  }
+  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate) ||
+      Object.keys(candidate).length !== 3 ||
+      !['formula', 'variableAssignment', 'proposedCorrectValue'].every(key => Object.hasOwn(candidate, key)) ||
+      typeof candidate.formula !== 'string' || typeof candidate.proposedCorrectValue !== 'boolean') {
+    return failed('Candidate must have exactly formula, variableAssignment, and a Boolean proposedCorrectValue.');
+  }
+  let ast;
+  if (!candidate.formula.trim() || candidate.formula.length > MAX_EXERCISE_FORMULA_LENGTH) return failed('Formula must contain 1-256 characters.');
+  try { ast = parseFormula(candidate.formula); evidence.formulaParsed = true; }
+  catch { evidence.formulaParsed = false; return failed('Formula could not be parsed.'); }
+  let evaluation;
+  try { evaluation = evaluateFormula(ast, candidate.variableAssignment); evidence.assignmentComplete = true; }
+  catch { evidence.assignmentComplete = false; return failed('Assignment must provide exactly the formula variables as Boolean values.'); }
+  evidence.computedCorrectValue = evaluation.correctValue;
+  evidence.answerMatches = candidate.proposedCorrectValue === evaluation.correctValue;
+  if (!evidence.answerMatches) return failed('Candidate answer disagrees with deterministic evaluation.');
+  // Root matching is a generation-request convention, not mastery attribution.
+  if (ast.type !== connectiveType) return failed('Root connective does not match the generation request.');
+  evidence.connectiveMatches = true;
+  const classification = classifyDifficulty(ast);
+  evidence.actualDifficulty = classification.level;
+  evidence.measures = classification.measures;
+  if (difficulty !== undefined) {
+    evidence.difficultyMatches = classification.level === difficulty;
+    if (!evidence.difficultyMatches) return failed('Actual difficulty does not match the request.');
+  }
+  evidence.duplicateFormula = existingFormulas.includes(candidate.formula);
+  if (evidence.duplicateFormula) return failed('Formula exactly duplicates an existing exercise.');
+  return { validationStatus: 'passed', evidence, exercise: {
+    formula: candidate.formula, variableAssignment: { ...evaluation.variableAssignment },
+    correctValue: evaluation.correctValue,
+  } };
+}

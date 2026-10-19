@@ -1,0 +1,563 @@
+{
+  "reviewStatus": "author-reviewed",
+  "expertReviewed": false,
+  "results": [
+    {
+      "row": 1,
+      "connectiveType": "negation",
+      "difficulty": 1,
+      "formula": "¬p",
+      "variableAssignment": {
+        "p": true
+      },
+      "claimedCorrectValue": false,
+      "computedCorrectValue": false,
+      "actualDifficulty": 1,
+      "actualConnective": "negation",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "ca99b7ca-84de-4ef0-a555-c3410ac64d66"
+    },
+    {
+      "row": 2,
+      "connectiveType": "negation",
+      "difficulty": 1,
+      "formula": "¬p",
+      "variableAssignment": {
+        "p": false
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 1,
+      "actualConnective": "negation",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "5a37d3a4-b5fd-4e1a-ac0a-7e7271f2c336"
+    },
+    {
+      "row": 3,
+      "connectiveType": "negation",
+      "difficulty": 1,
+      "formula": "¬q",
+      "variableAssignment": {
+        "q": true
+      },
+      "claimedCorrectValue": false,
+      "computedCorrectValue": false,
+      "actualDifficulty": 1,
+      "actualConnective": "negation",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "4522820a-6fbb-42bd-ab0a-f64515fbc87d"
+    },
+    {
+      "row": 4,
+      "connectiveType": "negation",
+      "difficulty": 2,
+      "formula": "¬¬p",
+      "variableAssignment": {
+        "p": true
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 2,
+      "actualConnective": "negation",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "90348999-1855-47f0-a31e-4f5ee082e9f2"
+    },
+    {
+      "row": 5,
+      "connectiveType": "negation",
+      "difficulty": 2,
+      "formula": "¬(p∧q)",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 2,
+      "actualConnective": "negation",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "bec2534d-ea5e-44f4-a34c-f09495423138"
+    },
+    {
+      "row": 6,
+      "connectiveType": "negation",
+      "difficulty": 3,
+      "formula": "¬(p∧q∧r)",
+      "variableAssignment": {
+        "p": true,
+        "q": true,
+        "r": false
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 3,
+      "actualConnective": "negation",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "1725f305-7b70-43da-abb6-4a0fab32d0cb"
+    },
+    {
+      "row": 7,
+      "connectiveType": "negation",
+      "difficulty": 3,
+      "formula": "¬¬¬¬p",
+      "variableAssignment": {
+        "p": true
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 3,
+      "actualConnective": "negation",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "6182df71-0509-4beb-a620-f844f62b48c5"
+    },
+    {
+      "row": 8,
+      "connectiveType": "conjunction",
+      "difficulty": 2,
+      "formula": "p∧q",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 2,
+      "actualConnective": "conjunction",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "b95e3cce-b776-4075-a396-9d9df8269c48"
+    },
+    {
+      "row": 9,
+      "connectiveType": "conjunction",
+      "difficulty": 2,
+      "formula": "p∧q",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      },
+      "claimedCorrectValue": false,
+      "computedCorrectValue": false,
+      "actualDifficulty": 2,
+      "actualConnective": "conjunction",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "6fff5876-2c6b-41d5-a16e-4526f53449f4"
+    },
+    {
+      "row": 10,
+      "connectiveType": "conjunction",
+      "difficulty": 2,
+      "formula": "p∧¬q",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      },
+      "claimedCorrectValue": false,
+      "computedCorrectValue": false,
+      "actualDifficulty": 2,
+      "actualConnective": "conjunction",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "b91e0b0d-8650-4c56-ae0d-975c87ff6d12"
+    },
+    {
+      "row": 11,
+      "connectiveType": "conjunction",
+      "difficulty": 3,
+      "formula": "p∧q∧r",
+      "variableAssignment": {
+        "p": true,
+        "q": true,
+        "r": true
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 3,
+      "actualConnective": "conjunction",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "48da90ba-d1b7-440a-ad7b-91d9007b736a"
+    },
+    {
+      "row": 12,
+      "connectiveType": "conjunction",
+      "difficulty": 3,
+      "formula": "p∧q∧r",
+      "variableAssignment": {
+        "p": true,
+        "q": true,
+        "r": false
+      },
+      "claimedCorrectValue": false,
+      "computedCorrectValue": false,
+      "actualDifficulty": 3,
+      "actualConnective": "conjunction",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "2c2cbd87-5dd0-43d7-a214-72c087e8e27e"
+    },
+    {
+      "row": 13,
+      "connectiveType": "disjunction",
+      "difficulty": 2,
+      "formula": "p∨q",
+      "variableAssignment": {
+        "p": false,
+        "q": false
+      },
+      "claimedCorrectValue": false,
+      "computedCorrectValue": false,
+      "actualDifficulty": 2,
+      "actualConnective": "disjunction",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "4c1526a4-acfb-4f83-ab1b-7a8e49484caf"
+    },
+    {
+      "row": 14,
+      "connectiveType": "disjunction",
+      "difficulty": 2,
+      "formula": "p∨q",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 2,
+      "actualConnective": "disjunction",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "5bddf07b-06ef-4d69-a71b-3ab6eed7a73c"
+    },
+    {
+      "row": 15,
+      "connectiveType": "disjunction",
+      "difficulty": 2,
+      "formula": "p∨¬q",
+      "variableAssignment": {
+        "p": false,
+        "q": false
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 2,
+      "actualConnective": "disjunction",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "1256a465-ff43-4275-a0ab-978976595916"
+    },
+    {
+      "row": 16,
+      "connectiveType": "disjunction",
+      "difficulty": 3,
+      "formula": "p∨q∨r",
+      "variableAssignment": {
+        "p": false,
+        "q": false,
+        "r": false
+      },
+      "claimedCorrectValue": false,
+      "computedCorrectValue": false,
+      "actualDifficulty": 3,
+      "actualConnective": "disjunction",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "055de613-1bc1-4d5f-a2d6-1347f281a4c9"
+    },
+    {
+      "row": 17,
+      "connectiveType": "disjunction",
+      "difficulty": 3,
+      "formula": "p∨q∨r",
+      "variableAssignment": {
+        "p": false,
+        "q": false,
+        "r": true
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 3,
+      "actualConnective": "disjunction",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "19d166a5-1bdf-48c2-a900-76b3d4acd49c"
+    },
+    {
+      "row": 18,
+      "connectiveType": "implication",
+      "difficulty": 2,
+      "formula": "p→q",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      },
+      "claimedCorrectValue": false,
+      "computedCorrectValue": false,
+      "actualDifficulty": 2,
+      "actualConnective": "implication",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "350e9672-a51b-4471-a9e4-c4da4175aeed"
+    },
+    {
+      "row": 19,
+      "connectiveType": "implication",
+      "difficulty": 2,
+      "formula": "p→q",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 2,
+      "actualConnective": "implication",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "d3dcfe3c-dfc9-4817-ad46-6b355da8a78c"
+    },
+    {
+      "row": 20,
+      "connectiveType": "implication",
+      "difficulty": 2,
+      "formula": "p→q",
+      "variableAssignment": {
+        "p": false,
+        "q": true
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 2,
+      "actualConnective": "implication",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "be0a8bb2-1cfe-4b68-a3cc-5df122b3c05d"
+    },
+    {
+      "row": 21,
+      "connectiveType": "implication",
+      "difficulty": 2,
+      "formula": "¬p→q",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 2,
+      "actualConnective": "implication",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "860ed331-5693-49a5-af77-f0a804e59fc0"
+    },
+    {
+      "row": 22,
+      "connectiveType": "implication",
+      "difficulty": 3,
+      "formula": "p→(q∧r)",
+      "variableAssignment": {
+        "p": true,
+        "q": true,
+        "r": false
+      },
+      "claimedCorrectValue": false,
+      "computedCorrectValue": false,
+      "actualDifficulty": 3,
+      "actualConnective": "implication",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "e6450b81-06fb-44f3-a610-57821d45f016"
+    },
+    {
+      "row": 23,
+      "connectiveType": "implication",
+      "difficulty": 3,
+      "formula": "(p∧q)→r",
+      "variableAssignment": {
+        "p": true,
+        "q": true,
+        "r": true
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 3,
+      "actualConnective": "implication",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "0c0ee5ab-324a-4f9e-a7c0-010b5723490f"
+    },
+    {
+      "row": 24,
+      "connectiveType": "biconditional",
+      "difficulty": 2,
+      "formula": "p↔q",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 2,
+      "actualConnective": "biconditional",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "bc9a5449-fc78-4d9a-ab8f-ace1bbd7842c"
+    },
+    {
+      "row": 25,
+      "connectiveType": "biconditional",
+      "difficulty": 2,
+      "formula": "p↔q",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      },
+      "claimedCorrectValue": false,
+      "computedCorrectValue": false,
+      "actualDifficulty": 2,
+      "actualConnective": "biconditional",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "2592e888-c68c-4329-a8b2-b0f95de498d3"
+    },
+    {
+      "row": 26,
+      "connectiveType": "biconditional",
+      "difficulty": 2,
+      "formula": "¬p↔q",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 2,
+      "actualConnective": "biconditional",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "5ca8b89a-2aa7-437e-a13d-ebfee667f56f"
+    },
+    {
+      "row": 27,
+      "connectiveType": "biconditional",
+      "difficulty": 3,
+      "formula": "p↔(q∧r)",
+      "variableAssignment": {
+        "p": true,
+        "q": true,
+        "r": true
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 3,
+      "actualConnective": "biconditional",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "aa317e4e-d054-466c-a511-ffabde7b7944"
+    },
+    {
+      "row": 28,
+      "connectiveType": "biconditional",
+      "difficulty": 3,
+      "formula": "(p∨q)↔r",
+      "variableAssignment": {
+        "p": false,
+        "q": false,
+        "r": false
+      },
+      "claimedCorrectValue": true,
+      "computedCorrectValue": true,
+      "actualDifficulty": 3,
+      "actualConnective": "biconditional",
+      "passed": true,
+      "mismatches": [],
+      "exerciseId": "2479df75-4239-487c-a3db-e6b9e475ae73"
+    }
+  ],
+  "coverage": [
+    {
+      "connectiveType": "negation",
+      "difficulty": 1,
+      "count": 5
+    },
+    {
+      "connectiveType": "negation",
+      "difficulty": 2,
+      "count": 3
+    },
+    {
+      "connectiveType": "negation",
+      "difficulty": 3,
+      "count": 2
+    },
+    {
+      "connectiveType": "conjunction",
+      "difficulty": 1,
+      "count": 0
+    },
+    {
+      "connectiveType": "conjunction",
+      "difficulty": 2,
+      "count": 3
+    },
+    {
+      "connectiveType": "conjunction",
+      "difficulty": 3,
+      "count": 2
+    },
+    {
+      "connectiveType": "disjunction",
+      "difficulty": 1,
+      "count": 0
+    },
+    {
+      "connectiveType": "disjunction",
+      "difficulty": 2,
+      "count": 3
+    },
+    {
+      "connectiveType": "disjunction",
+      "difficulty": 3,
+      "count": 2
+    },
+    {
+      "connectiveType": "implication",
+      "difficulty": 1,
+      "count": 0
+    },
+    {
+      "connectiveType": "implication",
+      "difficulty": 2,
+      "count": 5
+    },
+    {
+      "connectiveType": "implication",
+      "difficulty": 3,
+      "count": 2
+    },
+    {
+      "connectiveType": "biconditional",
+      "difficulty": 1,
+      "count": 0
+    },
+    {
+      "connectiveType": "biconditional",
+      "difficulty": 2,
+      "count": 3
+    },
+    {
+      "connectiveType": "biconditional",
+      "difficulty": 3,
+      "count": 2
+    }
+  ]
+}

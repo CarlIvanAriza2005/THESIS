@@ -1,0 +1,454 @@
+[
+  {
+    "row": 1,
+    "connectiveType": "negation",
+    "difficulty": 1,
+    "formula": "¬p",
+    "variableAssignment": {
+      "p": true
+    },
+    "claimedCorrectValue": false,
+    "computedCorrectValue": false,
+    "actualDifficulty": 1,
+    "actualConnective": "negation",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 2,
+    "connectiveType": "negation",
+    "difficulty": 1,
+    "formula": "¬p",
+    "variableAssignment": {
+      "p": false
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 1,
+    "actualConnective": "negation",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 3,
+    "connectiveType": "negation",
+    "difficulty": 1,
+    "formula": "¬q",
+    "variableAssignment": {
+      "q": true
+    },
+    "claimedCorrectValue": false,
+    "computedCorrectValue": false,
+    "actualDifficulty": 1,
+    "actualConnective": "negation",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 4,
+    "connectiveType": "negation",
+    "difficulty": 2,
+    "formula": "¬¬p",
+    "variableAssignment": {
+      "p": true
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 2,
+    "actualConnective": "negation",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 5,
+    "connectiveType": "negation",
+    "difficulty": 2,
+    "formula": "¬(p∧q)",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 2,
+    "actualConnective": "negation",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 6,
+    "connectiveType": "negation",
+    "difficulty": 3,
+    "formula": "¬(p∧q∧r)",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": false
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 3,
+    "actualConnective": "negation",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 7,
+    "connectiveType": "negation",
+    "difficulty": 3,
+    "formula": "¬¬¬¬p",
+    "variableAssignment": {
+      "p": true
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 3,
+    "actualConnective": "negation",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 8,
+    "connectiveType": "conjunction",
+    "difficulty": 2,
+    "formula": "p∧q",
+    "variableAssignment": {
+      "p": true,
+      "q": true
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 2,
+    "actualConnective": "conjunction",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 9,
+    "connectiveType": "conjunction",
+    "difficulty": 2,
+    "formula": "p∧q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": false,
+    "computedCorrectValue": false,
+    "actualDifficulty": 2,
+    "actualConnective": "conjunction",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 10,
+    "connectiveType": "conjunction",
+    "difficulty": 2,
+    "formula": "p∧¬q",
+    "variableAssignment": {
+      "p": true,
+      "q": true
+    },
+    "claimedCorrectValue": false,
+    "computedCorrectValue": false,
+    "actualDifficulty": 2,
+    "actualConnective": "conjunction",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 11,
+    "connectiveType": "conjunction",
+    "difficulty": 3,
+    "formula": "p∧q∧r",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": true
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 3,
+    "actualConnective": "conjunction",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 12,
+    "connectiveType": "conjunction",
+    "difficulty": 3,
+    "formula": "p∧q∧r",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": false
+    },
+    "claimedCorrectValue": false,
+    "computedCorrectValue": false,
+    "actualDifficulty": 3,
+    "actualConnective": "conjunction",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 13,
+    "connectiveType": "disjunction",
+    "difficulty": 2,
+    "formula": "p∨q",
+    "variableAssignment": {
+      "p": false,
+      "q": false
+    },
+    "claimedCorrectValue": false,
+    "computedCorrectValue": false,
+    "actualDifficulty": 2,
+    "actualConnective": "disjunction",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 14,
+    "connectiveType": "disjunction",
+    "difficulty": 2,
+    "formula": "p∨q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 2,
+    "actualConnective": "disjunction",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 15,
+    "connectiveType": "disjunction",
+    "difficulty": 2,
+    "formula": "p∨¬q",
+    "variableAssignment": {
+      "p": false,
+      "q": false
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 2,
+    "actualConnective": "disjunction",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 16,
+    "connectiveType": "disjunction",
+    "difficulty": 3,
+    "formula": "p∨q∨r",
+    "variableAssignment": {
+      "p": false,
+      "q": false,
+      "r": false
+    },
+    "claimedCorrectValue": false,
+    "computedCorrectValue": false,
+    "actualDifficulty": 3,
+    "actualConnective": "disjunction",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 17,
+    "connectiveType": "disjunction",
+    "difficulty": 3,
+    "formula": "p∨q∨r",
+    "variableAssignment": {
+      "p": false,
+      "q": false,
+      "r": true
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 3,
+    "actualConnective": "disjunction",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 18,
+    "connectiveType": "implication",
+    "difficulty": 2,
+    "formula": "p→q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": false,
+    "computedCorrectValue": false,
+    "actualDifficulty": 2,
+    "actualConnective": "implication",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 19,
+    "connectiveType": "implication",
+    "difficulty": 2,
+    "formula": "p→q",
+    "variableAssignment": {
+      "p": true,
+      "q": true
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 2,
+    "actualConnective": "implication",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 20,
+    "connectiveType": "implication",
+    "difficulty": 2,
+    "formula": "p→q",
+    "variableAssignment": {
+      "p": false,
+      "q": true
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 2,
+    "actualConnective": "implication",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 21,
+    "connectiveType": "implication",
+    "difficulty": 2,
+    "formula": "¬p→q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 2,
+    "actualConnective": "implication",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 22,
+    "connectiveType": "implication",
+    "difficulty": 3,
+    "formula": "p→(q∧r)",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": false
+    },
+    "claimedCorrectValue": false,
+    "computedCorrectValue": false,
+    "actualDifficulty": 3,
+    "actualConnective": "implication",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 23,
+    "connectiveType": "implication",
+    "difficulty": 3,
+    "formula": "(p∧q)→r",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": true
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 3,
+    "actualConnective": "implication",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 24,
+    "connectiveType": "biconditional",
+    "difficulty": 2,
+    "formula": "p↔q",
+    "variableAssignment": {
+      "p": true,
+      "q": true
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 2,
+    "actualConnective": "biconditional",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 25,
+    "connectiveType": "biconditional",
+    "difficulty": 2,
+    "formula": "p↔q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": false,
+    "computedCorrectValue": false,
+    "actualDifficulty": 2,
+    "actualConnective": "biconditional",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 26,
+    "connectiveType": "biconditional",
+    "difficulty": 2,
+    "formula": "¬p↔q",
+    "variableAssignment": {
+      "p": true,
+      "q": false
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 2,
+    "actualConnective": "biconditional",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 27,
+    "connectiveType": "biconditional",
+    "difficulty": 3,
+    "formula": "p↔(q∧r)",
+    "variableAssignment": {
+      "p": true,
+      "q": true,
+      "r": true
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 3,
+    "actualConnective": "biconditional",
+    "passed": true,
+    "mismatches": []
+  },
+  {
+    "row": 28,
+    "connectiveType": "biconditional",
+    "difficulty": 3,
+    "formula": "(p∨q)↔r",
+    "variableAssignment": {
+      "p": false,
+      "q": false,
+      "r": false
+    },
+    "claimedCorrectValue": true,
+    "computedCorrectValue": true,
+    "actualDifficulty": 3,
+    "actualConnective": "biconditional",
+    "passed": true,
+    "mismatches": []
+  }
+]

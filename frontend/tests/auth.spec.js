@@ -1,0 +1,58 @@
+import {test,expect} from '@playwright/test';
+import {randomUUID} from 'node:crypto';
+import {mkdirSync} from 'node:fs';
+const screenshots='../docs/frontend-phase1';
+mkdirSync(screenshots,{recursive:true});
+test('real API: register, login, protected page, bearer request, expiry, logout',async({page})=>{
+ const email=`phase1-${randomUUID()}@example.test`;
+ const password=`Test-${randomUUID()}`;
+ const errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.goto('/app');await expect(page).toHaveURL(/login/);
+ await page.screenshot({path:`${screenshots}/login.png`,fullPage:true});
+ await page.getByRole('link',{name:'Create an account',exact:true}).click();
+ await page.getByLabel('Email address').fill(email);
+ await page.getByLabel('Password',{exact:true}).fill(password);
+ await page.screenshot({path:`${screenshots}/register.png`,fullPage:true});
+ const registration=page.waitForResponse(r=>r.url().endsWith('/auth/register'));
+ await page.getByRole('button',{name:'Create account'}).click();
+ expect((await registration).status()).toBe(201);
+ await expect(page).toHaveURL(/login/);
+ await page.getByLabel('Email address').fill(email);
+ await page.getByLabel('Password',{exact:true}).fill(password);
+ const login=page.waitForResponse(r=>r.url().endsWith('/auth/login'));
+ await page.getByRole('button',{name:'Sign in'}).click();
+ expect((await login).status()).toBe(200);
+ await expect(page).toHaveURL(/app/);
+ await expect(page.getByRole('heading',{name:"You're in. Welcome to Logic Lab."})).toBeVisible();
+ await page.screenshot({path:`${screenshots}/workspace.png`,fullPage:true});
+ await page.reload();await expect(page).toHaveURL(/app/);
+ // A real protected endpoint with a nonexistent ID should return 404, not 401.
+ const endpoint=page.waitForResponse(r=>r.url().includes('/diagnostics'));
+ await page.evaluate(async()=>{const {assessmentApi}=await import('/src/api/client.js');try{await assessmentApi.diagnostics('00000000-0000-4000-8000-000000000001');}catch{}});
+ const authorized=await endpoint;expect(authorized.status()).toBe(404);
+ expect((await authorized.request().allHeaders()).authorization).toMatch(/^Bearer /);
+ await page.getByRole('button',{name:'Sign out'}).click();
+ await expect(page).toHaveURL(/login/);
+ expect(await page.evaluate(()=>sessionStorage.getItem('logic-lab-session'))).toBeNull();
+ await page.getByLabel('Email address').fill(email);
+ await page.getByLabel('Password',{exact:true}).fill('invalid-password-for-test');
+ await page.getByRole('button',{name:'Sign in'}).click();
+ await expect(page.getByRole('alert')).toContainText('Invalid email or password');
+ await page.getByLabel('Password',{exact:true}).fill(password);
+ await page.getByRole('button',{name:'Sign in'}).click();await expect(page).toHaveURL(/app/);
+ // Advance browser time only; authentication is still the real backend.
+ await page.clock.install();await page.reload();await page.clock.fastForward(16*60*1000);
+ await expect(page).toHaveURL(/login/);
+ await expect(page.getByRole('status')).toContainText('expired');
+ await page.screenshot({path:`${screenshots}/expired.png`,fullPage:true});
+ await page.clock.resume();
+ // Test server rejection of a still locally unexpired but invalid signature.
+ await page.evaluate(()=>{sessionStorage.setItem('logic-lab-session',JSON.stringify({email:'invalid@example.test',token:'e30.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+900}))+'.invalid'}));});
+ await page.goto('/app');
+ await page.evaluate(async()=>{const {assessmentApi}=await import('/src/api/client.js');try{await assessmentApi.diagnostics('00000000-0000-4000-8000-000000000001');}catch{}});
+ await expect(page).toHaveURL(/login/);await expect(page.getByRole('status')).toContainText('expired');
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:`${screenshots}/mobile-login.png`,fullPage:true});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect(errors).toEqual([]);
+ console.log('Verified real registration 201, login 200, authenticated diagnostics 404, persisted session, timer expiry, and backend 401 redirect.');
+});

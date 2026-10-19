@@ -1,0 +1,556 @@
+{
+  "migrations": [
+    {
+      "name": "001_initial_assessment_contracts.sql",
+      "applied_at": "2026-09-18T19:52:59.237Z"
+    },
+    {
+      "name": "002_student_credentials.sql",
+      "applied_at": "2026-09-18T19:52:59.237Z"
+    },
+    {
+      "name": "003_connective_progress.sql",
+      "applied_at": "2026-09-19T10:21:29.174Z"
+    },
+    {
+      "name": "004_feedback_request_audit.sql",
+      "applied_at": "2026-09-19T15:33:38.368Z"
+    },
+    {
+      "name": "005_test_sessions.sql",
+      "applied_at": "2026-09-27T07:20:02.255Z"
+    }
+  ],
+  "sets": [],
+  "exercises": [
+    {
+      "id": "2592e888-c68c-4329-a8b2-b0f95de498d3",
+      "version": "author-reviewed-28-v1",
+      "formula": "p↔q",
+      "variable_assignment": {
+        "p": true,
+        "q": false
+      },
+      "correct_value": false,
+      "target_connective": "biconditional",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E01",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"biconditional\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "bc9a5449-fc78-4d9a-ab8f-ace1bbd7842c",
+      "version": "author-reviewed-28-v1",
+      "formula": "p↔q",
+      "variable_assignment": {
+        "p": true,
+        "q": true
+      },
+      "correct_value": true,
+      "target_connective": "biconditional",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E02",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"biconditional\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "5ca8b89a-2aa7-437e-a13d-ebfee667f56f",
+      "version": "author-reviewed-28-v1",
+      "formula": "¬p↔q",
+      "variable_assignment": {
+        "p": true,
+        "q": false
+      },
+      "correct_value": true,
+      "target_connective": "biconditional",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E03",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"biconditional\",\"left\":{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"p\"}},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "2479df75-4239-487c-a3db-e6b9e475ae73",
+      "version": "author-reviewed-28-v1",
+      "formula": "(p∨q)↔r",
+      "variable_assignment": {
+        "p": false,
+        "q": false,
+        "r": false
+      },
+      "correct_value": true,
+      "target_connective": "biconditional",
+      "difficulty_level": 3,
+      "ai_validated": false,
+      "label": "E04",
+      "computedLevel": 3,
+      "verified": true,
+      "canonical": "{\"type\":\"biconditional\",\"left\":{\"type\":\"disjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}},\"right\":{\"type\":\"variable\",\"name\":\"r\"}}"
+    },
+    {
+      "id": "aa317e4e-d054-466c-a511-ffabde7b7944",
+      "version": "author-reviewed-28-v1",
+      "formula": "p↔(q∧r)",
+      "variable_assignment": {
+        "p": true,
+        "q": true,
+        "r": true
+      },
+      "correct_value": true,
+      "target_connective": "biconditional",
+      "difficulty_level": 3,
+      "ai_validated": false,
+      "label": "E05",
+      "computedLevel": 3,
+      "verified": true,
+      "canonical": "{\"type\":\"biconditional\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"conjunction\",\"left\":{\"type\":\"variable\",\"name\":\"q\"},\"right\":{\"type\":\"variable\",\"name\":\"r\"}}}"
+    },
+    {
+      "id": "6fff5876-2c6b-41d5-a16e-4526f53449f4",
+      "version": "author-reviewed-28-v1",
+      "formula": "p∧q",
+      "variable_assignment": {
+        "p": true,
+        "q": false
+      },
+      "correct_value": false,
+      "target_connective": "conjunction",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E06",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"conjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "b95e3cce-b776-4075-a396-9d9df8269c48",
+      "version": "author-reviewed-28-v1",
+      "formula": "p∧q",
+      "variable_assignment": {
+        "p": true,
+        "q": true
+      },
+      "correct_value": true,
+      "target_connective": "conjunction",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E07",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"conjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "b91e0b0d-8650-4c56-ae0d-975c87ff6d12",
+      "version": "author-reviewed-28-v1",
+      "formula": "p∧¬q",
+      "variable_assignment": {
+        "p": true,
+        "q": true
+      },
+      "correct_value": false,
+      "target_connective": "conjunction",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E08",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"conjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"q\"}}}"
+    },
+    {
+      "id": "2c2cbd87-5dd0-43d7-a214-72c087e8e27e",
+      "version": "author-reviewed-28-v1",
+      "formula": "p∧q∧r",
+      "variable_assignment": {
+        "p": true,
+        "q": true,
+        "r": false
+      },
+      "correct_value": false,
+      "target_connective": "conjunction",
+      "difficulty_level": 3,
+      "ai_validated": false,
+      "label": "E09",
+      "computedLevel": 3,
+      "verified": true,
+      "canonical": "{\"type\":\"conjunction\",\"left\":{\"type\":\"conjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}},\"right\":{\"type\":\"variable\",\"name\":\"r\"}}"
+    },
+    {
+      "id": "48da90ba-d1b7-440a-ad7b-91d9007b736a",
+      "version": "author-reviewed-28-v1",
+      "formula": "p∧q∧r",
+      "variable_assignment": {
+        "p": true,
+        "q": true,
+        "r": true
+      },
+      "correct_value": true,
+      "target_connective": "conjunction",
+      "difficulty_level": 3,
+      "ai_validated": false,
+      "label": "E10",
+      "computedLevel": 3,
+      "verified": true,
+      "canonical": "{\"type\":\"conjunction\",\"left\":{\"type\":\"conjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}},\"right\":{\"type\":\"variable\",\"name\":\"r\"}}"
+    },
+    {
+      "id": "4c1526a4-acfb-4f83-ab1b-7a8e49484caf",
+      "version": "author-reviewed-28-v1",
+      "formula": "p∨q",
+      "variable_assignment": {
+        "p": false,
+        "q": false
+      },
+      "correct_value": false,
+      "target_connective": "disjunction",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E11",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"disjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "5bddf07b-06ef-4d69-a71b-3ab6eed7a73c",
+      "version": "author-reviewed-28-v1",
+      "formula": "p∨q",
+      "variable_assignment": {
+        "p": true,
+        "q": false
+      },
+      "correct_value": true,
+      "target_connective": "disjunction",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E12",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"disjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "1256a465-ff43-4275-a0ab-978976595916",
+      "version": "author-reviewed-28-v1",
+      "formula": "p∨¬q",
+      "variable_assignment": {
+        "p": false,
+        "q": false
+      },
+      "correct_value": true,
+      "target_connective": "disjunction",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E13",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"disjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"q\"}}}"
+    },
+    {
+      "id": "055de613-1bc1-4d5f-a2d6-1347f281a4c9",
+      "version": "author-reviewed-28-v1",
+      "formula": "p∨q∨r",
+      "variable_assignment": {
+        "p": false,
+        "q": false,
+        "r": false
+      },
+      "correct_value": false,
+      "target_connective": "disjunction",
+      "difficulty_level": 3,
+      "ai_validated": false,
+      "label": "E14",
+      "computedLevel": 3,
+      "verified": true,
+      "canonical": "{\"type\":\"disjunction\",\"left\":{\"type\":\"disjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}},\"right\":{\"type\":\"variable\",\"name\":\"r\"}}"
+    },
+    {
+      "id": "19d166a5-1bdf-48c2-a900-76b3d4acd49c",
+      "version": "author-reviewed-28-v1",
+      "formula": "p∨q∨r",
+      "variable_assignment": {
+        "p": false,
+        "q": false,
+        "r": true
+      },
+      "correct_value": true,
+      "target_connective": "disjunction",
+      "difficulty_level": 3,
+      "ai_validated": false,
+      "label": "E15",
+      "computedLevel": 3,
+      "verified": true,
+      "canonical": "{\"type\":\"disjunction\",\"left\":{\"type\":\"disjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}},\"right\":{\"type\":\"variable\",\"name\":\"r\"}}"
+    },
+    {
+      "id": "350e9672-a51b-4471-a9e4-c4da4175aeed",
+      "version": "author-reviewed-28-v1",
+      "formula": "p→q",
+      "variable_assignment": {
+        "p": true,
+        "q": false
+      },
+      "correct_value": false,
+      "target_connective": "implication",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E16",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"implication\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "be0a8bb2-1cfe-4b68-a3cc-5df122b3c05d",
+      "version": "author-reviewed-28-v1",
+      "formula": "p→q",
+      "variable_assignment": {
+        "p": false,
+        "q": true
+      },
+      "correct_value": true,
+      "target_connective": "implication",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E17",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"implication\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "d3dcfe3c-dfc9-4817-ad46-6b355da8a78c",
+      "version": "author-reviewed-28-v1",
+      "formula": "p→q",
+      "variable_assignment": {
+        "p": true,
+        "q": true
+      },
+      "correct_value": true,
+      "target_connective": "implication",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E18",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"implication\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "860ed331-5693-49a5-af77-f0a804e59fc0",
+      "version": "author-reviewed-28-v1",
+      "formula": "¬p→q",
+      "variable_assignment": {
+        "p": true,
+        "q": false
+      },
+      "correct_value": true,
+      "target_connective": "implication",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E19",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"implication\",\"left\":{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"p\"}},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "0c0ee5ab-324a-4f9e-a7c0-010b5723490f",
+      "version": "author-reviewed-28-v1",
+      "formula": "(p∧q)→r",
+      "variable_assignment": {
+        "p": true,
+        "q": true,
+        "r": true
+      },
+      "correct_value": true,
+      "target_connective": "implication",
+      "difficulty_level": 3,
+      "ai_validated": false,
+      "label": "E20",
+      "computedLevel": 3,
+      "verified": true,
+      "canonical": "{\"type\":\"implication\",\"left\":{\"type\":\"conjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}},\"right\":{\"type\":\"variable\",\"name\":\"r\"}}"
+    },
+    {
+      "id": "e6450b81-06fb-44f3-a610-57821d45f016",
+      "version": "author-reviewed-28-v1",
+      "formula": "p→(q∧r)",
+      "variable_assignment": {
+        "p": true,
+        "q": true,
+        "r": false
+      },
+      "correct_value": false,
+      "target_connective": "implication",
+      "difficulty_level": 3,
+      "ai_validated": false,
+      "label": "E21",
+      "computedLevel": 3,
+      "verified": true,
+      "canonical": "{\"type\":\"implication\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"conjunction\",\"left\":{\"type\":\"variable\",\"name\":\"q\"},\"right\":{\"type\":\"variable\",\"name\":\"r\"}}}"
+    },
+    {
+      "id": "62f3c8b5-14ab-47d9-9622-5bd6d227148b",
+      "version": "ai-rule-validated-v2",
+      "formula": "¬(p)",
+      "variable_assignment": {
+        "p": false
+      },
+      "correct_value": true,
+      "target_connective": "negation",
+      "difficulty_level": 1,
+      "ai_validated": true,
+      "label": "E22",
+      "computedLevel": 1,
+      "verified": true,
+      "canonical": "{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"p\"}}"
+    },
+    {
+      "id": "11530d25-117e-4aef-a8fe-47d0e20557e1",
+      "version": "ai-rule-validated-v2",
+      "formula": "¬p",
+      "variable_assignment": {
+        "p": false
+      },
+      "correct_value": true,
+      "target_connective": "negation",
+      "difficulty_level": 1,
+      "ai_validated": true,
+      "label": "E23",
+      "computedLevel": 1,
+      "verified": true,
+      "canonical": "{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"p\"}}"
+    },
+    {
+      "id": "5a37d3a4-b5fd-4e1a-ac0a-7e7271f2c336",
+      "version": "author-reviewed-28-v1",
+      "formula": "¬p",
+      "variable_assignment": {
+        "p": false
+      },
+      "correct_value": true,
+      "target_connective": "negation",
+      "difficulty_level": 1,
+      "ai_validated": false,
+      "label": "E24",
+      "computedLevel": 1,
+      "verified": true,
+      "canonical": "{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"p\"}}"
+    },
+    {
+      "id": "ca99b7ca-84de-4ef0-a555-c3410ac64d66",
+      "version": "author-reviewed-28-v1",
+      "formula": "¬p",
+      "variable_assignment": {
+        "p": true
+      },
+      "correct_value": false,
+      "target_connective": "negation",
+      "difficulty_level": 1,
+      "ai_validated": false,
+      "label": "E25",
+      "computedLevel": 1,
+      "verified": true,
+      "canonical": "{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"p\"}}"
+    },
+    {
+      "id": "4522820a-6fbb-42bd-ab0a-f64515fbc87d",
+      "version": "author-reviewed-28-v1",
+      "formula": "¬q",
+      "variable_assignment": {
+        "q": true
+      },
+      "correct_value": false,
+      "target_connective": "negation",
+      "difficulty_level": 1,
+      "ai_validated": false,
+      "label": "E26",
+      "computedLevel": 1,
+      "verified": true,
+      "canonical": "{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"q\"}}"
+    },
+    {
+      "id": "4f779c58-e92b-40e9-9ff4-28d7a7429153",
+      "version": "ai-rule-validated-v2",
+      "formula": "¬(p -> q)",
+      "variable_assignment": {
+        "p": true,
+        "q": false
+      },
+      "correct_value": true,
+      "target_connective": "negation",
+      "difficulty_level": 2,
+      "ai_validated": true,
+      "label": "E27",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"negation\",\"operand\":{\"type\":\"implication\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}}"
+    },
+    {
+      "id": "bec2534d-ea5e-44f4-a34c-f09495423138",
+      "version": "author-reviewed-28-v1",
+      "formula": "¬(p∧q)",
+      "variable_assignment": {
+        "p": true,
+        "q": false
+      },
+      "correct_value": true,
+      "target_connective": "negation",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E28",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"negation\",\"operand\":{\"type\":\"conjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}}}"
+    },
+    {
+      "id": "90348999-1855-47f0-a31e-4f5ee082e9f2",
+      "version": "author-reviewed-28-v1",
+      "formula": "¬¬p",
+      "variable_assignment": {
+        "p": true
+      },
+      "correct_value": true,
+      "target_connective": "negation",
+      "difficulty_level": 2,
+      "ai_validated": false,
+      "label": "E29",
+      "computedLevel": 2,
+      "verified": true,
+      "canonical": "{\"type\":\"negation\",\"operand\":{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"p\"}}}"
+    },
+    {
+      "id": "1725f305-7b70-43da-abb6-4a0fab32d0cb",
+      "version": "author-reviewed-28-v1",
+      "formula": "¬(p∧q∧r)",
+      "variable_assignment": {
+        "p": true,
+        "q": true,
+        "r": false
+      },
+      "correct_value": true,
+      "target_connective": "negation",
+      "difficulty_level": 3,
+      "ai_validated": false,
+      "label": "E30",
+      "computedLevel": 3,
+      "verified": true,
+      "canonical": "{\"type\":\"negation\",\"operand\":{\"type\":\"conjunction\",\"left\":{\"type\":\"conjunction\",\"left\":{\"type\":\"variable\",\"name\":\"p\"},\"right\":{\"type\":\"variable\",\"name\":\"q\"}},\"right\":{\"type\":\"variable\",\"name\":\"r\"}}}"
+    },
+    {
+      "id": "6182df71-0509-4beb-a620-f844f62b48c5",
+      "version": "author-reviewed-28-v1",
+      "formula": "¬¬¬¬p",
+      "variable_assignment": {
+        "p": true
+      },
+      "correct_value": true,
+      "target_connective": "negation",
+      "difficulty_level": 3,
+      "ai_validated": false,
+      "label": "E31",
+      "computedLevel": 3,
+      "verified": true,
+      "canonical": "{\"type\":\"negation\",\"operand\":{\"type\":\"negation\",\"operand\":{\"type\":\"negation\",\"operand\":{\"type\":\"negation\",\"operand\":{\"type\":\"variable\",\"name\":\"p\"}}}}}"
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+[
+  {
+    "identifier": "NEG_TRUE_NOT_INVERTED",
+    "assignment": {
+      "q": true
+    },
+    "milliseconds": 2264,
+    "attempts": 1,
+    "wordCount": 29,
+    "explanation": "You marked ¬q as true with q true; the correct value is false, given the operand true and observed true. Flip the value for negation; try that next time.",
+    "provenance": "new-v4",
+    "promptVersion": "feedback-prompt-v4",
+    "requestedModel": "gpt-5-mini",
+    "responseModel": "gpt-5-mini-2025-08-07",
+    "responseId": "chatcmpl-EPkiKJZJuNRbhhinQogoRkBCddXnY",
+    "apiCreatedAt": 1789806476,
+    "evidence": {
+      "operationPath": "/",
+      "subformula": "¬q",
+      "variableAssignment": {
+        "q": true
+      },
+      "operandValues": [
+        true
+      ],
+      "observedValue": true,
+      "expectedValue": false,
+      "responseSource": "finalValue"
+    },
+    "rawResponseFile": "NEG_TRUE_NOT_INVERTED.attempt-1.response.json",
+    "rawResponseSha256": "617aaf58289b8f4ace0e0bd534327c7255be80eb303099b0288a2a73f643b488"
+  },
+  {
+    "identifier": "NEG_FALSE_NOT_INVERTED",
+    "assignment": {
+      "q": false
+    },
+    "milliseconds": 2658,
+    "attempts": 1,
+    "wordCount": 28,
+    "explanation": "You evaluated ¬q with q = false; the observed value was false, but ¬q is true. Check that negation flips false to true; adjust your final value accordingly.",
+    "provenance": "reused-v4",
+    "promptVersion": "feedback-prompt-v4",
+    "requestedModel": "gpt-5-mini",
+    "responseModel": "gpt-5-mini-2025-08-07",
+    "responseId": "chatcmpl-EPke8QZOhJrZNMR1gIwADbwY1Okw2",
+    "apiCreatedAt": 1789806216,
+    "evidence": {
+      "operationPath": "/",
+      "subformula": "¬q",
+      "variableAssignment": {
+        "q": false
+      },
+      "operandValues": [
+        false
+      ],
+      "observedValue": false,
+      "expectedValue": true,
+      "responseSource": "finalValue"
+    },
+    "rawResponseFile": "NEG_FALSE_NOT_INVERTED.attempt-1.response.json",
+    "rawResponseSha256": "8225bfe8365556514f2838e6db21dfa5b30ce694e2e9e812ece2405be0125ee6"
+  },
+  {
+    "identifier": "AND_ALL_TRUE_REJECTED",
+    "assignment": {
+      "p": true,
+      "q": true
+    },
+    "milliseconds": 2587,
+    "attempts": 1,
+    "wordCount": 31,
+    "explanation": "With p true and q true, the conjunction (p ∧ q) evaluates to true; you answered false while the correct value is true. Recheck that AND requires every operand be true.",
+    "provenance": "reused-v4",
+    "promptVersion": "feedback-prompt-v4",
+    "requestedModel": "gpt-5-mini",
+    "responseModel": "gpt-5-mini-2025-08-07",
+    "responseId": "chatcmpl-EPke85VcHmVWC7h6Nb8ViFbQEwQsm",
+    "apiCreatedAt": 1789806216,
+    "evidence": {
+      "operationPath": "/",
+      "subformula": "(p ∧ q)",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      },
+      "operandValues": [
+        true,
+        true
+      ],
+      "observedValue": false,
+      "expectedValue": true,
+      "responseSource": "finalValue"
+    },
+    "rawResponseFile": "AND_ALL_TRUE_REJECTED.attempt-1.response.json",
+    "rawResponseSha256": "1a8db809acd03f83cb442dced11ad3828c0552f13d709cf2300d142bcf6cfd81"
+  },
+  {
+    "identifier": "AND_FALSE_OPERAND_ACCEPTED",
+    "assignment": {
+      "p": false,
+      "q": true
+    },
+    "milliseconds": 2384,
+    "attempts": 1,
+    "wordCount": 32,
+    "explanation": "You evaluated (p ∧ q) with p false and q true and gave true; the correct value is false. Check that AND requires every operand true; adjust that one operand causes falsity.",
+    "provenance": "new-v4",
+    "promptVersion": "feedback-prompt-v4",
+    "requestedModel": "gpt-5-mini",
+    "responseModel": "gpt-5-mini-2025-08-07",
+    "responseId": "chatcmpl-EPkiKLoVs4gxjoguUA66mocpOTVXd",
+    "apiCreatedAt": 1789806476,
+    "evidence": {
+      "operationPath": "/",
+      "subformula": "(p ∧ q)",
+      "variableAssignment": {
+        "p": false,
+        "q": true
+      },
+      "operandValues": [
+        false,
+        true
+      ],
+      "observedValue": true,
+      "expectedValue": false,
+      "responseSource": "finalValue"
+    },
+    "rawResponseFile": "AND_FALSE_OPERAND_ACCEPTED.attempt-1.response.json",
+    "rawResponseSha256": "fd6dcd5f834d8fcd3c3d0f1fb4fcfbc0745f0d4eee5cdbb444b956f220db2273"
+  },
+  {
+    "identifier": "OR_TRUE_OPERAND_REJECTED",
+    "assignment": {
+      "p": false,
+      "q": true
+    },
+    "milliseconds": 2587,
+    "attempts": 1,
+    "wordCount": 32,
+    "explanation": "With p false and q true, the operands were false and true; you gave (p ∨ q) as false, but the correct value is true. Check that OR accepts any true operand.",
+    "provenance": "reused-v4",
+    "promptVersion": "feedback-prompt-v4",
+    "requestedModel": "gpt-5-mini",
+    "responseModel": "gpt-5-mini-2025-08-07",
+    "responseId": "chatcmpl-EPke8IfcutWnRJqQFSUWYxTA4jlHt",
+    "apiCreatedAt": 1789806216,
+    "evidence": {
+      "operationPath": "/",
+      "subformula": "(p ∨ q)",
+      "variableAssignment": {
+        "p": false,
+        "q": true
+      },
+      "operandValues": [
+        false,
+        true
+      ],
+      "observedValue": false,
+      "expectedValue": true,
+      "responseSource": "finalValue"
+    },
+    "rawResponseFile": "OR_TRUE_OPERAND_REJECTED.attempt-1.response.json",
+    "rawResponseSha256": "8f9e803ec265c4b66e647fdf4725312d5423c94ec3615d0ea5fd9105a547c33f"
+  },
+  {
+    "identifier": "OR_ALL_FALSE_ACCEPTED",
+    "assignment": {
+      "p": false,
+      "q": false
+    },
+    "milliseconds": 2575,
+    "attempts": 1,
+    "wordCount": 25,
+    "explanation": "With p false and q false, p ∨ q evaluates to false, but you gave true. Re-evaluate using inclusive OR; adjust this single result accordingly.",
+    "provenance": "reused-v4",
+    "promptVersion": "feedback-prompt-v4",
+    "requestedModel": "gpt-5-mini",
+    "responseModel": "gpt-5-mini-2025-08-07",
+    "responseId": "chatcmpl-EPke8PTrbi13rvDthSZRvnUlYXn8w",
+    "apiCreatedAt": 1789806216,
+    "evidence": {
+      "operationPath": "/",
+      "subformula": "(p ∨ q)",
+      "variableAssignment": {
+        "p": false,
+        "q": false
+      },
+      "operandValues": [
+        false,
+        false
+      ],
+      "observedValue": true,
+      "expectedValue": false,
+      "responseSource": "finalValue"
+    },
+    "rawResponseFile": "OR_ALL_FALSE_ACCEPTED.attempt-1.response.json",
+    "rawResponseSha256": "8352c35c908eb4bf4cb7ccd2354b338a9e27f0b8e53b25d69f153152d85e6288"
+  },
+  {
+    "identifier": "IMP_TRUE_CASE_REJECTED",
+    "assignment": {
+      "p": false,
+      "q": true
+    },
+    "milliseconds": 3043,
+    "attempts": 1,
+    "wordCount": 33,
+    "explanation": "With p false and q true, p → q evaluates to true. You gave false as the final value; the correct value is true. Check material implication: false antecedent makes the implication true.",
+    "provenance": "reused-v4",
+    "promptVersion": "feedback-prompt-v4",
+    "requestedModel": "gpt-5-mini",
+    "responseModel": "gpt-5-mini-2025-08-07",
+    "responseId": "chatcmpl-EPke8iNcN4vkrUQbzFMUjLVkEOAdD",
+    "apiCreatedAt": 1789806216,
+    "evidence": {
+      "operationPath": "/",
+      "subformula": "(p → q)",
+      "variableAssignment": {
+        "p": false,
+        "q": true
+      },
+      "operandValues": [
+        false,
+        true
+      ],
+      "observedValue": false,
+      "expectedValue": true,
+      "responseSource": "finalValue"
+    },
+    "rawResponseFile": "IMP_TRUE_CASE_REJECTED.attempt-1.response.json",
+    "rawResponseSha256": "743a8ef1c47b97c4da125cbd8bb89cba678318ed65419d9d30c9a9a933380131"
+  },
+  {
+    "identifier": "IMP_COUNTEREXAMPLE_ACCEPTED",
+    "assignment": {
+      "p": true,
+      "q": false
+    },
+    "milliseconds": 2013,
+    "attempts": 1,
+    "wordCount": 32,
+    "explanation": "You evaluated (p → q) with p true and q false and gave true; the correct value is false. Check material implication: true antecedent and false consequent yield false. Review that case.",
+    "provenance": "new-v4",
+    "promptVersion": "feedback-prompt-v4",
+    "requestedModel": "gpt-5-mini",
+    "responseModel": "gpt-5-mini-2025-08-07",
+    "responseId": "chatcmpl-EPkiKbPRx62qRWLeYOCZccu7YURVm",
+    "apiCreatedAt": 1789806476,
+    "evidence": {
+      "operationPath": "/",
+      "subformula": "(p → q)",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      },
+      "operandValues": [
+        true,
+        false
+      ],
+      "observedValue": true,
+      "expectedValue": false,
+      "responseSource": "finalValue"
+    },
+    "rawResponseFile": "IMP_COUNTEREXAMPLE_ACCEPTED.attempt-1.response.json",
+    "rawResponseSha256": "093e9fe4a73bd6b7b508656c745a77c55b393c420779d09cab80b92f08dfe181"
+  },
+  {
+    "identifier": "IFF_MATCH_REJECTED",
+    "assignment": {
+      "p": false,
+      "q": false
+    },
+    "milliseconds": 2574,
+    "attempts": 1,
+    "wordCount": 29,
+    "explanation": "With p false and q false, p ↔ q is true; you gave false. Check that biconditional yields true when both operands match. Good attempt; adjust that single evaluation.",
+    "provenance": "reused-v4",
+    "promptVersion": "feedback-prompt-v4",
+    "requestedModel": "gpt-5-mini",
+    "responseModel": "gpt-5-mini-2025-08-07",
+    "responseId": "chatcmpl-EPke83sPRiGoy24mdGR09zYDZBVyG",
+    "apiCreatedAt": 1789806216,
+    "evidence": {
+      "operationPath": "/",
+      "subformula": "(p ↔ q)",
+      "variableAssignment": {
+        "p": false,
+        "q": false
+      },
+      "operandValues": [
+        false,
+        false
+      ],
+      "observedValue": false,
+      "expectedValue": true,
+      "responseSource": "finalValue"
+    },
+    "rawResponseFile": "IFF_MATCH_REJECTED.attempt-1.response.json",
+    "rawResponseSha256": "5c99754751a4b018841097ab08f66f0be453b06b9af0f8d9665bfb3ce92b6488"
+  },
+  {
+    "identifier": "IFF_MISMATCH_ACCEPTED",
+    "assignment": {
+      "p": true,
+      "q": false
+    },
+    "milliseconds": 2206,
+    "attempts": 1,
+    "wordCount": 30,
+    "explanation": "With p true and q false, p ↔ q is false; you gave true for the final value. Check that biconditional requires matching truth values; adjust your final answer accordingly.",
+    "provenance": "new-v4",
+    "promptVersion": "feedback-prompt-v4",
+    "requestedModel": "gpt-5-mini",
+    "responseModel": "gpt-5-mini-2025-08-07",
+    "responseId": "chatcmpl-EPkiKSNhC7pT7rp0SbBuCUkvPW9rz",
+    "apiCreatedAt": 1789806476,
+    "evidence": {
+      "operationPath": "/",
+      "subformula": "(p ↔ q)",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      },
+      "operandValues": [
+        true,
+        false
+      ],
+      "observedValue": true,
+      "expectedValue": false,
+      "responseSource": "finalValue"
+    },
+    "rawResponseFile": "IFF_MISMATCH_ACCEPTED.attempt-1.response.json",
+    "rawResponseSha256": "842b01f539ca7132d8466c5ee8299ce223bb65f72a72e8ba1fed41ac2e62cde8"
+  }
+]
