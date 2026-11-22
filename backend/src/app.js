@@ -10,10 +10,17 @@ import { createCors } from './security/cors.js';
 import { createTestRouter } from './api/routes/test.routes.js';
 import { createResearchConsentRouter } from './api/routes/research-consent.routes.js';
 import { createResearchConsentService } from './application/services/research-consent.service.js';
+import { createPracticeRecommendationService } from './application/services/practice-recommendation.service.js';
+import { createStudyPlanService } from './application/services/study-plan.service.js';
+import { createStudyPlanRouter } from './api/routes/study-plan.routes.js';
+import { createAccountRouter } from './api/routes/account.routes.js';
+import { createLearningHistoryRouter } from './api/routes/learning-history.routes.js';
+import { createProfileService } from './application/services/profile.service.js';
+import { createDashboardService } from './application/services/dashboard.service.js';
 
 // Production supplies JWT middleware and repositories. Diagnostic-only mode is
 // explicit and confined to the earlier nonpersistent integration harness.
-export function createApp({ exerciseReader, exerciseCatalog, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
+export function createApp({ exerciseReader, exerciseCatalog, students, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), feedbackPromptVersion = 'v4', remediationTargeting = false, aboutFormulaNote = false, studyPlan = false, diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
   if (!attempts && !diagnosticOnly) throw new Error('Attempt repository is required.');
   const app = express();
   app.disable('x-powered-by');
@@ -51,6 +58,12 @@ export function createApp({ exerciseReader, exerciseCatalog, progressReader, tes
     catch (error) { next(error); }
   });
   const assessmentService = createAssessmentService({ exerciseReader, attempts });
+  // Proposed remediation-v2 Study Plan (default off; STUDY_PLAN), shared with the dashboard.
+  const studyPlanService = createStudyPlanService({ enabled: studyPlan === true, attempts, progressReader, exerciseCatalog });
+  // Profile and dashboard stay available during an active test (before that guard).
+  if (students && testRepository && progressReader) app.use('/api/v1', createAccountRouter({
+    profileService: createProfileService({ students }),
+    dashboardService: createDashboardService({ students, testRepository, progressReader, studyPlanService }) }));
   if(testRepository) {
     app.use('/api/v1/tests',createTestRouter(testRepository));
     app.use('/api/v1',async(req,_res,next)=>{
@@ -66,8 +79,12 @@ export function createApp({ exerciseReader, exerciseCatalog, progressReader, tes
     catch (error) { next(error); }
   });
   app.use('/api/v1', createAssessmentRouter(assessmentService, { persistent: Boolean(attempts) }));
-  if (exerciseCatalog && feedbackProvider) app.use('/api/v1', createExerciseRouter({ exerciseReader, exerciseCatalog,
-    feedbackService: createAIFeedbackService({ assessmentService, provider: feedbackProvider, reviewedFeedback, feedbackAudit, fallbackVersion, testRepository }) }));
+  if (exerciseCatalog && feedbackProvider) app.use('/api/v1', createExerciseRouter({ exerciseReader, exerciseCatalog, assessmentService, aboutFormulaEnabled: aboutFormulaNote === true,
+    practiceRecommendations: createPracticeRecommendationService({ enabled: remediationTargeting === true, assessmentService, exerciseCatalog }),
+    feedbackService: createAIFeedbackService({ assessmentService, provider: feedbackProvider, reviewedFeedback, feedbackAudit, fallbackVersion, testRepository,
+      exerciseReader, promptVersion: feedbackPromptVersion }) }));
+  if (attempts && progressReader && exerciseCatalog) app.use('/api/v1', createStudyPlanRouter(studyPlanService));
+  if (attempts && exerciseReader && feedbackAudit) app.use('/api/v1', createLearningHistoryRouter({ attempts, exerciseReader, feedbackAudit }));
   app.use((_req, _res, next) => next(new ApplicationError(404, 'NOT_FOUND', 'Route not found.')));
   app.use((error, _req, res, _next) => {
     if (error.type === 'entity.parse.failed') {

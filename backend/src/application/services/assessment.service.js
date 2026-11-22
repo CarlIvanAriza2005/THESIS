@@ -56,7 +56,7 @@ export function createAssessmentService({ exerciseReader, attempts, createAttemp
       }
       const saved = await attempts.save({ studentId, response, diagnostic,
         targetConnective: exercise.targetConnective, difficultyLevel,
-        updateProgress({ state, history, isRetry, previouslyMastered }) {
+        updateProgress({ state, history, masteryHistory, isRetry, previouslyMastered }) {
           const consecutiveFailures = diagnostic.isCorrect === null ? state.consecutiveFailures
             : diagnostic.isCorrect ? 0 : state.consecutiveFailures + 1;
           const remediation = selectRemediation({ result: diagnostic, targetConnective: exercise.targetConnective,
@@ -66,7 +66,7 @@ export function createAssessmentService({ exerciseReader, attempts, createAttemp
             history, previouslyMastered });
           return { targetConnective: exercise.targetConnective, difficultyLevel,
             currentDifficulty: remediation.difficulty, consecutiveFailures,
-            mastery: evaluateMastery(history), remediation: { ...remediation, profile } };
+            mastery: evaluateMastery(masteryHistory), remediation: { ...remediation, profile } };
         },
       });
       return {

@@ -37,6 +37,11 @@ export const authApi = {
   register: body => apiRequest('/auth/register', {body,authenticated:false,timeoutMs:60000}),
   login: body => apiRequest('/auth/login', {body,authenticated:false,timeoutMs:60000}),
 };
+export const profileApi = {
+  get: () => apiRequest('/profile'),
+  update: body => apiRequest('/profile', {method:'PUT', body}),
+  changePassword: body => apiRequest('/profile/password', {body}),
+};
 export const consentApi = {
   status: () => apiRequest('/research/consent'),
   accept: body => apiRequest('/research/consent', {body}),
@@ -48,4 +53,10 @@ export const assessmentApi = {
   explanation: id => apiRequest(`/attempts/${encodeURIComponent(id)}/explanation`, {method:'POST'}),
   submit: (id,response) => apiRequest(`/exercises/${encodeURIComponent(id)}/attempts`, {body:{response}}),
   diagnostics: id => apiRequest(`/attempts/${encodeURIComponent(id)}/diagnostics`),
+  aboutFormula: id => apiRequest(`/attempts/${encodeURIComponent(id)}/about-formula`),
+  practiceRecommendations: id => apiRequest(`/attempts/${encodeURIComponent(id)}/practice-recommendations`),
+  studyPlan: () => apiRequest('/study-plan'),
+  dashboard: () => apiRequest('/dashboard'),
+  history: () => apiRequest('/progress/history'),
+  rateExplanation: (id,rating) => apiRequest(`/attempts/${encodeURIComponent(id)}/explanation/rating`, {body:{rating}}),
 };

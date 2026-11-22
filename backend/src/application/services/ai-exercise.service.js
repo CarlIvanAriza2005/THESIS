@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { MockAIProvider } from '../../integrations/ai/providers/mock-provider.js';
 import { buildExercisePrompt } from '../../integrations/ai/prompts/index.js';
-import { validateExerciseCandidate } from '../../domain/logic/exercise-candidate-validator.js';
+import { validateExerciseCandidate, EXERCISE_VALIDATION_VERSION } from '../../domain/logic/exercise-candidate-validator.js';
 import { MANUAL_EXERCISE_FIXTURES } from '../../config/manual-exercise-fixtures.js';
 
 export function createAIExerciseService({ provider = new MockAIProvider(), createId = randomUUID, exerciseCatalog, timeoutMs = 4500 } = {}) {
@@ -15,7 +15,7 @@ export function createAIExerciseService({ provider = new MockAIProvider(), creat
       let expired = false;
       const failed = reason => ({ pending, result: {
         generationId, validationStatus: 'failed', source: fallback ? 'fallback' : 'unavailable',
-        validation: { ruleVersion: 'exercise-validation-v2', evidence: { reason } },
+        validation: { ruleVersion: EXERCISE_VALIDATION_VERSION, evidence: { reason } },
         exercise: fallback,
       } });
       let timer;
@@ -42,13 +42,13 @@ export function createAIExerciseService({ provider = new MockAIProvider(), creat
         pending = { generationId, kind: 'exercise', promptVersion: prompt.version,
           validationStatus: 'pending', candidate: structuredClone(candidate) };
         const checked = validateExerciseCandidate(candidate, connectiveType, {
-          difficulty, existingFormulas: [...stored.map(exercise => exercise.formula),
-            ...(difficulty === undefined ? [] : MANUAL_EXERCISE_FIXTURES.map(exercise => exercise.formula))],
+          difficulty, existingExercises: [...stored,
+            ...(difficulty === undefined ? [] : MANUAL_EXERCISE_FIXTURES.map(({ formula, assignment }) => ({ formula, variableAssignment: assignment })))],
         });
         return { pending, result: {
           generationId, validationStatus: checked.validationStatus,
           source: checked.exercise ? 'generated' : fallback ? 'fallback' : 'unavailable',
-          validation: { ruleVersion: 'exercise-validation-v2', evidence: checked.evidence },
+          validation: { ruleVersion: EXERCISE_VALIDATION_VERSION, evidence: checked.evidence },
           exercise: checked.exercise ? { exerciseId: createId(), version: 'ai-candidate-v2', ...checked.exercise,
             targetConnective: connectiveType, difficultyLevel: checked.evidence.actualDifficulty } : fallback,
         } };

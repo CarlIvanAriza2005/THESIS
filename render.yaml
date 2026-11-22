@@ -33,3 +33,12 @@ services:
       # and provision an approved published JSON file at RESEARCH_CONSENT_FILE.
       - key: RESEARCH_CONSENT_MODE
         value: disabled
+      # Evaluation configuration (adviser-approved, reported 2026-10-21). Keep
+      # these fixed for the whole data-collection period; quoted so YAML does
+      # not read on/off as Booleans. Code defaults are v4/off/off when unset.
+      - key: FEEDBACK_PROMPT_VERSION
+        value: v4
+      - key: REMEDIATION_TARGETING
+        value: "on"
+      - key: ABOUT_FORMULA_NOTE
+        value: "off"

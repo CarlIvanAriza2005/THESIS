@@ -3,11 +3,15 @@ import { evaluateFormula } from './truth-evaluator.js';
 import { CONNECTIVES } from './formula.js';
 import { classifyDifficulty } from '../rule-engine/difficulty-classifier.js';
 import { DIFFICULTY_BANDS } from '../../config/policy-constants.js';
+import { exerciseIdentity } from './exercise-identity.js';
 
 export const MAX_EXERCISE_FORMULA_LENGTH = 256;
+export const EXERCISE_VALIDATION_VERSION = 'exercise-validation-v3';
 
 // Provider-independent pure validation. A proposed answer is never authoritative.
-export function validateExerciseCandidate(candidate, connectiveType, { difficulty, existingFormulas = [] } = {}) {
+// existingExercises: [{ formula, variableAssignment }] already in the catalog,
+// fixtures, or reserved for tests. Identity ignores notation and variable names.
+export function validateExerciseCandidate(candidate, connectiveType, { difficulty, existingExercises = [] } = {}) {
   if (!CONNECTIVES.includes(connectiveType)) throw new TypeError('Unsupported requested connective.');
   if (difficulty !== undefined && (!Number.isInteger(difficulty) || !Object.hasOwn(DIFFICULTY_BANDS, difficulty))) {
     throw new TypeError('Difficulty must be Level 1, 2, or 3.');
@@ -42,8 +46,19 @@ export function validateExerciseCandidate(candidate, connectiveType, { difficult
     evidence.difficultyMatches = classification.level === difficulty;
     if (!evidence.difficultyMatches) return failed('Actual difficulty does not match the request.');
   }
-  evidence.duplicateFormula = existingFormulas.includes(candidate.formula);
-  if (evidence.duplicateFormula) return failed('Formula exactly duplicates an existing exercise.');
+  const identity = exerciseIdentity(ast, evaluation.variableAssignment);
+  evidence.canonicalFormula = identity.canonicalFormula;
+  evidence.structure = identity.structure;
+  // Fail closed: a malformed existing entry must stop validation, not be skipped.
+  if (!Array.isArray(existingExercises)) throw new TypeError('existingExercises must be an array.');
+  const existing = existingExercises.map((e, index) => {
+    try { return exerciseIdentity(parseFormula(e.formula), e.variableAssignment); }
+    catch (error) { throw new TypeError(`Existing exercise ${index} is invalid: ${error.message}`); }
+  });
+  evidence.duplicateItem = existing.some(e => e.item === identity.item);
+  if (evidence.duplicateItem) return failed('Candidate duplicates an existing exercise after notation and variable-name normalization.');
+  // A new assignment for a known structure is valid but adds no structural diversity.
+  evidence.assignmentVariant = existing.some(e => e.structure === identity.structure);
   return { validationStatus: 'passed', evidence, exercise: {
     formula: candidate.formula, variableAssignment: { ...evaluation.variableAssignment },
     correctValue: evaluation.correctValue,

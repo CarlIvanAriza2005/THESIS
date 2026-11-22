@@ -26,6 +26,7 @@ export function createTestRepository(pool) {
       });
     },
     async list() { return (await pool.query('SELECT id, kind, jsonb_array_length(items) AS count FROM test_sets ORDER BY id')).rows; },
+    async submittedKinds(studentId) { return (await pool.query('SELECT DISTINCT kind FROM test_sessions WHERE student_id=$1 AND submitted_at IS NOT NULL',[studentId])).rows.map(r=>r.kind); },
     async active(studentId) { return (await pool.query('SELECT id FROM test_sessions WHERE student_id=$1 AND submitted_at IS NULL',[studentId])).rows[0]?.id ?? null; },
     async start(testSetId,studentId) {
       return transaction(async client => {

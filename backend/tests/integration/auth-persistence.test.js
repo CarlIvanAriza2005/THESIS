@@ -127,7 +127,7 @@ test('violation insert failure rolls back the entire attempt transaction', async
 
 test('migration ledger makes repeat application safe', async () => {
   await migrate(pool);
-  assert.equal((await pool.query('SELECT name FROM schema_migrations')).rows.length, 9);
+  assert.equal((await pool.query('SELECT name FROM schema_migrations')).rows.length, 10);   // 001-010
 });
 
 test('stateful sequence drops difficulty, advances retry, reaches and loses mastery with owner isolation', async () => {
@@ -203,7 +203,8 @@ test('missing target or inconsistent stored difficulty rejects before persistenc
 });
 
 test('candidate catalog storage validates, tags provenance, and rejects duplicates and wrong answers', async () => {
-  const candidate = { formula: '!catalogvar', variableAssignment: { catalogvar: false }, proposedCorrectValue: true };
+  // '!q' {q:false} already exists from the metadata test; a renamed copy would be a duplicate.
+  const candidate = { formula: '!catalogvar', variableAssignment: { catalogvar: true }, proposedCorrectValue: false };
   const input = { candidate, connectiveType: 'negation', difficulty: 1, promptVersion: 'exercise-prompt-v3' };
   const saved = await storeExerciseCandidate(pool, input);
   assert.equal(saved.stored, true);
@@ -214,6 +215,7 @@ test('candidate catalog storage validates, tags provenance, and rejects duplicat
   assert.equal(log.payload.expertReviewed, false);
   assert.equal(log.validation_status, 'passed');
   assert.equal((await storeExerciseCandidate(pool, input)).stored, false);
+  assert.equal((await storeExerciseCandidate(pool, { ...input, candidate: { formula: '!renamed', variableAssignment: { renamed: false }, proposedCorrectValue: true } })).evidence.duplicateItem, true);
   assert.equal((await storeExerciseCandidate(pool, { ...input, candidate: { ...candidate, formula: '!other', variableAssignment: { other: false }, proposedCorrectValue: false } })).stored, false);
 });
 
@@ -299,4 +301,46 @@ test('remediation profiles use owner/target history without changing pathway or 
   assert.deepEqual(snapshot.body.remediation.profile, fourth.remediation.profile);
   // Another student's history never contributes to this profile.
   assert.equal((await submit(allFalse, 'true', bob.token)).remediation.profile.type, 'introductory');
+});
+
+test('Level 1 attempts are retained for remediation but excluded from mastery evidence', async () => {
+  const dave = randomUUID();
+  await pool.query('INSERT INTO students (id) VALUES ($1)', [dave]);
+  const token = jwt.sign({}, secret, { subject: dave, issuer: 'logic-remediation', audience: 'logic-students', expiresIn: '15m' });
+  const [level1, allFalse, oneTrue] = [randomUUID(), randomUUID(), randomUUID()];
+  for (const [id, formula, assignment, correct] of [[level1, 'p | p', { p: false }, false],
+    [allFalse, 'p | q', { p: false, q: false }, false], [oneTrue, 'p | q', { p: true, q: false }, true]]) {
+    await pool.query(`INSERT INTO exercises (id,version,formula,variable_assignment,correct_value,target_connective)
+      VALUES ($1,'mastery-v2',$2,$3,$4,'disjunction')`, [id, formula, JSON.stringify(assignment), correct]);
+  }
+  const submit = async (id, finalValue) => {
+    const response = await request(`/exercises/${id}/attempts`, { token, body: { response: { finalValue, intermediateValues: [] } } });
+    assert.equal(response.status, 201);
+    return response.body;
+  };
+  await submit(allFalse, 'true');
+  await submit(allFalse, 'true');
+  // A Level 1 failure still counts toward remediation: third shared violation, third consecutive failure.
+  const recovery = await submit(level1, 'true');
+  assert.equal(recovery.difficultyLevel, 1);
+  assert.equal(recovery.remediation.action, 'drop-difficulty');
+  assert.equal(recovery.currentDifficulty, 1);
+  assert.equal(recovery.remediation.profile.type, 'persistent-misconception');
+  assert.equal(recovery.mastery.scoredCount, 2);
+  // Five correct Level 1 answers would have been a full mastered window under the previous rule.
+  let latest;
+  for (let i = 0; i < 5; i++) latest = await submit(level1, 'false');
+  assert.deepEqual([latest.mastery.mastered, latest.mastery.sufficientEvidence, latest.mastery.scoredCount], [false, false, 2]);
+  assert.equal(latest.mastery.version, 'mastery-v2');
+  const eligible = [];
+  for (let i = 0; i < 4; i++) eligible.push((await submit(oneTrue, 'true')).mastery);
+  assert.deepEqual(eligible.map(m => m.scoredCount), [3, 4, 5, 5]);
+  assert.deepEqual(eligible.map(m => m.sufficientEvidence), [false, false, true, true]);
+  assert.deepEqual(eligible.map(m => m.accuracy), [1 / 3, 0.5, 0.6, 0.8]);
+  assert.deepEqual(eligible.map(m => m.mastered), [false, false, false, true]);
+  const levels = await pool.query(`SELECT difficulty_level, count(*)::int AS n FROM attempts WHERE student_id=$1
+    GROUP BY difficulty_level ORDER BY difficulty_level`, [dave]);
+  assert.deepEqual(levels.rows, [{ difficulty_level: 1, n: 6 }, { difficulty_level: 2, n: 6 }]);
+  const state = await pool.query(`SELECT mastery_status FROM student_connective_progress WHERE student_id=$1 AND connective_type='disjunction'`, [dave]);
+  assert.equal(state.rows[0].mastery_status, 'mastered');
 });

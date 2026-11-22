@@ -1,8 +1,8 @@
 import {createCTARepository} from './cta-repository.js';
-import { isReservedTestItem } from './test-item-reservations.js';
+import { isReservedTestItem, loadReservations, matchesReservation } from './test-item-reservations.js';
 import { ApplicationError } from '../application/errors.js';
 import { randomUUID } from 'node:crypto';
-import { MASTERY_EVIDENCE_WINDOW } from '../config/policy-constants.js';
+import { MASTERY_EVIDENCE_WINDOW, MASTERY_MIN_DIFFICULTY } from '../config/policy-constants.js';
 import { CONNECTIVES } from '../domain/logic/formula.js';
 import { evaluateMastery } from '../domain/rule-engine/mastery-rules.js';
 import { createTestRepository } from './test-repository.js';
@@ -42,6 +42,14 @@ export function createRepositories(pool) {
         await pool.query(`UPDATE feedback_request_logs SET outcome=$2, explanation=$3, completed_at=clock_timestamp() WHERE id=$1`,
           [id, outcome, explanation]);
       },
+      // Rates the latest explanation actually delivered for the student's own attempt.
+      async rate(attemptId, studentId, rating) {
+        const { rows } = await pool.query(`UPDATE feedback_request_logs SET helpfulness=$3, rated_at=clock_timestamp()
+          WHERE id = (SELECT f.id FROM feedback_request_logs f JOIN attempts a ON a.id = f.attempt_id
+            WHERE f.attempt_id=$1 AND a.student_id=$2 AND f.outcome IN ('generated','fallback') AND f.explanation IS NOT NULL
+            ORDER BY f.requested_at DESC, f.id DESC LIMIT 1) RETURNING helpfulness`, [attemptId, studentId, rating]);
+        return rows[0]?.helpfulness ?? null;
+      },
     },
     exerciseCatalog: {
       async listValidated() {
@@ -49,13 +57,28 @@ export function createRepositories(pool) {
         const { rows } = await pool.query(`SELECT id, version, formula, variable_assignment AS "variableAssignment",
           correct_value AS "correctValue", target_connective AS "targetConnective", difficulty_level AS "difficultyLevel"
           FROM exercises ORDER BY created_at, id`);
-        const allowed = await Promise.all(rows.map(async row => !(await isReservedTestItem(pool,row))));
-        return rows.filter((_row,index) => allowed[index]);
+        // Renamed or reordered copies of reserved test items are excluded too.
+        const reservations = await loadReservations(pool);
+        return rows.filter(row => !matchesReservation(reservations, row));
       },
     },
     students: {
-      async create({ studentId, email, passwordHash }) {
-        await pool.query('INSERT INTO students (id, email, password_hash) VALUES ($1, $2, $3)', [studentId, email, passwordHash]);
+      async create({ studentId, email, passwordHash, fullName = null, schoolSection = null }) {
+        await pool.query('INSERT INTO students (id, email, password_hash, full_name, school_section) VALUES ($1, $2, $3, $4, $5)',
+          [studentId, email, passwordHash, fullName, schoolSection]);
+      },
+      async findProfile(studentId) {
+        const { rows } = await pool.query('SELECT email, full_name AS "fullName", school_section AS "schoolSection" FROM students WHERE id = $1', [studentId]);
+        return rows[0] ?? null;
+      },
+      async updateProfile(studentId, { fullName, schoolSection }) {
+        await pool.query('UPDATE students SET full_name = $2, school_section = $3 WHERE id = $1', [studentId, fullName, schoolSection]);
+      },
+      async findPasswordHash(studentId) {
+        return (await pool.query('SELECT password_hash AS "passwordHash" FROM students WHERE id = $1', [studentId])).rows[0]?.passwordHash ?? null;
+      },
+      async updatePasswordHash(studentId, passwordHash) {
+        await pool.query('UPDATE students SET password_hash = $2 WHERE id = $1', [studentId, passwordHash]);
       },
       async findByEmail(email) {
         const { rows } = await pool.query('SELECT id AS "studentId", password_hash AS "passwordHash" FROM students WHERE email = $1', [email]);
@@ -109,7 +132,7 @@ export function createRepositories(pool) {
           if (updateProgress) {
             await client.query('UPDATE attempts SET target_connective=$2, difficulty_level=$3 WHERE id=$1',
               [diagnostic.attemptId, targetConnective, difficultyLevel]);
-            // Same latest-five scored window for mastery; violations feed the remediation profile.
+            // Latest five scored attempts at every level, with violations, for the remediation profile.
             const recent = await client.query(`SELECT a.is_correct AS "isCorrect",
                 ARRAY(SELECT DISTINCT v.violation_identifier FROM violation_records v WHERE v.attempt_id=a.id
                   ORDER BY 1) AS "violationIdentifiers"
@@ -119,7 +142,11 @@ export function createRepositories(pool) {
             const mastered = await client.query(`SELECT EXISTS (SELECT 1 FROM attempts WHERE student_id=$1
               AND target_connective=$2 AND is_correct IS NOT NULL
               AND adaptive_result->'mastery'->>'mastered'='true') AS "previouslyMastered"`, [studentId, targetConnective]);
-            adaptive = updateProgress({ state, history: recent.rows.reverse(), isRetry,
+            // Mastery evidence: latest five eligible scored attempts; Level 1 attempts are retained but excluded.
+            const eligible = await client.query(`SELECT is_correct AS "isCorrect", difficulty_level AS "difficultyLevel" FROM attempts
+              WHERE student_id=$1 AND target_connective=$2 AND is_correct IS NOT NULL AND difficulty_level >= $3
+              ORDER BY assessment_sequence DESC LIMIT $4`, [studentId, targetConnective, MASTERY_MIN_DIFFICULTY, MASTERY_EVIDENCE_WINDOW]);
+            adaptive = updateProgress({ state, history: recent.rows.reverse(), masteryHistory: eligible.rows.reverse(), isRetry,
               previouslyMastered: mastered.rows[0].previouslyMastered });
             await client.query(`UPDATE student_connective_progress SET current_difficulty=$3, consecutive_failures=$4,
               mastery_status=$5, updated_at=CURRENT_TIMESTAMP WHERE student_id=$1 AND connective_type=$2`,
@@ -145,6 +172,35 @@ export function createRepositories(pool) {
         if (!rows[0]) return null;
         const { adaptive, ...diagnostic } = rows[0];
         return { ...diagnostic, ...adaptive };
+      },
+      // Owner-scoped practice history, oldest first, for deriving remediation episodes.
+      // Read-only; only attempts that went through practice scoring (adaptive_result set).
+      async historyForRemediation(studentId) {
+        const { rows } = await pool.query(`SELECT a.id AS "attemptId", a.exercise_id AS "exerciseId", a.submitted_response AS response,
+          a.target_connective AS "targetConnective", a.adaptive_result->'remediation'->'profile' AS profile,
+          e.formula, e.variable_assignment AS "variableAssignment"
+          FROM attempts a JOIN exercises e ON e.id = a.exercise_id
+          WHERE a.student_id = $1 AND a.adaptive_result IS NOT NULL ORDER BY a.assessment_sequence`, [studentId]);
+        return rows;
+      },
+      // Owner-scoped recent practice mistakes (with the latest delivered explanation,
+      // never regenerated) and remediation events, newest first. Read-only.
+      async recentHistory(studentId, limit = 20) {
+        const mistakes = (await pool.query(`SELECT a.id AS "attemptId", a.exercise_id AS "exerciseId", a.submitted_at AS "submittedAt",
+            a.target_connective AS "targetConnective", a.difficulty_level AS "difficultyLevel",
+            a.submitted_response->>'finalValue' AS "studentAnswer", a.correct_value AS "correctValue",
+            f.explanation, f.outcome AS "explanationStatus", f.helpfulness
+          FROM attempts a LEFT JOIN LATERAL (SELECT explanation, outcome, helpfulness FROM feedback_request_logs
+            WHERE attempt_id = a.id AND outcome IN ('generated','fallback') AND explanation IS NOT NULL
+            ORDER BY requested_at DESC, id DESC LIMIT 1) f ON true
+          WHERE a.student_id = $1 AND a.is_correct = false AND a.adaptive_result IS NOT NULL
+          ORDER BY a.assessment_sequence DESC LIMIT $2`, [studentId, limit])).rows;
+        const remediation = (await pool.query(`SELECT a.id AS "attemptId", a.submitted_at AS "submittedAt", a.target_connective AS "targetConnective",
+            a.adaptive_result->'remediation'->>'action' AS action, a.adaptive_result->'remediation'->'profile'->>'type' AS profile,
+            (a.adaptive_result->>'currentDifficulty')::int AS "currentDifficulty"
+          FROM attempts a WHERE a.student_id = $1 AND a.adaptive_result->'remediation'->>'action' IN ('assign-practice','drop-difficulty')
+          ORDER BY a.assessment_sequence DESC LIMIT $2`, [studentId, limit])).rows;
+        return { mistakes, remediation };
       },
     },
   };

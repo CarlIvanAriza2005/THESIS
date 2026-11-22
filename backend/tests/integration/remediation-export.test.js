@@ -1,0 +1,98 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { randomUUID } from 'node:crypto';
+import { PGlite } from '@electric-sql/pglite';
+import { migrate } from '../../src/persistence/migrate.js';
+import { createRepositories } from '../../src/persistence/repositories.js';
+import { createApp } from '../../src/app.js';
+import { storeTemplateExercises } from '../../src/persistence/store-template-exercises.js';
+import { collectRemediationExport } from '../../src/analysis/remediation-export.js';
+
+let db, pool, server, base, cx;
+const consented = randomUUID(), notConsented = randomUUID();
+const answer = (student, finalValue) => fetch(`${base}/api/v1/exercises/${cx}/attempts`, { method: 'POST',
+  headers: { 'Content-Type': 'application/json', 'x-student': student },
+  body: JSON.stringify({ response: { finalValue, intermediateValues: [{ operationPath: '/left', value: 'true' }] } }) });
+
+before(async () => {
+  db = new PGlite();
+  pool = { async query(sql, params) { return params ? db.query(sql, params) : (await db.exec(sql)).at(-1); },
+    async connect() { return { query: pool.query, release() {} }; } };
+  await migrate(pool);
+  for (const id of [consented, notConsented]) await pool.query('INSERT INTO students (id, email, password_hash) VALUES ($1,$2,$3)',
+    [id, `${id.slice(0, 8)}@example.test`, '$2a$12$' + 'x'.repeat(53)]);
+  await storeTemplateExercises(pool, { connectiveType: 'implication', difficulty: 2, dryRun: false });
+  cx = (await pool.query(`SELECT id FROM exercises WHERE version='template-v1:imp-2e' AND variable_assignment=$1::jsonb`,
+    [JSON.stringify({ p: false, q: true })])).rows[0].id;   // (p→q)→p with p=F, q=T: a counterexample at the root
+  server = createApp({ ...createRepositories(pool), feedbackProvider: {},
+    authenticate: (req, _res, next) => { req.auth = { studentId: req.headers['x-student'] }; next(); } }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  base = `http://127.0.0.1:${server.address().port}`;
+  // Both students: wrong, wrong, right, wrong (episode opens), then three right (resolves).
+  for (const student of [consented, notConsented]) {
+    for (const value of ['true', 'true', 'false', 'true', 'false', 'false', 'false']) assert.equal((await answer(student, value)).status, 201);
+  }
+  await pool.query('INSERT INTO research_acknowledgments (id, student_id, document_version, document_hash, document_snapshot, research_consent, privacy_acknowledged) VALUES ($1,$2,$3,$4,$5,true,true)',
+    [randomUUID(), consented, 'v1', 'a'.repeat(64), JSON.stringify({ title: 'fixture' })]);
+  // A submitted pretest for the consented student: 1 of 2 correct.
+  await pool.query('INSERT INTO test_sets VALUES ($1,$2,$3,DEFAULT)', ['export-pre', 'pretest',
+    JSON.stringify([{ exerciseId: cx, version: 'v', formula: '(p→q)→p', variableAssignment: { p: false, q: true } }])]);
+  const session = randomUUID();
+  await pool.query(`INSERT INTO test_sessions (id, student_id, test_set_id, kind, items, submitted_at) VALUES ($1,$2,'export-pre','pretest',$3,now())`,
+    [session, consented, JSON.stringify([{ exerciseId: cx }])]);
+  for (const [position, isCorrect] of [[0, true], [1, false]]) await pool.query('INSERT INTO test_responses VALUES ($1,$2,$3,$4,$5,$6)',
+    [session, position, cx, JSON.stringify({}), JSON.stringify({ isCorrect }), 'rules-v1']);
+});
+after(async () => {
+  if (server) await new Promise(resolve => server.close(resolve));
+  if (db) await db.close();
+});
+
+test('only consenting students are exported, with measured episodes and test scores', async () => {
+  const data = await collectRemediationExport(pool, { pseudonymKey: 'a-stable-test-key-123' });
+  assert.equal(data.summary.studentCount, 1);
+  assert.match(data.summary.cohort, /research consent/);
+  const [student] = data.students;
+  assert.deepEqual({ attempts: student.practiceAttempts, opened: student.episodesOpened, resolved: student.episodesResolved,
+    pre: [student.pretestCorrect, student.pretestTotal], post: [student.posttestCorrect, student.posttestTotal] },
+  { attempts: 7, opened: 1, resolved: 1, pre: [1, 2], post: [null, null] });
+  const [episode] = data.episodes;
+  assert.deepEqual({ v: episode.violationIdentifier, status: episode.status, opened: episode.openedAtAttempt, toResolve: episode.attemptsToResolve,
+    before: [episode.evidenceBefore, episode.violatedBefore], after: [episode.evidenceAfterOpen, episode.violatedAfterOpen] },
+  { v: 'IMP_COUNTEREXAMPLE_ACCEPTED', status: 'resolved', opened: 4, toResolve: 3, before: [4, 3], after: [3, 0] });
+  assert.equal(data.summary.byMisconception[0].resolutionRate, 1);
+  assert.ok(data.summary.caveats.some(c => /retrospectively/.test(c)));
+});
+
+test('the export contains no student IDs, emails, formulas, or answers, and pseudonyms follow the key', async () => {
+  const first = await collectRemediationExport(pool, { pseudonymKey: 'a-stable-test-key-123' });
+  const again = await collectRemediationExport(pool, { pseudonymKey: 'a-stable-test-key-123' });
+  const other = await collectRemediationExport(pool, { pseudonymKey: 'a-different-key-4567' });
+  assert.equal(first.students[0].pseudonym, again.students[0].pseudonym);
+  assert.notEqual(first.students[0].pseudonym, other.students[0].pseudonym);
+  const text = JSON.stringify(first);
+  for (const forbidden of [consented, notConsented, '@example.test', '(p→q)→p', 'correctValue', 'variableAssignment', 'formula']) {
+    assert.equal(text.includes(forbidden), false, forbidden);
+  }
+});
+
+test('testing mode includes everyone and says so; the export never writes', async () => {
+  const statements = [];
+  const recording = { async connect() { const c = await pool.connect();
+    return { query(sql, params) { statements.push(sql); return c.query(sql, params); }, release() {} }; } };
+  const data = await collectRemediationExport(recording, { includeAllStudents: true });
+  assert.equal(data.summary.studentCount, 2);
+  assert.match(data.summary.cohort, /NOT FOR RESEARCH USE/);
+  assert.match(data.summary.pseudonyms, /not linkable/);
+  assert.match(statements[0], /READ ONLY/);
+  assert.ok(!statements.some(sql => /\b(INSERT|UPDATE|DELETE|LOCK)\b/i.test(sql)));
+  assert.equal(statements.at(-1), 'ROLLBACK');
+});
+
+test('without the consent table the export refuses unless testing mode is explicit', async () => {
+  const noTable = { async connect() { const c = await pool.connect(); return { release() {},
+    query(sql, params) { return /to_regclass\('research_acknowledgments'\)/.test(sql) ? { rows: [{ ok: false }] } : c.query(sql, params); } }; } };
+  await assert.rejects(collectRemediationExport(noTable), /migration 009/);
+  assert.equal((await collectRemediationExport(noTable, { includeAllStudents: true })).summary.studentCount, 2);
+});

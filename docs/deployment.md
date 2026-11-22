@@ -72,6 +72,9 @@ Set these environment variables in Render's dashboard:
 | RESEARCH_CONSENT_MODE | `disabled` for preparation; `required` before participant evaluation |
 | RESEARCH_CONSENT_FILE | With required mode, path to the approved published consent/privacy JSON available to the backend |
 | AUTH_EVALUATION_STARTS_AT | Optional scheduled start, ISO UTC timestamp ending in Z; blank for ordinary IP limits |
+| FEEDBACK_PROMPT_VERSION | `v4` (pinned in render.yaml); `v5` adds annotation context. Any other value stops startup |
+| REMEDIATION_TARGETING | `on` for the evaluation (pinned in render.yaml); code default `off` |
+| ABOUT_FORMULA_NOTE | `off` for the evaluation (pinned in render.yaml); code default `off` |
 | AUTH_EVALUATION_ENDS_AT | Required alongside the start, positive window at most eight hours; automatically returns to ordinary limits |
 
 The Blueprint uses `sync: false` for secret and deployment-specific values: enter them in Render's initial setup. On existing services, verify or add those values manually because later Blueprint syncs ignore `sync: false` entries. [Render secret-value configuration](https://render.com/docs/blueprint-spec#prompting-for-secret-values)

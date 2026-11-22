@@ -70,9 +70,9 @@ Author/adviser-authorized: all supported violations use a uniform pathway for th
 
 The pure rule takes a failure count including the current failure and returns the authorized practice-count range. Unscored responses, unsupported diagnoses, and correct non-retries do not trigger this violation pathway. Exercise selection and failure-counter lifecycle belong to orchestration, not these pure rules.
 
-### 4.3 Remediation profiles - PENDING ADVISER APPROVAL
+### 4.3 Remediation profiles - APPROVED
 
-Implemented 2026-10-19 as `profile-v1`. Thresholds are engineering proposals in `policy-constants.js` and need author/adviser confirmation before they're reported as thesis policy.
+Implemented 2026-10-19 as `profile-v1`. The thresholds in `policy-constants.js` were approved by the adviser, as reported by the author on 2026-10-21. They are policy decisions, not empirically validated values.
 
 When Section 4.2 selects a violation pathway (`assign-practice` or `drop-difficulty`), `selectRemediationProfile` adds `remediation.profile`. The rule checks these conditions in order:
 
@@ -83,6 +83,10 @@ When Section 4.2 selects a violation pathway (`assign-practice` or `drop-difficu
 | Otherwise | `introductory` |
 
 The profile is `null` for every other action. Each profile records its evidence: window size, per-identifier occurrence counts, prior-mastery flag, and repeated identifiers. Profiles label evidence only. They do not change the Section 4.2 pathway, difficulty, practice count, failure counter, or Section 6 mastery. Persistence reuses the same latest-five scored window as mastery and is scoped by authenticated owner and target connective. The AI explanation prompt (feedback-prompt-v4) does not receive the profile yet.
+
+### 4.4 Misconception episodes (remediation-v2) - PROPOSED, PENDING ADVISER APPROVAL
+
+Implemented 2026-10-21 behind `STUDY_PLAN` (default off; not enabled for the evaluation). An episode per misconception type opens when §4.3 marks it persistent. It resolves after 3 consecutive attempts that answer a step exposing that misconception correctly, and is flagged for support after 2 relapses. Focused practice uses discriminating items at the current level, else the nearest level above. It changes no grading, difficulty, mastery, profile, or targeting rule. Details: [remediation-v2.md](remediation-v2.md).
 
 ## 5. Difficulty policy - RESOLVED
 
@@ -108,6 +112,12 @@ Compound attempts use the exercise's pre-assigned target connective, not the for
 The pure rule accepts one connective's history oldest to newest, excludes null (unscored) correctness, and selects the latest five Boolean scores. It recalculates the current window rather than permanently retaining mastery. The neighboring possible accuracies around 80% are 60% and 100%. Compound attribution uses the exercise's pre-assigned target. Practice completion and a correct retry alone do not establish mastery; CTA remains separate.
 
 `MASTERY_THRESHOLD = 0.80` and `MASTERY_EVIDENCE_WINDOW = 5` are named constants. The caller supplies scored history; eligibility of assisted answers and attempt categories is not inferred by the pure rule.
+
+### 6.1 Level 1 excluded from mastery evidence - APPROVED
+
+Approved by the author 2026-10-19 (`mastery-v2`) and by the adviser, as reported by the author on 2026-10-21. Level 1 is a recovery and foundational level. Only scored attempts on Level 2 or 3 exercises (`MASTERY_MIN_DIFFICULTY = 2`, using the exercise's classified level) count as mastery evidence. The 80% rule above is unchanged: mastery requires at least 4 correct among the latest 5 eligible scored attempts, and fewer than 5 eligible attempts returns not-mastered with `sufficientEvidence: false`.
+
+Level 1 attempts are still graded, stored with `difficulty_level = 1`, counted in the consecutive-failure rule, and included in the Section 4.3 remediation-profile history. Mastery snapshots now include `version: 'mastery-v2'`. Snapshots saved before this change have no version field and were calculated with Level 1 attempts included; analysis should keep the two apart. Reason for the change: Level 1 allows only one structure per connective, and the Level 1 implication (`p→p`) and biconditional (`p↔p`) items are always True, so Level 1 alone isn't adequate mastery evidence.
 
 ## 7. Critical-thinking assessment alongside logic accuracy
 

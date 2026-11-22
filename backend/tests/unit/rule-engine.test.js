@@ -52,7 +52,7 @@ test('invalid difficulty inputs fail explicitly', () => {
   assert.throws(() => classifyDifficulty(ast), TypeError);
 });
 
-const history = values => values.map(isCorrect => ({ isCorrect }));
+const history = (values, difficultyLevel = 2) => values.map(isCorrect => ({ isCorrect, difficultyLevel }));
 for (const [values, mastered, accuracy] of [
   [[true, true, true, true, false], true, 0.8],
   [[true, true, true, false, false], false, 0.6],
@@ -71,6 +71,40 @@ test('mastery uses latest five scored attempts, skipping unscored evidence', () 
   assert.equal(evaluateMastery(history([false, true, true, null, true, true, false, null])).mastered, true);
   assert.equal(evaluateMastery(history([true, true, true, true, true, false, false])).mastered, false);
   assert.throws(() => evaluateMastery(history(['true'])), TypeError);
+});
+const mixed = pairs => pairs.map(([isCorrect, difficultyLevel]) => ({ isCorrect, difficultyLevel }));
+test('mastery boundary is unchanged for eligible Level 2 and 3 attempts', () => {
+  for (const level of [2, 3]) {
+    const four = evaluateMastery(history([false, true, true, true, true], level));
+    assert.equal(four.mastered, true);
+    assert.equal(four.accuracy, 0.8);
+    const three = evaluateMastery(history([false, false, true, true, true], level));
+    assert.equal(three.mastered, false);
+    assert.equal(three.accuracy, 0.6);
+  }
+  assert.equal(evaluateMastery([]).version, 'mastery-v2');
+});
+test('Level 1 attempts alone never produce mastery evidence', () => {
+  const result = evaluateMastery(history(Array(10).fill(true), 1));
+  assert.deepEqual([result.mastered, result.sufficientEvidence, result.scoredCount, result.accuracy], [false, false, 0, null]);
+});
+test('fewer than five eligible attempts is insufficient even with Level 1 padding', () => {
+  const result = evaluateMastery(mixed([[true, 2], [true, 1], [true, 3], [true, 1], [true, 2], [true, 1], [true, 2]]));
+  assert.deepEqual([result.mastered, result.sufficientEvidence, result.scoredCount, result.correctCount], [false, false, 4, 4]);
+});
+test('mixed histories use the latest five eligible attempts, skipping Level 1 and unscored', () => {
+  // Eligible sequence: F, T, T, F, T, T, T -> latest five T, F, T, T, T = 0.8.
+  const result = evaluateMastery(mixed([[false, 2], [true, 2], [false, 1], [true, 3], [null, 2], [false, 2], [false, 1],
+    [true, 2], [true, 3], [false, 1], [true, 2]]));
+  assert.deepEqual([result.mastered, result.scoredCount, result.correctCount, result.accuracy], [true, 5, 4, 0.8]);
+  // Level 1 failures after a mastered window do not change the outcome.
+  const after = evaluateMastery(mixed([...history([true, true, true, true, false]).map(a => [a.isCorrect, 2]), [false, 1], [false, 1]]));
+  assert.equal(after.mastered, true);
+});
+test('mastery rejects attempts without a valid difficulty level', () => {
+  for (const difficultyLevel of [undefined, 0, 4, 2.5, '2']) {
+    assert.throws(() => evaluateMastery([{ isCorrect: true, difficultyLevel }]), TypeError);
+  }
 });
 
 const request = { targetConnective: 'conjunction', currentDifficulty: 2, consecutiveFailures: 1, isRetry: false,
@@ -166,6 +200,6 @@ test('profiles leave the authorized pathway and mastery unchanged', () => {
   assert.equal(selectRemediationProfile({ ...profileRequest, action: pathway.action, violations: request.result.violations,
     history: [attempt(false, 'NEG_TRUE_NOT_INVERTED')] }).type, 'introductory');
   assert.deepEqual(selectRemediation({ ...request, consecutiveFailures: 3 }), pathway);
-  const withViolations = [true, true, false, true, true].map(c => attempt(c, ...(c ? [] : ['OR_ALL_FALSE_ACCEPTED'])));
+  const withViolations = [true, true, false, true, true].map(c => ({ ...attempt(c, ...(c ? [] : ['OR_ALL_FALSE_ACCEPTED'])), difficultyLevel: 2 }));
   assert.deepEqual(evaluateMastery(withViolations), evaluateMastery(history([true, true, false, true, true])));
 });

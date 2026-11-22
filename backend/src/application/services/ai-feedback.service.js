@@ -1,9 +1,20 @@
 import { buildFeedbackPrompt } from '../../integrations/ai/prompts/index.js';
+import { buildFeedbackPromptV5, annotationContextFor, FEEDBACK_PROMPT_VERSIONS } from '../../integrations/ai/prompts/feedback-v5.js';
 import { MockAIProvider } from '../../integrations/ai/providers/mock-provider.js';
+import { templateAnnotationFor } from '../../domain/logic/template-association.js';
 
+// promptVersion 'v4' (default) keeps feedback-prompt-v4 for every request. 'v5'
+// adds annotation reference material only for an explicitly associated, annotated
+// template whose documented reasoning error produces the violation; else v4.
 export function createAIFeedbackService({ provider = new MockAIProvider(), assessmentService, reviewedFeedback = {}, feedbackAudit,
-  fallbackVersion = null, testRepository } = {}) {
-  async function explainDiagnostic(diagnostic, violationIndex = 0, variantIndex = 0) {
+  fallbackVersion = null, testRepository, exerciseReader, promptVersion = 'v4' } = {}) {
+  if (!FEEDBACK_PROMPT_VERSIONS.includes(promptVersion)) throw new TypeError('promptVersion must be v4 or v5.');
+  async function annotationContext(diagnostic, violation) {
+    if (promptVersion !== 'v5' || !exerciseReader || !violation) return null;
+    try { return annotationContextFor(templateAnnotationFor(await exerciseReader.findById(diagnostic.exerciseId)), violation); }
+    catch { return null; } // Reference material is optional; never block feedback on it.
+  }
+  async function explainDiagnostic(diagnostic, violationIndex = 0, variantIndex = 0, context = null) {
     if (!Number.isInteger(violationIndex) || violationIndex < 0 || !diagnostic?.violations?.[violationIndex]) {
       return { status: 'not-applicable', explanation: null };
     }
@@ -15,7 +26,7 @@ export function createAIFeedbackService({ provider = new MockAIProvider(), asses
     const fallback = () => typeof reviewed === 'string' && reviewed.trim()
       ? { status: 'reviewed', explanation: reviewed.trim() }
       : { status: 'unavailable', explanation: null };
-    const prompt = buildFeedbackPrompt(violation);
+    const prompt = context ? buildFeedbackPromptV5(violation, context) : buildFeedbackPrompt(violation);
     try {
       const result = await provider.generateFeedbackExplanation({ violation, prompt, variantIndex });
       if (!result || typeof result !== 'object' || Object.keys(result).length !== 1 ||
@@ -37,12 +48,15 @@ export function createAIFeedbackService({ provider = new MockAIProvider(), asses
       // from provider output and are not passed to it.
       const association = { attemptId: diagnostic.attemptId, exerciseId: diagnostic.exerciseId };
       const violation = diagnostic.violations?.[violationIndex];
+      const context = await annotationContext(diagnostic, violation);
+      // Audit the version actually sent: v5 only when reference material was included.
       const auditId = await feedbackAudit?.start({ attemptId: association.attemptId,
         violationIdentifier: violation?.violationIdentifier ?? null,
         provider: provider.providerName ?? (provider instanceof MockAIProvider ? 'mock' : 'custom'),
-        model: provider.model ?? null, promptVersion: violation ? buildFeedbackPrompt(violation).version : 'feedback-prompt-v4',
+        model: provider.model ?? null,
+        promptVersion: violation ? buildFeedbackPromptV5(violation, context).version : 'feedback-prompt-v4',
         fallbackVersion });
-      const { status, explanation } = await explainDiagnostic(diagnostic, violationIndex, variantIndex);
+      const { status, explanation } = await explainDiagnostic(diagnostic, violationIndex, variantIndex, context);
       // Do not deliver an unaudited response if the persistence write fails.
       if (auditId) await feedbackAudit.complete(auditId, { outcome: status === 'reviewed' ? 'fallback' : status, explanation });
       const result = { ...association, status, explanation };

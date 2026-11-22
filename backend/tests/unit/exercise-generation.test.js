@@ -59,7 +59,7 @@ test('unloaded seeded formulas are still rejected as duplicates', async () => {
     provider: { async generateExerciseVariant() { return { ...candidate, formula: 'p -> q' }; } },
   }).generate({ connectiveType: 'implication', difficulty: 2 });
   assert.equal(result.validationStatus, 'failed');
-  assert.equal(result.validation.evidence.duplicateFormula, true);
+  assert.equal(result.validation.evidence.duplicateItem, true);
   assert.equal(result.exercise, null);
 });
 

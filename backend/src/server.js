@@ -8,9 +8,17 @@ import { reviewedFeedback, FALLBACK_APPROVED, FALLBACK_VERSION } from './config/
 import { loadResearchConsentConfig } from './config/research-consent.js';
 import { createResearchConsentService } from './application/services/research-consent.service.js';
 import { loadAuthRateLimitPolicy } from './config/auth-rate-limits.js';
+import { loadFeedbackPromptVersion } from './integrations/ai/prompts/feedback-v5.js';
+import { loadRemediationTargeting } from './application/services/practice-recommendation.service.js';
+import { loadAboutFormulaNote } from './config/about-formula-note.js';
+import { loadStudyPlan } from './application/services/study-plan.service.js';
 
 const researchConsentConfig = loadResearchConsentConfig();
 const authRateLimitPolicy = loadAuthRateLimitPolicy();
+const feedbackPromptVersion = loadFeedbackPromptVersion();
+const remediationTargeting = loadRemediationTargeting();
+const aboutFormulaNote = loadAboutFormulaNote();
+const studyPlan = loadStudyPlan();
 const tokens = createJwtAuth({ secret: process.env.JWT_SECRET });
 const pool = createPool();
 const repositories = createRepositories(pool);
@@ -21,7 +29,7 @@ if (process.env.NODE_ENV === 'production' && !configuredCorsOrigins) {
   throw new Error('CORS_ORIGINS is required in production.');
 }
 const app = createApp({ ...repositories, feedbackProvider: new OpenAIProvider(), reviewedFeedback,
-  authRateLimitPolicy,
+  authRateLimitPolicy, feedbackPromptVersion, remediationTargeting, aboutFormulaNote, studyPlan,
   researchConsentService: createResearchConsentService({ researchConsents: repositories.researchConsents, config: researchConsentConfig }),
   corsOrigins: configuredCorsOrigins || undefined, trustProxy: proxyHops || false,
   fallbackVersion: FALLBACK_APPROVED ? FALLBACK_VERSION : null, authenticate: tokens.authenticate,

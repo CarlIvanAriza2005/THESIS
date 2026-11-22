@@ -1,4 +1,36 @@
+import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
-import {useAuth} from '../context/AuthContext.jsx';
-import Formula from '../components/Formula.jsx';
-export default function HomePage(){const {session,logout}=useAuth();return <div className="min-h-screen bg-[#f7f8f3]"><header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 px-6 py-5 md:px-12"><span className="brand text-emerald-950"><span className="brand-mark">&#8756;</span> Logic Lab</span><Link to="/progress" className="text-sm underline">Your progress</Link><Link to="/consent" className="text-sm underline">Research and privacy</Link><button onClick={logout} className="rounded-lg border border-stone-300 px-5 py-2 text-sm hover:bg-white">Sign out</button></header><main className="mx-auto max-w-5xl px-6 py-16"><p className="eyebrow text-emerald-800">YOUR WORKSPACE</p><h1 className="mt-4 font-serif text-5xl text-emerald-950">You're in. Welcome to Logic Lab.</h1><p className="mt-5 text-stone-600">Signed in as <span className="font-medium text-stone-800">{session.email}</span></p><section className="mt-12 grid gap-8 rounded-2xl border border-stone-200 bg-white p-8 md:grid-cols-[1fr_auto]"><div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">ACCOUNT READY</span><h2 className="mt-6 font-serif text-3xl">A place to build your understanding.</h2><p className="mt-3 max-w-lg leading-7 text-stone-600">Choose a logic exercise, work through each operation, and get feedback on your answer.</p><Link className="primary max-w-xs" to="/exercises">Start practicing <span aria-hidden="true">&#8594;</span></Link></div><div className="flex items-center rounded-xl bg-[#f1f4ea] p-8 text-3xl text-emerald-900"><Formula tex={String.raw`\neg(p \land q)`}/></div></section></main></div>;}
+import {assessmentApi} from '../api/client.js';
+import PracticeShell from '../components/PracticeShell.jsx';
+
+// Home dashboard. The main action is chosen by server-side rules (/dashboard);
+// this page only displays it. Nothing here locks or unlocks content.
+export default function HomePage(){
+  const [data,setData]=useState(null),[error,setError]=useState(false);
+  useEffect(()=>{let active=true;assessmentApi.dashboard().then(d=>{if(active)setData(d);}).catch(()=>{if(active)setError(true);});return()=>{active=false;};},[]);
+  const name=data?.fullName?.split(/\s+/)[0];
+  const s=data?.summary;
+  return <PracticeShell>
+    <p className="eyebrow text-emerald-800">YOUR WORKSPACE</p>
+    <h1 className="mt-3 font-serif text-4xl text-emerald-950" data-testid="greeting">{name?`Welcome back, ${name}!`:'Welcome back!'}</h1>
+    {!data&&!error&&<p role="status" className="notice mt-8">Loading your dashboard...</p>}
+    {error&&<div className="mt-8 rounded-2xl border border-stone-200 bg-white p-6"><p className="text-stone-600">We could not load your dashboard right now.</p><Link className="primary max-w-xs" to="/exercises">Go to practice</Link></div>}
+    {data&&<>
+      <p className="mt-3 text-stone-600" data-testid="status-line">{s.mastered===s.total?`You've mastered all ${s.total} connectives.`:`You've mastered ${s.mastered} of ${s.total} connectives${s.practiced?`, and practiced ${s.practiced}`:''}.`}</p>
+      <section className="mt-8 rounded-2xl border border-stone-200 bg-white p-8">
+        <p className="text-sm font-semibold text-stone-500">Your next step</p>
+        <Link data-testid="main-action" className="primary max-w-xs" to={data.nextAction.to}>{data.nextAction.label} <span aria-hidden="true">&#8594;</span></Link>
+      </section>
+      <section className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-3xl font-semibold">{s.mastered}/{s.total}</p><p className="text-sm text-stone-500">Connectives mastered</p></div>
+        <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-3xl font-semibold">{data.needsAttention.length}</p><p className="text-sm text-stone-500">Topics to review</p></div>
+        <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-sm">Pre-test: <strong>{s.tests.pretest?'Done':'Not taken'}</strong></p><p className="mt-1 text-sm">Post-test: <strong>{s.tests.posttest?'Done':'Not taken'}</strong></p><Link className="mt-2 inline-block text-sm text-emerald-800 underline" to="/tests">Tests</Link></div>
+      </section>
+      {data.needsAttention.length>0&&<section className="mt-6 rounded-xl border border-stone-200 bg-white p-6" data-testid="needs-attention">
+        <h2 className="font-semibold">Needs attention</h2>
+        <ul className="mt-3 space-y-2">{data.needsAttention.map((item,i)=><li key={i}><Link className="text-emerald-800 underline capitalize" to={item.to}>{item.label}</Link>{item.accuracy!=null&&<span className="ml-2 text-sm text-stone-500">({Math.round(item.accuracy*100)}% recent accuracy)</span>}</li>)}</ul>
+      </section>}
+      <Link className="mt-6 inline-block text-sm text-emerald-800 underline" to="/progress">See your full progress</Link>
+    </>}
+  </PracticeShell>;
+}
