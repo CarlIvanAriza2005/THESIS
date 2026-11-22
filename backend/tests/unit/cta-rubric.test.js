@@ -13,7 +13,9 @@ test('CTA all possible integer totals classify at thesis thresholds',()=>{
  for(let total=12;total<=48;total++){
   let extra=total-12;
   const ratings=[1,2,3].map(taskType=>({taskType,scores:Object.fromEntries(CTA_CRITERIA.map(key=>{const add=Math.min(3,extra);extra-=add;return [key,1+add];}))}));
-  const summary=summarizeCTA(ratings);assert.equal(summary.total,total);assert.equal(summary.percentage,total/48*100);
-  assert.equal(summary.classification,total>=41?'High Transfer':total>=34?'Moderate':total>=27?'Partial':'Minimal');
+  const summary=summarizeCTA(ratings);assert.equal(summary.total,total);assert.equal(summary.percentage,(total-12)/36*100);
+  assert.equal(summary.classification,total>=43?'High Transfer':total>=38?'Moderate':total>=32?'Partial':'Minimal');
+  if(total===12)assert.equal(summary.percentage,0);
+  if(total===48)assert.equal(summary.percentage,100);
  }
 });

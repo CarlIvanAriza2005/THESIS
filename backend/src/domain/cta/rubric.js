@@ -16,9 +16,10 @@ export function summarizeCTA(ratings) {
   types.add(taskType); return taskTotal(scores);
  });
  if (types.size !== 3) return {status:'incomplete',ratedTasks:types.size,total:null,percentage:null,classification:null};
- const total=totals.reduce((a,b)=>a+b,0),percentage=total/48*100;
- // Integer totals over 48 never fall into the rubric's fractional gaps
- // (69–70 or 84–85). Classification uses the unrounded value.
+ const total=totals.reduce((a,b)=>a+b,0),percentage=(total-12)/36*100;
+ // Scaled from the rubric floor (12 = 0%) to the maximum (48 = 100%). One integer
+ // total, 37 (69.44%), falls in the rubric gap between 69 and 70; classification
+ // uses the unrounded value, so it is Partial.
  const classification=percentage>=85?'High Transfer':percentage>=70?'Moderate':percentage>=55?'Partial':'Minimal';
  return {status:'complete',ratedTasks:3,total,maximum:48,percentage,classification};
 }
