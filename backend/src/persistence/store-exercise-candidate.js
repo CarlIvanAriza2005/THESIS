@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { validateExerciseCandidate } from '../domain/logic/exercise-candidate-validator.js';
 import { MANUAL_EXERCISE_FIXTURES } from '../config/manual-exercise-fixtures.js';
 
-export async function storeExerciseCandidate(pool, { candidate, connectiveType, difficulty, promptVersion, generationId = randomUUID() }) {
+export async function storeExerciseCandidate(pool, { candidate, connectiveType, difficulty, promptVersion, generationId = randomUUID(),
+  storageAuthorization = 'author-requested-catalog-expansion' }) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -23,7 +24,7 @@ export async function storeExerciseCandidate(pool, { candidate, connectiveType, 
       (id,kind,exercise_id,prompt_version,payload,validation_status,validation_rule_version,validation_evidence)
       VALUES ($1,'exercise',$2,$3,$4,'passed','exercise-validation-v2',$5)`,
     [generationId, exerciseId, promptVersion, JSON.stringify({ candidate, model: 'gpt-5-mini',
-      reviewStatus: 'rule-validated', expertReviewed: false, storageAuthorization: 'author-requested-catalog-expansion' }), JSON.stringify(checked.evidence)]);
+      reviewStatus: 'rule-validated', expertReviewed: false, storageAuthorization }), JSON.stringify(checked.evidence)]);
     await client.query('COMMIT');
     return { stored: true, exerciseId, ...checked };
   } catch (error) {

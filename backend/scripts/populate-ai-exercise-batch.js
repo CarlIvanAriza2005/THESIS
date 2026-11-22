@@ -1,32 +1,28 @@
 // AI exercise variants at Levels 2 and 3 for all five connectives.
-//   node --env-file=.env scripts/populate-ai-exercise-batch.js [--plan | --write] [--per-cell N] [--allow-remote]
+//   node --env-file=.env scripts/populate-ai-exercise-batch.js [--plan] [--per-cell N] [--allow-remote]
+//   node --env-file=.env scripts/populate-ai-exercise-batch.js --write --run-id LABEL [--per-cell N] [--allow-remote]
 // --plan (default): no OpenAI calls and no writes. Reads catalog counts inside a
 // READ ONLY transaction and prints the attempts and API calls a run would make.
 // --write: one OpenAI call per attempt; stores candidates that pass validation.
+// Output goes to docs/ai-exercise-l23-batch/<LABEL>/.
 //
 // Companion to populate-exercise-batch.js, whose 2026-09-19 Level 1 run is a
 // record and is left untouched. Level 1 allows one connective and one distinct
 // variable, so binary connectives cannot reach it except in degenerate forms.
 //
-// Storage mirrors storeExerciseCandidate (same locks, duplicate checks against
-// catalog, manual fixtures and reserved test items, same reservation identity
-// rule, same exercises + ai_generation_logs rows). It is reproduced here only
-// so the log payload can carry this batch's storageAuthorization; the shared
-// module is not modified. Items are rule-validated, not expert-reviewed.
+// Storage goes through the shared storeExerciseCandidate (locks, duplicate checks
+// against catalog, manual fixtures and reserved test items, exercises +
+// ai_generation_logs rows). Items are rule-validated, not expert-reviewed.
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
 import { createPool } from '../src/persistence/pool.js';
-import { existingExerciseItems } from '../src/persistence/store-exercise-candidate.js';
-import { loadReservations, matchesReservation } from '../src/persistence/test-item-reservations.js';
-import { OpenAIProvider } from '../src/integrations/ai/providers/openai-provider.js';
+import { storeExerciseCandidate } from '../src/persistence/store-exercise-candidate.js';
+import { OpenAIProvider, AIGenerationError } from '../src/integrations/ai/providers/openai-provider.js';
 import { buildExercisePrompt } from '../src/integrations/ai/prompts/index.js';
 import { CONNECTIVES } from '../src/domain/logic/formula.js';
-import { validateExerciseCandidate, EXERCISE_VALIDATION_VERSION } from '../src/domain/logic/exercise-candidate-validator.js';
 
 const LEVELS = [2, 3];
-const EXERCISE_VERSION = 'ai-rule-validated-v2';
+const AI_EXERCISE_VERSION = 'ai-rule-validated-v2';
 const STORAGE_AUTHORIZATION = 'author-requested-l23-expansion-2026-11-22';
-const MODEL = 'gpt-5-mini';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 
 // --- Arguments -------------------------------------------------------------
@@ -34,12 +30,19 @@ const args = process.argv.slice(2);
 const write = args.includes('--write');
 if (write && args.includes('--plan')) throw new Error('Pass either --plan or --write, not both.');
 const allowRemote = args.includes('--allow-remote');
-const perCellIndex = args.indexOf('--per-cell');
-const perCell = perCellIndex === -1 ? 5 : Number(args[perCellIndex + 1]);
-if (!Number.isInteger(perCell) || perCell < 1) throw new Error('--per-cell requires a positive integer.');
-const unknown = args.filter((arg, i) => !['--plan', '--write', '--allow-remote', '--per-cell'].includes(arg) &&
-  (perCellIndex === -1 || i !== perCellIndex + 1));
+const valueOf = flag => { const i = args.indexOf(flag); return i === -1 ? undefined : args[i + 1]; };
+const valueIndexes = ['--per-cell', '--run-id'].map(flag => args.indexOf(flag)).filter(i => i !== -1).map(i => i + 1);
+const unknown = args.filter((arg, i) => !['--plan', '--write', '--allow-remote', '--per-cell', '--run-id'].includes(arg) &&
+  !valueIndexes.includes(i));
 if (unknown.length) throw new Error(`Unknown arguments: ${unknown.join(' ')}`);
+const perCell = valueOf('--per-cell') === undefined && !args.includes('--per-cell') ? 5 : Number(valueOf('--per-cell'));
+if (!Number.isInteger(perCell) || perCell < 1) throw new Error('--per-cell requires a positive integer.');
+const runId = valueOf('--run-id');
+// A leading dash is refused so a following flag (e.g. --run-id --write) is never taken as the label.
+if (args.includes('--run-id') && (runId === undefined || !/^[A-Za-z0-9_][A-Za-z0-9_-]*$/.test(runId))) {
+  throw new Error('--run-id requires a label of letters, digits, dash or underscore only, not starting with a dash.');
+}
+if (write && !runId) throw new Error('--write requires --run-id LABEL.');
 
 // --- Database guard (prints host and database name only) -------------------
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL must be configured.');
@@ -57,11 +60,11 @@ if (write && !process.env.OPENAI_API_KEY?.trim()) {
   throw new Error('OPENAI_API_KEY is not set. Write mode makes OpenAI calls and cannot run without it.');
 }
 
-// --- Output folder ---------------------------------------------------------
-const directory = new URL('../../docs/ai-exercise-l23-batch/', import.meta.url);
-const reportFile = new URL('report.json', directory);
-if (existsSync(reportFile)) {
-  throw new Error('docs/ai-exercise-l23-batch/report.json already exists; refusing accidental rerun and additional charges.');
+// --- Output folder (write mode only) ----------------------------------------
+const directory = runId ? new URL(`../../docs/ai-exercise-l23-batch/${runId}/`, import.meta.url) : null;
+const reportFile = directory ? new URL('report.json', directory) : null;
+if (write && existsSync(reportFile)) {
+  throw new Error(`docs/ai-exercise-l23-batch/${runId}/report.json already exists; refusing accidental rerun and additional charges.`);
 }
 
 const cells = CONNECTIVES.flatMap(connectiveType => LEVELS.map(difficulty => ({ connectiveType, difficulty })));
@@ -71,47 +74,8 @@ async function catalogCounts(client) {
   const { rows } = await client.query(
     `SELECT target_connective, difficulty_level, count(*)::int AS total,
             count(*) FILTER (WHERE version = $1)::int AS ai
-       FROM exercises GROUP BY target_connective, difficulty_level`, [EXERCISE_VERSION]);
+       FROM exercises GROUP BY target_connective, difficulty_level`, [AI_EXERCISE_VERSION]);
   return new Map(rows.map(r => [cellKey(r.target_connective, r.difficulty_level), { total: r.total, ai: r.ai }]));
-}
-
-// Same transaction, locks, checks and inserts as storeExerciseCandidate; only the
-// storageAuthorization in the log payload differs.
-async function storeCandidate(pool, { candidate, connectiveType, difficulty, promptVersion }) {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    await client.query('LOCK TABLE exercises IN SHARE ROW EXCLUSIVE MODE');
-    await client.query('LOCK TABLE reserved_test_items IN SHARE MODE');
-    const checked = validateExerciseCandidate(candidate, connectiveType, { difficulty,
-      existingExercises: await existingExerciseItems(client) });
-    if (checked.validationStatus !== 'passed') {
-      await client.query('ROLLBACK');
-      return { stored: false, ...checked };
-    }
-    if (matchesReservation(await loadReservations(client), checked.exercise)) {
-      await client.query('ROLLBACK');
-      return { stored: false, validationStatus: 'failed', exercise: null,
-        evidence: { ...checked.evidence, reservedTestItem: true, reason: 'Candidate matches a reserved test item under the reservation identity rule.' } };
-    }
-    const exerciseId = randomUUID();
-    const generationId = randomUUID();
-    await client.query(`INSERT INTO exercises (id,version,formula,variable_assignment,correct_value,target_connective,difficulty_level)
-      VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-    [exerciseId, EXERCISE_VERSION, checked.exercise.formula, JSON.stringify(checked.exercise.variableAssignment),
-      checked.exercise.correctValue, connectiveType, difficulty]);
-    await client.query(`INSERT INTO ai_generation_logs
-      (id,kind,exercise_id,prompt_version,payload,validation_status,validation_rule_version,validation_evidence)
-      VALUES ($1,'exercise',$2,$3,$4,'passed',$5,$6)`,
-    [generationId, exerciseId, promptVersion, JSON.stringify({ candidate, model: MODEL,
-      reviewStatus: 'rule-validated', expertReviewed: false, storageAuthorization: STORAGE_AUTHORIZATION }),
-    EXERCISE_VALIDATION_VERSION, JSON.stringify(checked.evidence)]);
-    await client.query('COMMIT');
-    return { stored: true, exerciseId, generationId, ...checked };
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally { client.release(); }
 }
 
 function printTable(title, rows, columns) {
@@ -139,11 +103,11 @@ try {
     console.log(`Prompt version: ${buildExercisePrompt({ connectiveType: 'negation', difficulty: 2 }).version}`);
     console.log(`Cells: ${cells.length}; attempts per cell: ${perCell}; maximum OpenAI calls: ${cells.length * perCell} (one per attempt, provider retry suppressed).`);
     console.log(`OPENAI_API_KEY: ${process.env.OPENAI_API_KEY?.trim() ? 'set' : 'NOT SET (required for --write)'}`);
-    console.log('Output folder: docs/ai-exercise-l23-batch/ (not created in plan mode).');
+    console.log('Write mode requires --run-id LABEL; output goes to docs/ai-exercise-l23-batch/<LABEL>/.');
   } else {
     // --- Write ----------------------------------------------------------------
     mkdirSync(directory, { recursive: true });
-    const report = { startedAt: new Date().toISOString(), database: { host, name: database }, perCell,
+    const report = { runId, startedAt: new Date().toISOString(), database: { host, name: database }, perCell,
       storageAuthorization: STORAGE_AUTHORIZATION, calls: 0, results: [] };
     const save = () => writeFileSync(reportFile, JSON.stringify(report, null, 2));
     save();
@@ -155,7 +119,7 @@ try {
         let calls = 0;
         // Suppress the provider's internal retry: a second fetch throws, so one attempt is one paid call.
         const provider = new OpenAIProvider({ fetchImpl: async (...fetchArgs) => {
-          if (++calls > 1) throw new Error('Batch allows exactly one API call per attempt.');
+          if (++calls > 1) throw new AIGenerationError('invalid-shape-retry-suppressed');
           report.calls++; save();
           const response = await fetch(...fetchArgs);
           if (!response.ok) return response;
@@ -168,9 +132,10 @@ try {
         let result;
         try {
           const candidate = await provider.generateExerciseVariant({ connectiveType, difficulty, prompt });
-          const stored = await storeCandidate(pool, { candidate, connectiveType, difficulty, promptVersion: prompt.version });
+          const stored = await storeExerciseCandidate(pool, { candidate, connectiveType, difficulty,
+            promptVersion: prompt.version, storageAuthorization: STORAGE_AUTHORIZATION });
           result = { label, connectiveType, difficulty, candidate, stored: stored.stored,
-            ...(stored.stored ? { exerciseId: stored.exerciseId, generationId: stored.generationId } : { reason: stored.evidence?.reason ?? 'validation-failed' }),
+            ...(stored.stored ? { exerciseId: stored.exerciseId } : { reason: stored.evidence?.reason ?? 'validation-failed' }),
             evidence: stored.evidence };
         } catch (error) {
           result = { label, connectiveType, difficulty, stored: false, reason: error.code ?? 'generation-or-storage-failed' };
