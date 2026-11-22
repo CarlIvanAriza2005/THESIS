@@ -16,6 +16,7 @@ export function summarizeCTA(ratings) {
   types.add(taskType); return taskTotal(scores);
  });
  if (types.size !== 3) return {status:'incomplete',ratedTasks:types.size,total:null,percentage:null,classification:null};
+ // Rescaled from the rubric floor (12), author decision 2026-11-22. Bands unchanged.
  const total=totals.reduce((a,b)=>a+b,0),percentage=(total-12)/36*100;
  // Scaled from the rubric floor (12 = 0%) to the maximum (48 = 100%). One integer
  // total, 37 (69.44%), falls in the rubric gap between 69 and 70; classification
