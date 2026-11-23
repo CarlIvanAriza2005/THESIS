@@ -2,12 +2,14 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { createRepositories } from '../persistence/repositories.js';
 import { attemptEvidence } from '../domain/rule-engine/remediation-episodes.js';
 import { episodeMetrics, summarizeEpisodes } from './remediation-metrics.js';
+import { SESSION_GAP_MINUTES, reconstructSessions, sessionColumns, summarizeSessions } from './sessions.js';
 import { REMEDIATION_EPISODE_VERSION, REMEDIATION_PROFILE_VERSION, MASTERY_RULE_VERSION, REMEDIATION_RESOLVE_STREAK,
   REMEDIATION_ESCALATE_RELAPSES } from '../config/policy-constants.js';
 
 export const CAVEATS = Object.freeze([
   'Episodes are derived retrospectively from stored practice attempts using remediation-v2 rules, whether or not the Study Plan was enabled or viewed. Study Plan exposure is not logged.',
   'Rates are proportions of attempts that tested the misconception; samples per student are small. They describe what happened, not what caused it.',
+  `Sessions are reconstructed from timestamps: activity separated by more than ${SESSION_GAP_MINUTES} minutes starts a new session. A submitted test counts as continuous activity from start to submission; a practice attempt counts at the moment it was submitted, so time spent before the first and after the last attempt of a session is not observed.`,
   `remediation-v2 thresholds (resolve after ${REMEDIATION_RESOLVE_STREAK}, flag after ${REMEDIATION_ESCALATE_RELAPSES} relapses) and the five remediation-proposed templates are adviser-approved, as reported by the author on 2026-11-23. The level fallback and Study Plan titles are still pending adviser approval.`,
 ]);
 
@@ -38,11 +40,19 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
         FROM test_sessions s LEFT JOIN test_responses r ON r.session_id = s.id
         WHERE s.student_id = $1 AND s.submitted_at IS NOT NULL GROUP BY s.kind`, [id])).rows;
       const score = kind => tests.find(t => t.kind === kind) ?? { correct: null, total: null };
+      const practiceTimes = (await client.query(
+        'SELECT submitted_at FROM attempts WHERE student_id = $1 AND adaptive_result IS NOT NULL', [id])).rows;
+      const testTimes = (await client.query(
+        'SELECT kind, started_at, submitted_at FROM test_sessions WHERE student_id = $1', [id])).rows;
+      const sessions = reconstructSessions([
+        ...practiceTimes.map(r => ({ kind: 'practice', start: r.submitted_at })),
+        ...testTimes.map(r => ({ kind: r.kind, start: r.started_at, end: r.submitted_at ?? undefined })),
+      ]);
       const p = pseudonym(id);
       students.push({ pseudonym: p, practiceAttempts: history.length, episodesOpened: metrics.length,
         episodesResolved: metrics.filter(m => m.status === 'resolved').length,
         pretestCorrect: score('pretest').correct, pretestTotal: score('pretest').total,
-        posttestCorrect: score('posttest').correct, posttestTotal: score('posttest').total });
+        posttestCorrect: score('posttest').correct, posttestTotal: score('posttest').total, ...sessionColumns(sessions) });
       for (const m of metrics) episodes.push({ pseudonym: p, ...m });
     }
     await client.query('ROLLBACK');
@@ -52,7 +62,8 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
       pseudonyms: pseudonymKey ? 'keyed (EXPORT_PSEUDONYM_KEY): stable across exports with the same key' : 'random key: not linkable across exports',
       ruleVersions: { remediation: REMEDIATION_EPISODE_VERSION, profile: REMEDIATION_PROFILE_VERSION, mastery: MASTERY_RULE_VERSION },
       thresholds: { resolveStreak: REMEDIATION_RESOLVE_STREAK, escalateRelapses: REMEDIATION_ESCALATE_RELAPSES },
-      studentCount: students.length, episodeCount: episodes.length, byMisconception: summarizeEpisodes(episodes), caveats: CAVEATS,
+      studentCount: students.length, episodeCount: episodes.length, byMisconception: summarizeEpisodes(episodes),
+      sessions: summarizeSessions(students), caveats: CAVEATS,
     } };
   } catch (error) {
     await client.query('ROLLBACK');

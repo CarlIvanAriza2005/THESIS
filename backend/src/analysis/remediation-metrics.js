@@ -40,7 +40,7 @@ export function episodeMetrics(sequence) {
   });
 }
 
-const median = values => {
+export const median = values => {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b), mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;

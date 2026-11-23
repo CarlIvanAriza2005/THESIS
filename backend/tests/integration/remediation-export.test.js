@@ -63,6 +63,13 @@ test('only consenting students are exported, with measured episodes and test sco
   { v: 'IMP_COUNTEREXAMPLE_ACCEPTED', status: 'resolved', opened: 4, toResolve: 3, before: [4, 3], after: [3, 0] });
   assert.equal(data.summary.byMisconception[0].resolutionRate, 1);
   assert.ok(data.summary.caveats.some(c => /retrospectively/.test(c)));
+  // Practice and the pre-test happened seconds apart: one session, no post-test yet.
+  assert.deepEqual({ sessions: student.sessions, practiceSessions: student.practiceSessions, oneSession: student.testsInOneSession },
+    { sessions: 1, practiceSessions: 1, oneSession: null });
+  assert.ok(student.sessionMinutes >= 0 && student.sessionMinutes < 1);
+  assert.deepEqual(data.summary.sessions, { gapMinutes: 20, studentsWithOneSession: 1, medianSessions: 1,
+    medianSessionMinutes: student.sessionMinutes, studentsWithBothTests: 0, studentsWithTestsInOneSession: 0 });
+  assert.ok(data.summary.caveats.some(c => /more than 20 minutes starts a new session/.test(c)));
 });
 
 test('the export contains no student IDs, emails, formulas, or answers, and pseudonyms follow the key', async () => {
@@ -95,4 +102,17 @@ test('without the consent table the export refuses unless testing mode is explic
     query(sql, params) { return /to_regclass\('research_acknowledgments'\)/.test(sql) ? { rows: [{ ok: false }] } : c.query(sql, params); } }; } };
   await assert.rejects(collectRemediationExport(noTable), /migration 009/);
   assert.equal((await collectRemediationExport(noTable, { includeAllStudents: true })).summary.studentCount, 2);
+});
+
+test('a pre-test more than 20 minutes before practice is a separate session, and no timestamp is exported', async () => {
+  const shift = interval => pool.query(`UPDATE test_sessions SET started_at = started_at + $2::interval,
+    submitted_at = submitted_at + $2::interval WHERE student_id = $1`, [consented, interval]);
+  await shift('-3 hours');
+  try {
+    const data = await collectRemediationExport(pool, { pseudonymKey: 'a-stable-test-key-123' });
+    const [student] = data.students;
+    assert.deepEqual({ sessions: student.sessions, practiceSessions: student.practiceSessions }, { sessions: 2, practiceSessions: 1 });
+    assert.equal(data.summary.sessions.studentsWithOneSession, 0);
+    assert.ok(!/d{4}-d{2}-d{2}T/.test(JSON.stringify(data.students)), 'no ISO timestamps in student rows');
+  } finally { await shift('3 hours'); }
 });
