@@ -1,7 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
 const root='http://127.0.0.1:5174';
-const folder='../docs/ux-restyle';
+// Screenshots go to the gitignored test-results/ by default. To refresh the committed
+// copies in docs/ux-restyle/, run with UPDATE_UX_SCREENSHOTS=1.
+const folder=process.env.UPDATE_UX_SCREENSHOTS==='1'?'../docs/ux-restyle':'test-results/ux-restyle-screenshots';
 mkdirSync(folder,{recursive:true});
 const token=seconds=>`test.${Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+seconds})).toString('base64url')}.test`;
 const exercise={exerciseId:'exercise-demo',targetConnective:'conjunction',difficultyLevel:2,formulaTex:String.raw`p \land \neg q`,variableAssignment:{p:true,q:true},intermediateSteps:[{operationPath:'/right',formulaTex:String.raw`\neg q`}]};
