@@ -3,32 +3,20 @@
 //   node scripts/test-overlap-report.js
 import { readFileSync, writeFileSync } from 'node:fs';
 import { parseFormula } from '../src/domain/logic/formula-parser.js';
-import { evaluateFormula } from '../src/domain/logic/truth-evaluator.js';
 import { classifyDifficulty } from '../src/domain/rule-engine/difficulty-classifier.js';
-import { exerciseIdentity } from '../src/domain/logic/exercise-identity.js';
 import { reservationKey, variablesOf } from '../src/domain/logic/reservation-identity.js';
 import { allAssignments } from '../src/domain/logic/annotation-checks.js';
 import { EXERCISE_TEMPLATES, TEMPLATE_VERSION, isPracticeTemplate } from '../src/config/exercise-templates.js';
 import { TEMPLATE_ANNOTATIONS } from '../src/config/template-annotations.js';
 import { CONNECTIVES } from '../src/domain/logic/formula.js';
 import { TEST_ITEMS_V2, TEST_ITEM_V2_ORDER, TEST_SET_V2_IDS } from '../src/config/test-items-v2.js';
+import { structureOf, equivalentUnderRenaming } from '../src/domain/logic/test-overlap.js';
 
 const sets = JSON.parse(readFileSync(new URL('../../docs/published-test-sets.json', import.meta.url), 'utf8'));
 const TRUTH_CONDITION = /only when|exactly when|whenever|is true when|fails only/i;
-const structureOf = ast => exerciseIdentity(ast, Object.fromEntries(variablesOf(ast).map(v => [v, true]))).structure;
-const permutations = list => list.length <= 1 ? [list] : list.flatMap((x, i) => permutations([...list.slice(0, i), ...list.slice(i + 1)]).map(r => [x, ...r]));
-const rename = (node, map) => node.type === 'variable' ? { type: 'variable', name: map[node.name] }
-  : node.type === 'negation' ? { type: 'negation', operand: rename(node.operand, map) }
-  : { type: node.type, left: rename(node.left, map), right: rename(node.right, map) };
-// Same truth table under some one-to-one renaming of the template's variables.
-function equivalent(itemAst, templateAst) {
-  const [iv, tv] = [variablesOf(itemAst), variablesOf(templateAst)];
-  if (iv.length !== tv.length) return false;
-  return permutations(iv).some(order => {
-    const renamed = rename(templateAst, Object.fromEntries(tv.map((v, i) => [v, order[i]])));
-    return allAssignments(iv).every(a => evaluateFormula(itemAst, a).correctValue === evaluateFormula(renamed, a).correctValue);
-  });
-}
+// The C1 relation (identical / logically equivalent under renaming) is shared with AI
+// exercise storage; see src/domain/logic/test-overlap.js.
+const equivalent = equivalentUnderRenaming;
 const templates = EXERCISE_TEMPLATES.map(t => {
   const ast = parseFormula(t.formula);
   return { ...t, ast, structure: structureOf(ast), level: classifyDifficulty(ast).level, annotated: Object.hasOwn(TEMPLATE_ANNOTATIONS, t.id),

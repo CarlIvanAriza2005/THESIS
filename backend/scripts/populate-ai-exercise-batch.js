@@ -13,12 +13,20 @@
 // Storage goes through the shared storeExerciseCandidate (locks, duplicate checks
 // against catalog, manual fixtures and reserved test items, exercises +
 // ai_generation_logs rows). Items are rule-validated, not expert-reviewed.
+//
+// Decision C1 applies, as for templates: a candidate whose formula is identical or
+// logically equivalent to any formal test item is rejected, whatever its truth values or
+// variable names. Protected: the 50 v1 + v2 items from the source files (so unpublished v2
+// items count) plus reserved_test_items and test_sets in the database.
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { createPool } from '../src/persistence/pool.js';
 import { storeExerciseCandidate } from '../src/persistence/store-exercise-candidate.js';
 import { OpenAIProvider, AIGenerationError } from '../src/integrations/ai/providers/openai-provider.js';
 import { buildExercisePrompt } from '../src/integrations/ai/prompts/index.js';
 import { CONNECTIVES } from '../src/domain/logic/formula.js';
+import { sourceTestItems, protectedTestItems } from '../src/persistence/protected-test-items.js';
+import { structureOf } from '../src/domain/logic/test-overlap.js';
+import { parseFormula } from '../src/domain/logic/formula-parser.js';
 
 const LEVELS = [2, 3];
 const AI_EXERCISE_VERSION = 'ai-rule-validated-v2';
@@ -67,6 +75,30 @@ if (write && existsSync(reportFile)) {
   throw new Error(`docs/ai-exercise-l23-batch/${runId}/report.json already exists; refusing accidental rerun and additional charges.`);
 }
 
+const testItems = sourceTestItems();
+// Rejection categories reported in the summary; the first four are always shown.
+const REASONS = [
+  ['exact-test-item', 'exact test item (C1)'],
+  ['test-formula', 'identical or equivalent to a test formula (C1)'],
+  ['wrong-connective', 'wrong connective'],
+  ['wrong-level', 'wrong level'],
+  ['catalog-duplicate', 'duplicate of a catalog item'],
+  ['answer-mismatch', 'answer disagrees with evaluation'],
+  ['unparseable', 'formula could not be parsed'],
+  ['assignment-mismatch', 'assignment does not fit the formula'],
+  ['invalid-shape', 'malformed candidate'],
+  ['formula-length', 'formula too long or empty'],
+  ['generation-error', 'generation or API error'],
+  ['validation-failed', 'other validation failure'],
+];
+function describeProtected(items) {
+  const count = (where) => items.filter(where).length;
+  const fromFiles = count(i => i.source !== 'reserved_test_items' && i.source !== 'test_sets');
+  const bySet = ['pretest-v2', 'posttest-v2'].map(id => `${id} ${count(i => i.setId === id && i.source !== 'test_sets' && i.source !== 'reserved_test_items')}`).join(', ');
+  const formulas = new Set(items.map(i => structureOf(parseFormula(i.formula)))).size;
+  return `Protected test items (decision C1): ${items.length} = ${fromFiles} from source files (${bySet}) + ${items.length - fromFiles} more from the database; ${formulas} distinct formulas. Candidates identical or logically equivalent to any of these formulas are rejected, whatever their truth values.`;
+}
+
 const cells = CONNECTIVES.flatMap(connectiveType => LEVELS.map(difficulty => ({ connectiveType, difficulty })));
 const cellKey = (c, d) => `${c}|${d}`;
 
@@ -88,10 +120,11 @@ try {
   if (!write) {
     // --- Plan: READ ONLY, no OpenAI calls, no files -------------------------
     const client = await pool.connect();
-    let counts;
+    let counts, protectedItems;
     try {
       await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
       counts = await catalogCounts(client);
+      protectedItems = await protectedTestItems(client, testItems);
       await client.query('ROLLBACK');
     } finally { client.release(); }
     const rows = cells.map(({ connectiveType, difficulty }) => {
@@ -102,6 +135,8 @@ try {
       [['connective', 'connectiveType'], ['level', 'difficulty'], ['catalog rows', 'total'], ['of which AI', 'ai'], ['attempts', 'attempts']]);
     console.log(`Prompt version: ${buildExercisePrompt({ connectiveType: 'negation', difficulty: 2 }).version}`);
     console.log(`Cells: ${cells.length}; attempts per cell: ${perCell}; maximum OpenAI calls: ${cells.length * perCell} (one per attempt, provider retry suppressed).`);
+    console.log(describeProtected(protectedItems));
+    console.log(`Rejections will be reported by reason: ${REASONS.slice(0, 4).map(([, label]) => label).join('; ')}; and others.`);
     console.log(`OPENAI_API_KEY: ${process.env.OPENAI_API_KEY?.trim() ? 'set' : 'NOT SET (required for --write)'}`);
     console.log('Write mode requires --run-id LABEL; output goes to docs/ai-exercise-l23-batch/<LABEL>/.');
   } else {
@@ -133,12 +168,13 @@ try {
         try {
           const candidate = await provider.generateExerciseVariant({ connectiveType, difficulty, prompt });
           const stored = await storeExerciseCandidate(pool, { candidate, connectiveType, difficulty,
-            promptVersion: prompt.version, storageAuthorization: STORAGE_AUTHORIZATION });
+            promptVersion: prompt.version, storageAuthorization: STORAGE_AUTHORIZATION, testItems });
           result = { label, connectiveType, difficulty, candidate, stored: stored.stored,
-            ...(stored.stored ? { exerciseId: stored.exerciseId } : { reason: stored.evidence?.reason ?? 'validation-failed' }),
+            ...(stored.stored ? { exerciseId: stored.exerciseId }
+              : { reason: stored.evidence?.reason ?? 'validation-failed', reasonCode: stored.evidence?.code ?? 'validation-failed' }),
             evidence: stored.evidence };
         } catch (error) {
-          result = { label, connectiveType, difficulty, stored: false, reason: error.code ?? 'generation-or-storage-failed' };
+          result = { label, connectiveType, difficulty, stored: false, reason: error.code ?? 'generation-or-storage-failed', reasonCode: 'generation-error' };
         }
         report.results.push(result); save();
         console.log(JSON.stringify({ label, stored: result.stored, reason: result.reason ?? 'accepted' }));
@@ -156,6 +192,11 @@ try {
     const connectivesCovered = CONNECTIVES.filter(c => rows.some(r => r.connectiveType === c && r.stored > 0));
     const { rows: [{ count: aiTotal }] } = await pool.query(
       `SELECT count(*)::int AS count FROM ai_generation_logs l JOIN exercises e ON e.id = l.exercise_id WHERE l.kind = 'exercise'`);
+    const rejected = report.results.filter(r => !r.stored);
+    const reasonRows = REASONS.map(([code, label], i) => ({ label, count: rejected.filter(r => r.reasonCode === code).length, always: i < 4 }))
+      .filter(r => r.always || r.count);
+    printTable(`Rejected: ${rejected.length} of ${report.results.length} attempts, by reason`, reasonRows, [['reason', 'label'], ['count', 'count']]);
+    report.rejectionsByReason = Object.fromEntries(reasonRows.map(r => [r.label, r.count])); save();
     console.log(`OpenAI calls made: ${report.calls}`);
     console.log(`Stored by this batch: ${total}; connectives with at least one item: ${connectivesCovered.length} of ${CONNECTIVES.length}.`);
     console.log(`AI-generated exercises in the catalog after this run (all batches): ${aiTotal}.`);

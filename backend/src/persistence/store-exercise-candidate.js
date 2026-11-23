@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { validateExerciseCandidate, EXERCISE_VALIDATION_VERSION } from '../domain/logic/exercise-candidate-validator.js';
 import { MANUAL_EXERCISE_FIXTURES } from '../config/manual-exercise-fixtures.js';
 import { listReservedTestItems, loadReservations, matchesReservation } from './test-item-reservations.js';
+import { protectedTestItems } from './protected-test-items.js';
+import { testItemOverlap } from '../domain/logic/test-overlap.js';
 
 // Catalog, fixture, and reserved test items in validator form, read under the caller's lock.
 export async function existingExerciseItems(client) {
@@ -10,8 +12,14 @@ export async function existingExerciseItems(client) {
     ...await listReservedTestItems(client)];
 }
 
+// testItems: when given (sourceTestItems() from protected-test-items.js), also apply
+// adviser decision C1, the standard templates meet: reject any candidate whose formula is
+// identical or logically equivalent to a formal test item, with any truth values and any
+// variable names. The protected set is these items plus the reserved_test_items rows and
+// test_sets items, read under this transaction's locks. Evidence names the colliding
+// test position only, never its formula or answer.
 export async function storeExerciseCandidate(pool, { candidate, connectiveType, difficulty, promptVersion, generationId = randomUUID(),
-  storageAuthorization = 'author-requested-catalog-expansion' }) {
+  storageAuthorization = 'author-requested-catalog-expansion', testItems = null }) {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -20,6 +28,19 @@ export async function storeExerciseCandidate(pool, { candidate, connectiveType, 
     await client.query('LOCK TABLE reserved_test_items IN SHARE MODE');
     const checked = validateExerciseCandidate(candidate, connectiveType, { difficulty,
       existingExercises: await existingExerciseItems(client) });
+    // A catalog duplicate may itself be a test item, so classify it against the tests too.
+    if (testItems && (checked.validationStatus === 'passed' || checked.evidence.code === 'catalog-duplicate')) {
+      const overlap = testItemOverlap(candidate, await protectedTestItems(client, testItems));
+      if (overlap) {
+        await client.query('ROLLBACK');
+        const exact = overlap.kind === 'exact-test-item';
+        return { stored: false, validationStatus: 'failed', exercise: null, evidence: { ...checked.evidence,
+          code: overlap.kind, testOverlap: { kind: overlap.kind, relation: overlap.relation, setId: overlap.item.setId ?? null,
+            position: overlap.item.position ?? null, source: overlap.item.source ?? null },
+          reason: exact ? 'Candidate is a formal test item (decision C1).'
+            : `Candidate formula is ${overlap.relation === 'identical' ? 'identical' : 'logically equivalent'} to a formal test item formula (decision C1).` } };
+      }
+    }
     if (checked.validationStatus !== 'passed') {
       await client.query('ROLLBACK');
       return { stored: false, ...checked };
@@ -27,7 +48,7 @@ export async function storeExerciseCandidate(pool, { candidate, connectiveType, 
     if (matchesReservation(await loadReservations(client), checked.exercise)) {
       await client.query('ROLLBACK');
       return { stored: false, validationStatus: 'failed', exercise: null,
-        evidence: { ...checked.evidence, reservedTestItem: true, reason: 'Candidate matches a reserved test item under the reservation identity rule.' } };
+        evidence: { ...checked.evidence, code: 'exact-test-item', reservedTestItem: true, reason: 'Candidate matches a reserved test item under the reservation identity rule.' } };
     }
     const exerciseId = randomUUID();
     await client.query(`INSERT INTO exercises (id,version,formula,variable_assignment,correct_value,target_connective,difficulty_level)

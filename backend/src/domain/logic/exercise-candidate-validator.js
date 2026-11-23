@@ -17,34 +17,35 @@ export function validateExerciseCandidate(candidate, connectiveType, { difficult
     throw new TypeError('Difficulty must be Level 1, 2, or 3.');
   }
   const evidence = {};
-  function failed(reason) {
-    return { validationStatus: 'failed', evidence: { ...evidence, reason }, exercise: null };
+  // code: a stable reason category for reports (the reason text stays human-readable).
+  function failed(reason, code) {
+    return { validationStatus: 'failed', evidence: { ...evidence, reason, code }, exercise: null };
   }
   if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate) ||
       Object.keys(candidate).length !== 3 ||
       !['formula', 'variableAssignment', 'proposedCorrectValue'].every(key => Object.hasOwn(candidate, key)) ||
       typeof candidate.formula !== 'string' || typeof candidate.proposedCorrectValue !== 'boolean') {
-    return failed('Candidate must have exactly formula, variableAssignment, and a Boolean proposedCorrectValue.');
+    return failed('Candidate must have exactly formula, variableAssignment, and a Boolean proposedCorrectValue.', 'invalid-shape');
   }
   let ast;
-  if (!candidate.formula.trim() || candidate.formula.length > MAX_EXERCISE_FORMULA_LENGTH) return failed('Formula must contain 1-256 characters.');
+  if (!candidate.formula.trim() || candidate.formula.length > MAX_EXERCISE_FORMULA_LENGTH) return failed('Formula must contain 1-256 characters.', 'formula-length');
   try { ast = parseFormula(candidate.formula); evidence.formulaParsed = true; }
-  catch { evidence.formulaParsed = false; return failed('Formula could not be parsed.'); }
+  catch { evidence.formulaParsed = false; return failed('Formula could not be parsed.', 'unparseable'); }
   let evaluation;
   try { evaluation = evaluateFormula(ast, candidate.variableAssignment); evidence.assignmentComplete = true; }
-  catch { evidence.assignmentComplete = false; return failed('Assignment must provide exactly the formula variables as Boolean values.'); }
+  catch { evidence.assignmentComplete = false; return failed('Assignment must provide exactly the formula variables as Boolean values.', 'assignment-mismatch'); }
   evidence.computedCorrectValue = evaluation.correctValue;
   evidence.answerMatches = candidate.proposedCorrectValue === evaluation.correctValue;
-  if (!evidence.answerMatches) return failed('Candidate answer disagrees with deterministic evaluation.');
+  if (!evidence.answerMatches) return failed('Candidate answer disagrees with deterministic evaluation.', 'answer-mismatch');
   // Root matching is a generation-request convention, not mastery attribution.
-  if (ast.type !== connectiveType) return failed('Root connective does not match the generation request.');
+  if (ast.type !== connectiveType) return failed('Root connective does not match the generation request.', 'wrong-connective');
   evidence.connectiveMatches = true;
   const classification = classifyDifficulty(ast);
   evidence.actualDifficulty = classification.level;
   evidence.measures = classification.measures;
   if (difficulty !== undefined) {
     evidence.difficultyMatches = classification.level === difficulty;
-    if (!evidence.difficultyMatches) return failed('Actual difficulty does not match the request.');
+    if (!evidence.difficultyMatches) return failed('Actual difficulty does not match the request.', 'wrong-level');
   }
   const identity = exerciseIdentity(ast, evaluation.variableAssignment);
   evidence.canonicalFormula = identity.canonicalFormula;
@@ -56,7 +57,7 @@ export function validateExerciseCandidate(candidate, connectiveType, { difficult
     catch (error) { throw new TypeError(`Existing exercise ${index} is invalid: ${error.message}`); }
   });
   evidence.duplicateItem = existing.some(e => e.item === identity.item);
-  if (evidence.duplicateItem) return failed('Candidate duplicates an existing exercise after notation and variable-name normalization.');
+  if (evidence.duplicateItem) return failed('Candidate duplicates an existing exercise after notation and variable-name normalization.', 'catalog-duplicate');
   // A new assignment for a known structure is valid but adds no structural diversity.
   evidence.assignmentVariant = existing.some(e => e.structure === identity.structure);
   return { validationStatus: 'passed', evidence, exercise: {
