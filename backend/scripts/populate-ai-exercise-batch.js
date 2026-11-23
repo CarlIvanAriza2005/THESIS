@@ -27,6 +27,7 @@ import { CONNECTIVES } from '../src/domain/logic/formula.js';
 import { sourceTestItems, protectedTestItems } from '../src/persistence/protected-test-items.js';
 import { structureOf } from '../src/domain/logic/test-overlap.js';
 import { parseFormula } from '../src/domain/logic/formula-parser.js';
+import { redactResult, responseFileText } from '../src/analysis/batch-output-redaction.js';
 
 const LEVELS = [2, 3];
 const AI_EXERCISE_VERSION = 'ai-rule-validated-v2';
@@ -151,18 +152,15 @@ try {
         const label = `${connectiveType}-L${difficulty}-${index}`;
         const prompt = buildExercisePrompt({ connectiveType, difficulty });
         writeFileSync(new URL(`${label}.prompt.json`, directory), JSON.stringify(prompt, null, 2));
-        let calls = 0;
+        let calls = 0, raw = null;
         // Suppress the provider's internal retry: a second fetch throws, so one attempt is one paid call.
         const provider = new OpenAIProvider({ fetchImpl: async (...fetchArgs) => {
           if (++calls > 1) throw new AIGenerationError('invalid-shape-retry-suppressed');
           report.calls++; save();
           const response = await fetch(...fetchArgs);
           if (!response.ok) return response;
-          return { ok: true, async json() {
-            const raw = await response.text();
-            writeFileSync(new URL(`${label}.response.json`, directory), raw);
-            return JSON.parse(raw);
-          } };
+          // Kept in memory and written only once classified, so a rejected test item never reaches disk.
+          return { ok: true, async json() { raw = await response.text(); return JSON.parse(raw); } };
         } });
         let result;
         try {
@@ -176,6 +174,9 @@ try {
         } catch (error) {
           result = { label, connectiveType, difficulty, stored: false, reason: error.code ?? 'generation-or-storage-failed', reasonCode: 'generation-error' };
         }
+        // Decision C1 rejections keep reason and colliding set/position only (batch-output-redaction.js).
+        if (raw !== null) writeFileSync(new URL(`${label}.response.json`, directory), responseFileText(result, raw));
+        result = redactResult(result);
         report.results.push(result); save();
         console.log(JSON.stringify({ label, stored: result.stored, reason: result.reason ?? 'accepted' }));
       }

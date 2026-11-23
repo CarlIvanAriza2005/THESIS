@@ -74,6 +74,20 @@ test('wrong connective and wrong level are reported with their own codes', async
   assert.equal(wrongLevel.evidence.code, 'wrong-level');
 });
 
+test('a test item that also fails connective, level or answer checks is still reported as the test item', async () => {
+  const spec = TEST_ITEMS_V2.find(t => t.id === 'or-t1');   // (p↔q)∨r, a disjunction at Level 3
+  const asTest = candidate(spec.formula, spec.pretest);
+  const wrongConnective = await store(asTest, 'negation');
+  const wrongLevel = await store(asTest, 'disjunction', 2);
+  const wrongAnswer = await store({ ...asTest, proposedCorrectValue: !asTest.proposedCorrectValue }, 'disjunction');
+  for (const result of [wrongConnective, wrongLevel, wrongAnswer]) {
+    assert.deepEqual([result.stored, result.evidence.code], [false, 'exact-test-item']);
+  }
+  // Same test formula with other values and the wrong connective: still the C1 reason.
+  const other = await store(candidate('(b↔a)∨c', { a: true, b: true, c: true }), 'conjunction');
+  assert.equal(other.evidence.code, 'test-formula');
+});
+
 test('a catalog duplicate that is also a test item is reported as the test item', async () => {
   const spec = TEST_ITEMS_V2.find(t => t.id === 'imp-t1');   // (p→q)→r
   await pool.query(`INSERT INTO exercises (id, version, formula, variable_assignment, correct_value, target_connective, difficulty_level)

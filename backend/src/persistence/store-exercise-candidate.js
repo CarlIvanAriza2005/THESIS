@@ -28,8 +28,10 @@ export async function storeExerciseCandidate(pool, { candidate, connectiveType, 
     await client.query('LOCK TABLE reserved_test_items IN SHARE MODE');
     const checked = validateExerciseCandidate(candidate, connectiveType, { difficulty,
       existingExercises: await existingExerciseItems(client) });
-    // A catalog duplicate may itself be a test item, so classify it against the tests too.
-    if (testItems && (checked.validationStatus === 'passed' || checked.evidence.code === 'catalog-duplicate')) {
+    // C1 takes precedence over every other reason: any candidate whose formula parses is
+    // checked, even one already failing on connective, level, answer or catalog duplicate,
+    // so a test item is always classified (and redacted in batch output) as one.
+    if (testItems && checked.evidence.formulaParsed === true) {
       const overlap = testItemOverlap(candidate, await protectedTestItems(client, testItems));
       if (overlap) {
         await client.query('ROLLBACK');
