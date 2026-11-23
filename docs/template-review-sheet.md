@@ -261,7 +261,7 @@ Difficulty bands: connectives 1 / 2-3 / 4+ and distinct variables 1 / 2 / 3+ giv
 | F | F | T | F |
 | F | F | F | T |
 
-## Part C: remediation-proposed Level 2 templates (PENDING ADVISER APPROVAL)
+## Part C: remediation-proposed Level 2 templates (adviser-approved, reported 2026-11-23)
 
 Added 2026-10-21 so focused remediation practice exists at Level 2 after decision C1 (see `docs/remediation-supply-report.md`). Each simplifies to a single variable, so a student could notice the pattern; every step must still be answered.
 

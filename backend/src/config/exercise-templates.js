@@ -13,7 +13,7 @@
 //   remediation-proposed Level 2 forms added 2026-10-21 so focused remediation
 //                        practice exists after decision C1 (the test items occupy
 //                        9 of the 10 two-variable meanings). Each simplifies to one
-//                        variable. PENDING ADVISER APPROVAL. See
+//                        variable. Adviser-approved, as reported by the author on 2026-11-23. See
 //                        docs/remediation-supply-report.md.
 export const TEMPLATE_VERSION = 'template-v1';
 

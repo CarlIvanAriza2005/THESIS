@@ -31,7 +31,7 @@ out.push('- Level, classification rationale, and every answer are computed by th
 out.push('- Each "equivalent form" is checked to match the template on every assignment.');
 out.push('- Each misconception is written as the formula the student effectively evaluates. It is checked to give wrong answers, and its listed violations are the ones the existing diagnostic engine reports when a student answers that way with correct intermediate steps.', '');
 out.push('**Human review:** the wording below was approved as-is by the adviser (reported by the author on 2026-10-21). Tests check the logical claims, not the wording.', '');
-out.push(`**Not annotated in this set:** the ${existing.length} existing structures (author-reviewed, plus the four author-approved Level 1 forms): ${existing.map(t => `\`${t.formula}\``).join(', ')}. Also not annotated: the ${remediation.length} remediation-proposed Level 2 templates, pending adviser approval: ${remediation.map(t => `\`${t.formula}\``).join(', ')}.`, '');
+out.push(`**Not annotated in this set:** the ${existing.length} existing structures (author-reviewed, plus the four author-approved Level 1 forms): ${existing.map(t => `\`${t.formula}\``).join(', ')}. Also not annotated: the ${remediation.length} remediation-proposed Level 2 templates (adviser-approved, as reported by the author on 2026-11-23): ${remediation.map(t => `\`${t.formula}\``).join(', ')}.`, '');
 
 for (const t of added) {
   const n = TEMPLATE_ANNOTATIONS[t.id];

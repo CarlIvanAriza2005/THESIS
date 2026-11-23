@@ -84,7 +84,9 @@ When Section 4.2 selects a violation pathway (`assign-practice` or `drop-difficu
 
 The profile is `null` for every other action. Each profile records its evidence: window size, per-identifier occurrence counts, prior-mastery flag, and repeated identifiers. Profiles label evidence only. They do not change the Section 4.2 pathway, difficulty, practice count, failure counter, or Section 6 mastery. Persistence reuses the same latest-five scored window as mastery and is scoped by authenticated owner and target connective. The AI explanation prompt (feedback-prompt-v4) does not receive the profile yet.
 
-### 4.4 Misconception episodes (remediation-v2) - PROPOSED, PENDING ADVISER APPROVAL
+### 4.4 Misconception episodes (remediation-v2) - THRESHOLDS APPROVED, FALLBACK AND TITLES PENDING
+
+The resolve and relapse thresholds and the five remediation-proposed templates are adviser-approved, as reported by the author on 2026-11-23. The level fallback and the ten Study Plan titles are still pending.
 
 Implemented 2026-10-21 behind `STUDY_PLAN` (default off; not enabled for the evaluation). An episode per misconception type opens when §4.3 marks it persistent. It resolves after 3 consecutive attempts that answer a step exposing that misconception correctly, and is flagged for support after 2 relapses. Focused practice uses discriminating items at the current level, else the nearest level above. It changes no grading, difficulty, mastery, profile, or targeting rule. Details: [remediation-v2.md](remediation-v2.md).
 

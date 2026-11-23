@@ -8,7 +8,7 @@ import { REMEDIATION_EPISODE_VERSION, REMEDIATION_PROFILE_VERSION, MASTERY_RULE_
 export const CAVEATS = Object.freeze([
   'Episodes are derived retrospectively from stored practice attempts using remediation-v2 rules, whether or not the Study Plan was enabled or viewed. Study Plan exposure is not logged.',
   'Rates are proportions of attempts that tested the misconception; samples per student are small. They describe what happened, not what caused it.',
-  'remediation-v2 is proposed and pending adviser approval.',
+  `remediation-v2 thresholds (resolve after ${REMEDIATION_RESOLVE_STREAK}, flag after ${REMEDIATION_ESCALATE_RELAPSES} relapses) and the five remediation-proposed templates are adviser-approved, as reported by the author on 2026-11-23. The level fallback and Study Plan titles are still pending adviser approval.`,
 ]);
 
 // Reads everything in one READ ONLY transaction. Only students with a recorded

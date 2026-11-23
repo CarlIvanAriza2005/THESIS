@@ -24,8 +24,10 @@ export const REMEDIATION_PRACTICE_COUNT = Object.freeze({ min: 2, max: 3 });
 // (MASTERY_EVIDENCE_WINDOW, including the current one) is persistent.
 export const PERSISTENT_MISCONCEPTION_MIN_OCCURRENCES = 3;
 export const REMEDIATION_PROFILE_VERSION = 'profile-v1';
-// PROPOSED, PENDING ADVISER APPROVAL (remediation-v2, 2026-10-21). A remediation
-// episode opens when profile-v1 marks a violation persistent. It resolves after
+// remediation-v2 (proposed 2026-10-21). These constants are adviser-approved,
+// as reported by the author on 2026-11-23. The level fallback and Study Plan titles
+// remain pending (docs/remediation-v2.md). A remediation episode opens when
+// profile-v1 marks a violation persistent. It resolves after
 // this many consecutive attempts that answer a step exposing that misconception
 // correctly, and is flagged for support after this many relapses.
 export const REMEDIATION_RESOLVE_STREAK = 3;

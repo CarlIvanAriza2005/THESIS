@@ -1,6 +1,6 @@
 # Remediation v2: misconception episodes and the Study Plan
 
-**Status: PROPOSED, PENDING ADVISER APPROVAL.** Implemented 2026-10-21 behind `STUDY_PLAN` (default `off`; only `on` enables it, and any other value stops startup). The evaluation configuration in `render.yaml` does not enable it. Nothing here changes grading, `mastery-v2`, `profile-v1`, difficulty, consecutive-failure handling, practice targeting, or the AI prompts.
+**Status: PARTLY APPROVED.** Adviser-approved, as reported by the author on 2026-11-23: the remediation-v2 constants (`REMEDIATION_RESOLVE_STREAK` = 3, `REMEDIATION_ESCALATE_RELAPSES` = 2) and the five remediation-proposed templates. Still pending: the level fallback and the ten Study Plan titles (see "What needs approval" below). Implemented 2026-10-21 behind `STUDY_PLAN` (default `off`; only `on` enables it, and any other value stops startup). The evaluation configuration in `render.yaml` does not enable it. Nothing here changes grading, `mastery-v2`, `profile-v1`, difficulty, consecutive-failure handling, practice targeting, or the AI prompts.
 
 ## What it adds
 
@@ -26,13 +26,13 @@ Episodes are **derived on every request** from the student's stored attempts (`h
 
 ## Item supply
 
-See [remediation-supply-report.md](remediation-supply-report.md). After decision C1, Level 2 had no discriminating items for the implication and biconditional misconceptions, because the formal test items occupy 9 of the 10 two-variable formula meanings. Five Level 2 templates were added to fill the gap: `(p→q)→p`, `p→¬p`, `(p↔q)↔p`, `(p∧q)∨p`, `(p∨q)∧p` (source `remediation-proposed`, **pending adviser approval**). Each is verified not to overlap any test item, gives varying answers, and exposes both misconceptions of its connective at the final answer. Each simplifies to a single variable, so a student could notice the pattern; every step must still be answered.
+See [remediation-supply-report.md](remediation-supply-report.md). After decision C1, Level 2 had no discriminating items for the implication and biconditional misconceptions, because the formal test items occupy 9 of the 10 two-variable formula meanings. Five Level 2 templates were added to fill the gap: `(p→q)→p`, `p→¬p`, `(p↔q)↔p`, `(p∧q)∨p`, `(p∨q)∧p` (source `remediation-proposed`, **adviser-approved, as reported by the author on 2026-11-23**). Each is verified not to overlap any test item, gives varying answers, and exposes both misconceptions of its connective at the final answer. Each simplifies to a single variable, so a student could notice the pattern; every step must still be answered.
 
 ## What needs approval before enabling
 
-1. The episode rules and thresholds (open on `profile-v1` persistence, resolve after 3, flag after 2 relapses).
-2. The level fallback (current level, else the nearest level above).
-3. The five remediation-proposed templates and the ten Study Plan titles.
+1. ~~The thresholds (resolve after 3, flag after 2 relapses).~~ Adviser-approved, as reported by the author on 2026-11-23. Episodes open on the already-approved `profile-v1` persistence rule.
+2. The level fallback (current level, else the nearest level above). **Pending.**
+3. ~~The five remediation-proposed templates~~ (adviser-approved, as reported by the author on 2026-11-23) and the ten Study Plan titles (**pending**).
 
 Template population still requires explicit authorization. Without template rows, focused practice draws only on the existing catalog, which has few Level 1–2 items.
 

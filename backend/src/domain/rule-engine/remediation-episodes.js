@@ -3,7 +3,8 @@ import { stepExposures } from '../diagnostics/misconception-exposure.js';
 import { VIOLATION_IDENTIFIERS } from '../diagnostics/rule-violation-identifier.js';
 import { REMEDIATION_RESOLVE_STREAK, REMEDIATION_ESCALATE_RELAPSES, REMEDIATION_EPISODE_VERSION } from '../../config/policy-constants.js';
 
-// PROPOSED, PENDING ADVISER APPROVAL (remediation-v2). Pure: derived from the
+// remediation-v2. Thresholds adviser-approved, as reported by the author on 2026-11-23; level
+// fallback and Study Plan titles still pending. Pure: derived from the
 // stored attempt history on every read, so it can't drift from the evidence.
 
 // What one submitted attempt shows about each misconception the item could

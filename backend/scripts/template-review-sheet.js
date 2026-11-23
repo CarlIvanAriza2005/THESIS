@@ -55,7 +55,7 @@ for (const r of added) {
   out.push('');
 }
 
-out.push('## Part C: remediation-proposed Level 2 templates (PENDING ADVISER APPROVAL)', '');
+out.push('## Part C: remediation-proposed Level 2 templates (adviser-approved, reported 2026-11-23)', '');
 out.push('Added 2026-10-21 so focused remediation practice exists at Level 2 after decision C1 (see `docs/remediation-supply-report.md`). Each simplifies to a single variable, so a student could notice the pattern; every step must still be answered.', '');
 out.push('| ID | Formula | Connective | Level | Connectives | Distinct variables | Classification rationale | True / False |');
 out.push('| --- | --- | --- | --- | --- | --- | --- | --- |');
