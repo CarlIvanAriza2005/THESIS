@@ -1,6 +1,6 @@
 {
   "version": "consent-v1",
-  "published": false,
+  "published": true,
   "content": {
     "researchConsent": {
       "title": "Research participation: A Rule-based Adaptive Remediation System for Foundational Propositional Logic and Critical Thinking Skills in Computer Studies",
@@ -9,7 +9,7 @@
       "risksAndBenefits": "The risks are minimal: the time you spend and the ordinary use of a website. You may find some questions difficult; you can take the break or stop at any time. The benefit is extra structured practice in propositional logic, a topic used throughout programming and computing courses.",
       "voluntaryParticipation": "Taking part is entirely voluntary. Whether you take part, stop, or how you score has no effect on your grades in any course. Only students aged 18 or older may take part; by ticking the consent box you confirm that you are 18 years of age or older.",
       "withdrawal": "You may stop at any time during the session without giving a reason. You may also withdraw afterwards by emailing the researchers (see Contact); your records will then be deleted. Once results have been combined into group statistics for the thesis, those combined figures cannot be changed.",
-      "contact": "Researchers: Carl Ivan M. Ariza ([FILL IN: email]) and Van Jaynard Fiel ([FILL IN: email]), BSIT, College of Computing and Information Sciences, Caraga State University. Thesis adviser: [FILL IN: adviser's name and email]."
+      "contact": "Researchers: Carl Ivan M. Ariza (arizacarl88@gmail.com) and Van Jaynard Fiel, BSIT, College of Computing and Information Sciences, Caraga State University. Thesis adviser: Joanna Victoria Saga Pitao."
     },
     "privacyAcknowledgment": {
       "title": "Privacy information (Data Privacy Act of 2012, RA 10173)",
@@ -19,7 +19,7 @@
       "retention": "Research data is kept for one (1) year after the study is completed and is then permanently deleted.",
       "withdrawalAndDeletion": "To have your data deleted, email the researchers (see Contact). The system has no self-service delete button, so the researchers delete your records on request. Signing out does not withdraw your consent.",
       "aiProcessing": "When you make a mistake in practice, details of that one step (the part of the formula, the truth values involved, your answer and the correct value) are sent to OpenAI's gpt-5-mini model so it can write a short explanation. Your name, email and account ID are never included, and requests are sent with OpenAI's response storage turned off. If the AI is unavailable, a pre-written explanation is shown instead. AI is never used to grade you or during the tests.",
-      "contact": "For privacy questions or deletion requests: Carl Ivan M. Ariza ([FILL IN: email]) or Van Jaynard Fiel ([FILL IN: email])."
+      "contact": "For privacy questions or deletion requests: Carl Ivan M. Ariza (arizacarl88@gmail.com)."
     }
   }
 }
