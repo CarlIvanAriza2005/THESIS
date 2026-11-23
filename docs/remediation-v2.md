@@ -34,7 +34,7 @@ See [remediation-supply-report.md](remediation-supply-report.md). After decision
 2. The level fallback (current level, else the nearest level above). **Pending.**
 3. ~~The five remediation-proposed templates~~ (adviser-approved, as reported by the author on 2026-11-23) and the ten Study Plan titles (**pending**).
 
-Template population still requires explicit authorization. Without template rows, focused practice draws only on the existing catalog, which has few Level 1–2 items.
+Template rows were populated on local `thesis_dev` on 2026-11-24 (165 items). Practice-visible items went from 16 to 181, and only `IMP_COUNTEREXAMPLE_ACCEPTED` and `IFF_MISMATCH_ACCEPTED` at Level 1 have no discriminating item, which Level 1 cannot present by design. Production gets the rows through the content copy.
 
 ## Measurement export
 
