@@ -23,7 +23,7 @@ Default rule: the manuscript changes, not the code. Exceptions are where the sys
 | 11 | 35-word cap on AI feedback undocumented | **Manuscript** | Add one sentence. It is a design decision worth owning, and it bears on the rubric's Clarity criterion. |
 | 12 | Pre/post use the same ten formulas | **Manuscript** | State it plainly: same ten structures, different variable assignments, which holds difficulty constant between occasions. |
 | 13 | All twenty test items are Level 2 | **Manuscript** | Defensible as designed: mastery evidence only counts Level 2 and above, so testing at Level 2 is coherent. Say that instead of implying a spread across levels. |
-| 14 | Two items per connective | **System (author decision 2026-11-23)** | Extended to 25 items per form, five per connective: the ten v1 items plus fifteen Level 3 items (`src/config/test-items-v2.js`, `docs/test-sets-v2.md`). Published as `pretest-v2` / `posttest-v2`; v1 retired. Needs the adviser's content review before the pre-test. |
+| 14 | Two items per connective | **System (author decision 2026-11-23)** | Extended to 25 items per form, five per connective: the ten v1 items plus fifteen Level 3 items (`src/config/test-items-v2.js`, `docs/test-sets-v2.md`). Both 25-item forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. Published as `pretest-v2` / `posttest-v2` on local `thesis_dev` on 2026-11-24; v1 retired there. Five-expert CVI review and the 10-student pilot (KR-20) still pending; see "Test sets v2: approval record" below. |
 | 15 | CTA percentage floor | **Done (system)** | Rescaled from the floor, committed as `5b22b19` and `b9f021f`. Manuscript 3.8.3 already matches. |
 | 16 | CTA omits the biconditional | **Manuscript** | Scope the claim: the transfer task samples four of the five connectives. Changing the instrument means another expert review. |
 | 17 | CTA instrument is `pending-expert-review` | **System / process** | Get the CVI review done, then republish with `reviewStatus: expert-approved`. Pilot-flagged data is not research data. |
@@ -55,11 +55,24 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 
 ---
 
+## Test sets v2: approval record
+
+- **Approved:** the two 25-item forms `pretest-v2` and `posttest-v2`, exactly as published (formulas, truth-value assignments and item order in `docs/published-test-sets-v2.json`).
+  - Positions 1-10 of each form: the ten published v1 items, unchanged (exercise IDs in `docs/published-test-sets.json`; versions `ai-rule-validated-v2`, `manual-test-v1`, `author-reviewed-28-v1`, `approved-test-variant-v1`).
+  - Positions 11-25: the fifteen Level 3 items `neg-t1`-`neg-t3`, `and-t1`-`and-t3`, `or-t1`-`or-t3`, `imp-t1`-`imp-t3`, `iff-t1`-`iff-t3` from `backend/src/config/test-items-v2.js`, version `test-item-l3-v1` (exercise IDs in `docs/published-test-sets-v2.json`).
+- **By whom and when:** Approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. No written sign-off is held in the repository.
+- **What it is:** adviser approval of the forms. It is **not** an expert review: no item is marked expert-reviewed and no item version changed. Pre-test items 1, 4 and 7 keep their `ai-rule-validated-v2` / `manual-test-v1` versions (finding 2).
+- **Still pending before the instrument can be called validated:**
+  1. Five-expert content validity (CVI) review of all 25 + 25 items.
+  2. Pilot with 10 students to estimate internal consistency (KR-20).
+- **Publication:** `publish-test-sets-v2.js --write --allow-v1-sessions` on local `thesis_dev` only, 2026-11-24 (the four v1 sessions there are the author's development accounts). `reserved_test_items` now covers all 50 items, and none appears in practice. Production gets them through the content copy.
+
 ## For you and your adviser
 
 1. Fill the eight placeholders in `research-consent.json`, confirm the retention period, and confirm you can honour deletion on request.
-2. Book the five-expert session. It now covers four things in one sitting: the AI output rating (30 explanations, 30 exercises), the ten fallback explanations, content validity of the ten pre-test and ten post-test items, and the CTA instrument's CVI.
+2. Book the five-expert session. It now covers four things in one sitting: the AI output rating (30 explanations, 30 exercises), the ten fallback explanations, content validity (CVI) of the 25 pre-test and 25 post-test items (v2), and the CTA instrument's CVI.
 3. Fix the evaluation window dates, which the consent document and the auth rate-limit configuration both depend on.
+4. Run the 10-student pilot of `pretest-v2` / `posttest-v2` and compute KR-20 before the main administration.
 
 ## Manuscript edits still outstanding
 

@@ -23,4 +23,13 @@ A retired set is hidden from `GET /tests/sets` and cannot be newly started. Sess
 
 ## Review
 
-Content review of all 25 items per form by the thesis adviser: **pending**. Record the date and reviewer here once it has taken place, and administer the pre-test only after that.
+Both forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. This is adviser approval, not expert review; no item is marked expert-reviewed.
+
+Published on local `thesis_dev` on 2026-11-24 (`docs/published-test-sets-v2.json`).
+
+Still pending:
+
+- Five-expert content validity (CVI) review of all 25 + 25 items.
+- Pilot with 10 students for internal consistency (KR-20).
+
+Details: `backend/decisions-and-tasks.md`, "Test sets v2: approval record".
