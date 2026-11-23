@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { CONSENT_API, TEST_ACCOUNTS, TEST_PASSWORD, TEST_CONSENT_DOCUMENT } from './support/research-consent-fixture.js';
 
-const researchLabel = 'I voluntarily consent to participate in this research.';
+const researchLabel = 'I am 18 years of age or older and voluntarily consent to participate in this research.';
 const privacyLabel = 'I acknowledge that I have read the privacy information.';
 async function signIn(page, email) {
   await page.goto('/login');

@@ -51,7 +51,7 @@ function AcknowledgmentForm({document, refresh}) {
     } finally { setBusy(false); }
   }
   return <form onSubmit={submit} className="mt-8">
-    <label className="consent-choice"><input type="checkbox" required checked={researchConsent} disabled={busy} onChange={event => setResearchConsent(event.target.checked)}/><span>I voluntarily consent to participate in this research.</span></label>
+    <label className="consent-choice"><input type="checkbox" required checked={researchConsent} disabled={busy} onChange={event => setResearchConsent(event.target.checked)}/><span>I am 18 years of age or older and voluntarily consent to participate in this research.</span></label>
     <label className="consent-choice"><input type="checkbox" required checked={privacyAcknowledged} disabled={busy} onChange={event => setPrivacyAcknowledged(event.target.checked)}/><span>I acknowledge that I have read the privacy information.</span></label>
     {error && <p role="alert" className="error">{error}</p>}
     <button type="submit" className="primary" disabled={busy || !researchConsent || !privacyAcknowledged}>{busy ? 'Saving...' : 'Agree and continue'}</button>
