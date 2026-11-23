@@ -29,10 +29,13 @@ services:
       # Enter the verified ingress hop count (normally 1 for direct Render ingress).
       - key: TRUST_PROXY_HOPS
         sync: false
-      # Preparation only. Before participant evaluation, change this to required
-      # and provision an approved published JSON file at RESEARCH_CONSENT_FILE.
+      # Participant evaluation requires consent. Startup fails (and Render keeps the
+      # previous instance) until backend/config/research-consent.json is complete,
+      # has no [FILL IN] placeholders, and is set to published: true.
       - key: RESEARCH_CONSENT_MODE
-        value: disabled
+        value: required
+      - key: RESEARCH_CONSENT_FILE
+        value: config/research-consent.json
       # Evaluation configuration (adviser-approved, reported 2026-10-21). Keep
       # these fixed for the whole data-collection period; quoted so YAML does
       # not read on/off as Booleans. Code defaults are v4/off/off when unset.

@@ -63,3 +63,11 @@ test('disabled consent never records acceptance and required service needs its r
   await assert.rejects(service.accept('test', {}), error => error.status === 409 && error.code === 'RESEARCH_CONSENT_UNAVAILABLE');
   assert.throws(() => createResearchConsentService({ config: { required: true, document: null } }), /published document and repository/);
 });
+
+test('the drafted consent file cannot be served while unpublished or while any placeholder remains', () => {
+  const path = fileURLToPath(new URL('../../config/research-consent.json', import.meta.url));
+  assert.throws(() => loadResearchConsentConfig({ RESEARCH_CONSENT_MODE: 'required', RESEARCH_CONSENT_FILE: path }), /published/);
+  const input = researchConsentFixture();
+  input.content.researchConsent.contact = 'Researcher: [FILL IN: name and email]';
+  assert.throws(() => prepareResearchConsentDocument(input), /researchConsent\.contact still contains a \[FILL IN\] placeholder/);
+});

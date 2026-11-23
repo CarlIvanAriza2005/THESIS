@@ -28,6 +28,10 @@ export function prepareResearchConsentDocument(input) {
       if (typeof value !== 'string' || !value.trim() || value.length > 12000) {
         throw new Error(`Research consent field ${section}.${field} must contain published information.`);
       }
+      // The drafted config/research-consent.json marks unfinished text this way; never show it to participants.
+      if (value.includes('[FILL IN')) {
+        throw new Error(`Research consent field ${section}.${field} still contains a [FILL IN] placeholder.`);
+      }
       content[section][field] = value.trim();
     }
     Object.freeze(content[section]);

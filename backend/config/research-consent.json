@@ -1,0 +1,25 @@
+{
+  "version": "consent-v1",
+  "published": false,
+  "content": {
+    "researchConsent": {
+      "title": "[FILL IN: study title exactly as approved, e.g. the thesis title]",
+      "purpose": "[FILL IN: one or two sentences on what the study investigates and why, in plain language for students]",
+      "procedures": "You will create an account, take a short pre-test, practise propositional-logic exercises in this system for the study period, then take a post-test and a short set of written transfer tasks. During practice the system checks each answer, explains mistakes (some explanations are written by an AI model), and suggests further exercises. No AI help is shown while a test is in progress. [FILL IN: number of sessions, how long each takes, and the study dates]",
+      "risksAndBenefits": "[FILL IN: risks (for example, minimal risk beyond the time spent and ordinary use of a website) and benefits (for example, extra structured practice in propositional logic). State whether participation or results affect course grades.]",
+      "voluntaryParticipation": "[FILL IN: participation is voluntary; state that declining or stopping has no effect on grades or standing, and any compensation or course credit offered]",
+      "withdrawal": "[FILL IN: how to withdraw (whom to contact and how), what happens to data already collected, and the last date withdrawal of data is possible]",
+      "contact": "[FILL IN: researcher name and email; adviser name and email; ethics/review office contact if applicable]"
+    },
+    "privacyAcknowledgment": {
+      "title": "Privacy information",
+      "dataCollected": "Your email address and a one-way hash of your password (the password itself is not stored). If you choose to add them in your profile: your full name and school section. Every answer you submit, with the exercise, the time, and any reasoning errors the system detected. Your progress and mastery records, your pre-test and post-test answers and scores, your written transfer-task answers and the scores raters give them, whether you rated an explanation helpful, and the date and version of the information you accepted on this page. The system does not record your IP address or browser details with your acceptance.",
+      "dataUse": "Your records are used to run the practice system for you (checking answers, explanations, progress) and, for research analysis, to compare pre-test and post-test results, measure how often specific reasoning errors recur, and score the transfer tasks. [FILL IN: how results will be reported, e.g. only in aggregate with no names, in the thesis and any related publication]",
+      "accessAndSharing": "The data is stored in a PostgreSQL database hosted by Render; the website is served through Vercel and Render. [FILL IN: confirm the hosting named here matches your actual deployment; who can access identifiable data (e.g. the researcher and adviser only), whether the two transfer-task raters see your name or only an anonymous submission, and confirm no data is sold or shared beyond this]",
+      "retention": "[FILL IN: how long identifiable data is kept after the study ends, when it is deleted or anonymised, and how long anonymised data is kept]",
+      "withdrawalAndDeletion": "[FILL IN: how to request deletion (contact and method) and how quickly it will be done. The system has no self-service delete button, and signing out does not withdraw consent, so deletion is done by the researcher on request.]",
+      "aiProcessing": "When you make a mistake in practice, details of that one step (the formula part, the truth values involved, your answer, and the correct value) are sent to OpenAI's gpt-5-mini model to write a short explanation. Your name, email, and account ID are not included in what is sent. If the AI is unavailable or its reply is unusable, a pre-written explanation is shown instead. AI is never used to grade you, decide your mastery, or during tests. [FILL IN or confirm: OpenAI's data-retention terms for API requests as they apply to this project]",
+      "contact": "[FILL IN: researcher name and email for privacy questions or deletion requests]"
+    }
+  }
+}
