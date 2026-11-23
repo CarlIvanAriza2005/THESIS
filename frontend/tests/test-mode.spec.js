@@ -9,7 +9,10 @@ test('test screen sends one complete submission and never requests teaching feed
     {exerciseId:'e2',formula:'p -> q',variableAssignment:{p:true,q:false},intermediateSteps:[]},
   ]};
   await page.route('**/api/v1/**',async route=>{
-    const path=new URL(route.request().url()).pathname.replace('/api/v1','');requests.push(path);
+    const path=new URL(route.request().url()).pathname.replace('/api/v1','');
+    // The app checks research-consent status on every page; everything else must be test-mode traffic.
+    if(path==='/research/consent')return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});
+    requests.push(path);
     if(path==='/tests/sets')return route.fulfill({json:{testSets:[{id:'pretest-v1',kind:'pretest',count:2}]}});
     if(path==='/tests/active')return route.fulfill({json:{sessionId:null}});
     if(path.endsWith('/results'))return route.fulfill({status:submitted?200:409,json:submitted?{...session,status:'submitted',correct:1,total:2}:{error:{message:'Results are available only after full submission.'}}});

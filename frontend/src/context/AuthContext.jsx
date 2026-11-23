@@ -1,5 +1,6 @@
 import {createContext,useContext,useEffect,useState} from 'react';
 import {authApi,sessionStore,tokenExpiry,expireSession} from '../api/client.js';
+import {studentKey,testAnswerStore} from '../api/test-answer-store.js';
 const AuthContext=createContext(null);
 export function AuthProvider({children}) {
   const [session,setSession]=useState(() => {const saved=sessionStore.read(); if(saved?.token && tokenExpiry(saved.token)>Date.now()) return saved; return null;});
@@ -13,7 +14,9 @@ export function AuthProvider({children}) {
     return()=>{clearTimeout(timer);window.removeEventListener('focus',check);};
   },[session]);
   async function login(email,password) {const data=await authApi.login({email,password});const next={token:data.accessToken,email};if(tokenExpiry(next.token)<=Date.now())throw new Error('The server returned an invalid session.');sessionStore.write(next);setSession(next);setExpired(false);}
-  function logout(){sessionStore.clear();setSession(null);setExpired(false);}
+  // Signing out deliberately discards this student's unsubmitted test answers; an expired
+  // session does not (expireSession), so they are restored after signing back in.
+  function logout(){testAnswerStore.clearStudent(studentKey(session));sessionStore.clear();setSession(null);setExpired(false);}
   return <AuthContext.Provider value={{session,expired,login,logout}}>{children}</AuthContext.Provider>;
 }
 export const useAuth=()=>useContext(AuthContext);
