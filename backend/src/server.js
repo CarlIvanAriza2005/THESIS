@@ -1,7 +1,7 @@
 import { createApp } from './app.js';
 import { createPool } from './persistence/pool.js';
 import { createRepositories } from './persistence/repositories.js';
-import { createJwtAuth } from './security/jwt.js';
+import { createJwtAuth, accessTokenMinutes } from './security/jwt.js';
 import { createAuthService } from './application/services/auth.service.js';
 import { OpenAIProvider } from './integrations/ai/providers/openai-provider.js';
 import { reviewedFeedback, FALLBACK_APPROVED, FALLBACK_VERSION } from './config/reviewed-feedback.js';
@@ -19,7 +19,7 @@ const feedbackPromptVersion = loadFeedbackPromptVersion();
 const remediationTargeting = loadRemediationTargeting();
 const aboutFormulaNote = loadAboutFormulaNote();
 const studyPlan = loadStudyPlan();
-const tokens = createJwtAuth({ secret: process.env.JWT_SECRET });
+const tokens = createJwtAuth({ secret: process.env.JWT_SECRET, lifetimeMinutes: accessTokenMinutes() });
 const pool = createPool();
 const repositories = createRepositories(pool);
 const proxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 0);

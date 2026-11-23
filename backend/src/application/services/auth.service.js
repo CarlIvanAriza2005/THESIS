@@ -49,7 +49,8 @@ export function createAuthService({ students, tokens }) {
       const student = await students.findByEmail(email);
       const matches = await verifyPassword(password, student?.passwordHash ?? await dummyHash);
       if (!student || !matches) throw new ApplicationError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
-      return { accessToken: tokens.issue(student.studentId), tokenType: 'Bearer', expiresIn: 900 };
+      // expiresIn follows the configured token lifetime (900 only for token services that do not report one).
+      return { accessToken: tokens.issue(student.studentId), tokenType: 'Bearer', expiresIn: tokens.lifetimeSeconds ?? 900 };
     },
   };
 }

@@ -8,9 +8,12 @@ export default function SessionTimer(){
   useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
   const remaining=Math.max(0,Math.ceil((tokenExpiry(session?.token)-now)/1000));
   const warning=remaining<120;
+  // Follows the token's own exp claim, so it tracks the server's ACCESS_TOKEN_MINUTES; h:mm:ss past an hour.
+  const pad=n=>String(n).padStart(2,'0');
+  const shown=remaining>=3600?`${Math.floor(remaining/3600)}:${pad(Math.floor(remaining%3600/60))}:${pad(remaining%60)}`:`${Math.floor(remaining/60)}:${pad(remaining%60)}`;
   async function renew(event){event.preventDefault();setBusy(true);setError('');try{await login(session.email,new FormData(event.currentTarget).get('password'));setNow(Date.now());form.current.reset();dialog.current.close();}catch(e){setError(e.message);}finally{setBusy(false);}}
   return <><div className={`session-timer ${warning?'session-warning':''}`}>
-    <span aria-hidden="true">◷</span><div><span className="session-caption">{warning?'Session ending soon':'Session time remaining'}</span><time role="timer" aria-label="Session time remaining">{Math.floor(remaining/60)}:{String(remaining%60).padStart(2,'0')}</time></div>
+    <span aria-hidden="true">◷</span><div><span className="session-caption">{warning?'Session ending soon':'Session time remaining'}</span><time role="timer" aria-label="Session time remaining">{shown}</time></div>
     <span className="sr-only" role="status">{warning?'Less than two minutes remain. Renew your session to continue.':''}</span>
     <button type="button" onClick={()=>{setError('');dialog.current.showModal();}}>Renew session</button>
   </div><dialog ref={dialog} className="ux-dialog" aria-labelledby="renew-title" onClose={()=>{form.current?.reset();setError('');}}>

@@ -13,8 +13,8 @@ The same `authenticate(req, res, next)` interface now verifies bearer JWTs and s
 ### Authentication contracts (engineering choices)
 
 - POST `/api/v1/auth/register`: `{ "email": "student@example.test", "password": "your-password" }`; 201 `{ "studentId": "UUID" }`. Exactly these two fields; normalized lowercase email; duplicate account 409.
-- POST `/api/v1/auth/login`: same request fields; 200 `{ "accessToken": "JWT", "tokenType": "Bearer", "expiresIn": 900 }`; invalid credentials 401.
-- Bcrypt cost 12, password minimum 12 characters and maximum 72 UTF-8 bytes. JWT HS256, issuer `logic-remediation`, audience `logic-students`, UUID subject, 15-minute expiry. These are explicit security implementation choices, not source-derived assessment thresholds.
+- POST `/api/v1/auth/login`: same request fields; 200 `{ "accessToken": "JWT", "tokenType": "Bearer", "expiresIn": <seconds> }` (`ACCESS_TOKEN_MINUTES` × 60; 900 by default); invalid credentials 401.
+- Bcrypt cost 12, password minimum 12 characters and maximum 72 UTF-8 bytes. JWT HS256, issuer `logic-remediation`, audience `logic-students`, UUID subject, expiry of `ACCESS_TOKEN_MINUTES` (whole minutes 5-480, default 15; 240 in `render.yaml`). These are explicit security implementation choices, not source-derived assessment thresholds.
 - Credential hashing and account creation precede token issuance via login. Tokens and hashes are not assessment response fields. Account recovery, email verification and refresh tokens are outside this milestone.
 - Migration 002 adds nullable paired `email` and `password_hash` columns to existing students; old credentialless students cannot log in until provisioned. New registrations populate both. A `schema_migrations` table records migration checksums.
 
