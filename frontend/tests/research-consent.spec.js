@@ -72,11 +72,12 @@ test('newly registered account is gated and cannot bypass consent through a prot
   const email = `consent-new-${randomUUID()}@example.test`;
   await page.goto('/login');
   await page.getByRole('link', { name: 'Create an account', exact: true }).click();
+  await page.getByLabel('Full name').fill('Consent Test Student');
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(TEST_PASSWORD);
+  await page.getByLabel('Confirm password').fill(TEST_PASSWORD);
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
-  await expect(page).toHaveURL(/\/login$/);
-  await signIn(page, email);
+  // Registration signs the new account in; the consent gate then takes over.
   await expect(page).toHaveURL(/\/consent$/);
   await expect(page.getByRole('checkbox', { name: researchLabel, exact: true })).not.toBeChecked();
   await expect(page.getByRole('checkbox', { name: privacyLabel, exact: true })).not.toBeChecked();
