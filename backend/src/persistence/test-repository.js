@@ -25,7 +25,7 @@ export function createTestRepository(pool) {
         return deliver();
       });
     },
-    async list() { return (await pool.query('SELECT id, kind, jsonb_array_length(items) AS count FROM test_sets ORDER BY id')).rows; },
+    async list() { return (await pool.query('SELECT id, kind, jsonb_array_length(items) AS count FROM test_sets WHERE retired_at IS NULL ORDER BY id')).rows; },
     async submittedKinds(studentId) { return (await pool.query('SELECT DISTINCT kind FROM test_sessions WHERE student_id=$1 AND submitted_at IS NOT NULL',[studentId])).rows.map(r=>r.kind); },
     async active(studentId) { return (await pool.query('SELECT id FROM test_sessions WHERE student_id=$1 AND submitted_at IS NULL',[studentId])).rows[0]?.id ?? null; },
     async start(testSetId,studentId) {
@@ -38,7 +38,8 @@ export function createTestRepository(pool) {
           throw new ApplicationError(409,'TEST_ACTIVE','Complete your active test first.');
         }
         const set = (await client.query('SELECT * FROM test_sets WHERE id=$1',[testSetId])).rows[0];
-        if(!set) throw notFound();
+        // A retired set stays resumable for sessions already started (above), but no new session may begin.
+        if(!set || set.retired_at) throw notFound();
         return (await client.query(`INSERT INTO test_sessions (id,student_id,test_set_id,kind,items)
           VALUES ($1,$2,$3,$4,$5) RETURNING *`,[randomUUID(),studentId,set.id,set.kind,JSON.stringify(set.items)])).rows[0];
       });

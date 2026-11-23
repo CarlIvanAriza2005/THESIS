@@ -23,7 +23,7 @@ Default rule: the manuscript changes, not the code. Exceptions are where the sys
 | 11 | 35-word cap on AI feedback undocumented | **Manuscript** | Add one sentence. It is a design decision worth owning, and it bears on the rubric's Clarity criterion. |
 | 12 | Pre/post use the same ten formulas | **Manuscript** | State it plainly: same ten structures, different variable assignments, which holds difficulty constant between occasions. |
 | 13 | All twenty test items are Level 2 | **Manuscript** | Defensible as designed: mastery evidence only counts Level 2 and above, so testing at Level 2 is coherent. Say that instead of implying a spread across levels. |
-| 14 | Two items per connective | **Manuscript** | Drop the per-connective inferential claim. Report per-connective counts descriptively only. Extending the test means a new instrument and another CVI round. |
+| 14 | Two items per connective | **System (author decision 2026-11-23)** | Extended to 25 items per form, five per connective: the ten v1 items plus fifteen Level 3 items (`src/config/test-items-v2.js`, `docs/test-sets-v2.md`). Published as `pretest-v2` / `posttest-v2`; v1 retired. Needs the adviser's content review before the pre-test. |
 | 15 | CTA percentage floor | **Done (system)** | Rescaled from the floor, committed as `5b22b19` and `b9f021f`. Manuscript 3.8.3 already matches. |
 | 16 | CTA omits the biconditional | **Manuscript** | Scope the claim: the transfer task samples four of the five connectives. Changing the instrument means another expert review. |
 | 17 | CTA instrument is `pending-expert-review` | **System / process** | Get the CVI review done, then republish with `reviewStatus: expert-approved`. Pilot-flagged data is not research data. |

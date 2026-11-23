@@ -15,6 +15,7 @@ import { exerciseIdentity } from '../src/domain/logic/exercise-identity.js';
 import { CONNECTIVES } from '../src/domain/logic/formula.js';
 import { generateTemplateExercises } from '../src/domain/logic/template-exercise-generator.js';
 import { EXERCISE_TEMPLATES, isPracticeTemplate } from '../src/config/exercise-templates.js';
+import { TEST_ITEMS_V2 } from '../src/config/test-items-v2.js';
 
 const args = process.argv.slice(2);
 const includeDb = args.includes('--include-db');
@@ -43,7 +44,9 @@ function tally(items) {
 
 // Template catalog as population would build it: C1 exclusions applied, reserved test items removed.
 const sets = JSON.parse(readFileSync(new URL('../../docs/published-test-sets.json', import.meta.url), 'utf8'));
-const reserved = new Set([...sets.pretest, ...sets.posttest].map(i => reservationKey(i.formula, i.variableAssignment)));
+// Every formal test item: the v1 sets plus the fifteen Level 3 items added for v2 (both forms).
+const v2Items = TEST_ITEMS_V2.flatMap(i => [{ formula: i.formula, variableAssignment: i.pretest }, { formula: i.formula, variableAssignment: i.posttest }]);
+const reserved = new Set([...sets.pretest, ...sets.posttest, ...v2Items].map(i => reservationKey(i.formula, i.variableAssignment)));
 const practiceTemplates = EXERCISE_TEMPLATES.filter(t => isPracticeTemplate(t.id));
 const templateItems = CONNECTIVES.flatMap(c => LEVELS.flatMap(d => generateTemplateExercises({ connectiveType: c, difficulty: d, templates: practiceTemplates }).exercises))
   .filter(e => !reserved.has(reservationKey(e.formula, e.variableAssignment)));
