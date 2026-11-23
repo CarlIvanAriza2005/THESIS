@@ -21,9 +21,12 @@ test('test screen sends one complete submission and never requests teaching feed
     return route.abort();
   });
   await page.goto(`${origin}/tests`);
-  await expect(page.getByText(/feedback will not be shown until you finish/)).toBeVisible();
+  // The test list is not a test: no in-progress notice until a test is started.
+  await expect(page.getByRole('button',{name:'Start or view test'})).toBeVisible();
+  await expect(page.getByText(/feedback will not be shown until you finish/)).toHaveCount(0);
   await page.getByRole('button',{name:'Start or view test'}).click();
   await expect(page.getByRole('heading',{name:'Test in progress'})).toBeVisible();
+  await expect(page.getByText(/feedback will not be shown until you finish/)).toBeVisible();
   await page.locator('input[name="0:/right"][value="true"]').check();
   expect(submissions).toHaveLength(0);
   await page.locator('input[name="0:final"][value="true"]').check();
