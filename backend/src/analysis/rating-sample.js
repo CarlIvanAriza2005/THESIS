@@ -95,7 +95,7 @@ export async function collectAIExercises(client, { seed, perConnective = EXERCIS
   const rows = (await client.query(`SELECT e.id, e.version, e.formula, e.variable_assignment AS "variableAssignment",
       e.correct_value AS "correctValue", e.target_connective AS connective, e.difficulty_level AS level,
       EXISTS (SELECT 1 FROM ai_generation_logs g WHERE g.exercise_id = e.id AND g.kind = 'exercise' AND g.validation_status = 'passed') AS "aiLogged"
-    FROM exercises e ORDER BY e.id`)).rows.filter(r => !matchesReservation(reservations, r));
+    FROM exercises e WHERE e.retired_at IS NULL ORDER BY e.id`)).rows.filter(r => !matchesReservation(reservations, r));   // retired items are not practice
   const ai = rows.filter(r => r.version === AI_EXERCISE_VERSION && r.aiLogged);
   const bank = rows.filter(r => r.version !== AI_EXERCISE_VERSION);
   const random = seededRandom(`${seed}:exercises`);

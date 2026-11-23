@@ -67,6 +67,19 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
   2. Pilot with 10 students to estimate internal consistency (KR-20).
 - **Publication:** `publish-test-sets-v2.js --write --allow-v1-sessions` on local `thesis_dev` only, 2026-11-24 (the four v1 sessions there are the author's development accounts). `reserved_test_items` now covers all 50 items, and none appears in practice. Production gets them through the content copy.
 
+## Practice items retired (decision C1)
+
+| Retired | Item | Reason | Decided |
+| --- | --- | --- | --- |
+| 2026-11-24 | `p→q` with p = T, q = T (`author-reviewed-28-v1`, `docs/author-exercises-28/input.json` row 19; row `d3dcfe3c` on `thesis_dev`) | Fails adviser decision C1: identical to the formula of pretest-v2 #4 and logically equivalent to pretest-v2 #8 and posttest-v2 #1 and #10. It predated C1, which first covered templates only. | Author |
+
+- **Mechanism:** `exercises.retired_at` and `retired_reason` (migration 012, mirroring the test-set retirement of migration 011). A retired item is not listed, cannot be opened, and refuses new attempts. Its row and attempt history are kept (0 attempts on `thesis_dev`).
+- **Source of truth:** `backend/src/config/retired-practice-exercises.js`, applied with `scripts/retire-practice-exercises.js` (dry run by default; `--write` on `thesis_dev` 2026-11-24). Production receives the retired row through the content copy.
+- **Enforcement:** decision C1 now holds for practice items of every origin, not only templates.
+  - `tests/unit/practice-c1.test.js` fails if any active item in the committed sources (author items, templates, manual fixtures, stored AI items) shares or is equivalent to a test formula.
+  - `scripts/c1-practice-audit.js` checks a live database.
+  - `copy-content-to-production.js` refuses to copy a catalog that fails the audit.
+
 ## For you and your adviser
 
 1. Fill the eight placeholders in `research-consent.json`, confirm the retention period, and confirm you can honour deletion on request.

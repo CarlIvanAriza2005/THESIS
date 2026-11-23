@@ -56,7 +56,7 @@ export function createRepositories(pool) {
         // exercises stores reviewed/rule-validated content, never pending candidates.
         const { rows } = await pool.query(`SELECT id, version, formula, variable_assignment AS "variableAssignment",
           correct_value AS "correctValue", target_connective AS "targetConnective", difficulty_level AS "difficultyLevel"
-          FROM exercises ORDER BY created_at, id`);
+          FROM exercises WHERE retired_at IS NULL ORDER BY created_at, id`);   // retired items are withdrawn from practice
         // Renamed or reordered copies of reserved test items are excluded too.
         const reservations = await loadReservations(pool);
         return rows.filter(row => !matchesReservation(reservations, row));
@@ -87,9 +87,10 @@ export function createRepositories(pool) {
     },
     exerciseReader: {
       async findById(id) {
-        const { rows } = await pool.query('SELECT id, version, formula, variable_assignment AS "variableAssignment", target_connective AS "targetConnective", difficulty_level AS "difficultyLevel" FROM exercises WHERE id = $1', [id]);
-        if (!rows[0] || await isReservedTestItem(pool, rows[0])) return null;
-        return rows[0];
+        const { rows } = await pool.query('SELECT id, version, formula, variable_assignment AS "variableAssignment", target_connective AS "targetConnective", difficulty_level AS "difficultyLevel", retired_at AS "retiredAt" FROM exercises WHERE id = $1', [id]);
+        if (!rows[0] || rows[0].retiredAt || await isReservedTestItem(pool, rows[0])) return null;
+        const { retiredAt, ...exercise } = rows[0];
+        return exercise;
       },
     },
     attempts: {
@@ -98,8 +99,9 @@ export function createRepositories(pool) {
         try {
           await client.query('BEGIN');
           await client.query('LOCK TABLE reserved_test_items IN SHARE MODE');
-          const exercise = (await client.query('SELECT formula, variable_assignment AS "variableAssignment" FROM exercises WHERE id=$1', [diagnostic.exerciseId])).rows[0];
-          if (exercise && await isReservedTestItem(client, exercise)) {
+          const exercise = (await client.query('SELECT formula, variable_assignment AS "variableAssignment", retired_at AS "retiredAt" FROM exercises WHERE id=$1', [diagnostic.exerciseId])).rows[0];
+          // Retired exercises (withdrawn from practice) are refused like reserved test items.
+          if (exercise && (exercise.retiredAt || await isReservedTestItem(client, exercise))) {
             throw new ApplicationError(404, 'EXERCISE_NOT_FOUND', 'Exercise not found.');
           }
           // Same student lock as test-session creation; always before connective locks.

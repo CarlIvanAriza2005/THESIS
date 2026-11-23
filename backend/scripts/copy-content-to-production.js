@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import pg from 'pg';
 import { copyContent } from '../src/persistence/copy-content.js';
+import { practiceC1Violations } from '../src/persistence/practice-retirement.js';
 
 const args = process.argv.slice(2);
 const fileIndex = args.indexOf('--target-env-file');
@@ -29,6 +30,13 @@ console.log(`Source: ${where(sourceUrl)}\nTarget: ${where(targetUrl)} (from ${ta
 const sourcePool = new pg.Pool({ connectionString: sourceUrl, connectionTimeoutMillis: 5000, max: 1 });
 const targetPool = new pg.Pool({ connectionString: targetUrl, connectionTimeoutMillis: 10000, max: 1 });
 try {
+  // Decision C1: production never receives a practice item that overlaps a formal test item.
+  const violations = await practiceC1Violations(sourcePool);
+  if (violations.length) {
+    throw new Error(`Source has ${violations.length} active practice item(s) identical or equivalent to a test item (decision C1): ` +
+      `${violations.map(v => `${v.exerciseId} -> ${v.setId} #${v.position}`).join(", ")}. Retire them first (scripts/retire-practice-exercises.js).`);
+  }
+  console.log("Decision C1 audit of source practice: clean.");
   const r = await copyContent({ sourcePool, targetPool, write });
   console.log(`Migrations: source ${r.sourceMigrations}, target ${r.targetMigrations}` +
     (r.pendingOnTarget.length ? ` (pending on target: ${r.pendingOnTarget.join(', ')})` : ''));
