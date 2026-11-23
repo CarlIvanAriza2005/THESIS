@@ -8,6 +8,15 @@ export const sessionStore = {
 export function tokenExpiry(token) {
   try { const claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return Number.isFinite(claims.exp) ? claims.exp * 1000 : 0; } catch { return 0; }
 }
+// Stable identity of the signed-in student: the token's subject, with the email as a
+// fallback for tokens without one. Unlike the token, it survives session renewal.
+export function studentKey(session) {
+  try {
+    const claims = JSON.parse(atob(session.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    if (typeof claims.sub === 'string' && claims.sub) return claims.sub.toLowerCase();
+  } catch { /* fall through */ }
+  return session?.email ? `email:${session.email.toLowerCase()}` : null;
+}
 export function expireSession() { sessionStore.clear(); window.dispatchEvent(new Event('session-expired')); }
 export async function apiRequest(path, {body, method = body ? 'POST' : 'GET', authenticated = true, timeoutMs = 15000} = {}) {
   const session = sessionStore.read();

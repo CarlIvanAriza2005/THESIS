@@ -4,7 +4,8 @@ import {useAuth} from './AuthContext.jsx';
 
 const ResearchConsentContext = createContext(null);
 
-// App keys this provider by session token, so one account cannot inherit another's status.
+// App keys this provider by student, so one account cannot inherit another's status,
+// while renewing the same student's session keeps it (status is re-checked in place).
 export function ResearchConsentProvider({children}) {
   const {session} = useAuth();
   const [status, setStatus] = useState(null);

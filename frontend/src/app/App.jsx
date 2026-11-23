@@ -8,6 +8,7 @@ import ExercisePage from '../pages/ExercisePage.jsx';
 import ExercisesPage from '../pages/ExercisesPage.jsx';
 import {Routes,Route,Navigate} from 'react-router-dom';
 import {useAuth} from '../context/AuthContext.jsx';
+import {studentKey} from '../api/client.js';
 import AuthPage from '../pages/AuthPage.jsx';
 import HomePage from '../pages/HomePage.jsx';
 import LandingPage from '../pages/LandingPage.jsx';
@@ -17,10 +18,13 @@ import {ConsentStatusMessage, ResearchConsentProvider, useResearchConsent} from 
 
 function Protected({children, requireConsent = true}) {
   const {session} = useAuth();
-  const {status, error, loading} = useResearchConsent();
+  const {status} = useResearchConsent();
   if (!session) return <Navigate to="/login" replace/>;
   if (requireConsent) {
-    if (loading || error || !status) return <ConsentStatusMessage/>;
+    // A known status keeps the page mounted while it is re-checked (for example after a
+    // session renewal), so unsaved answers and page state survive. No status yet, or a
+    // failed check (which clears it), still shows the status message.
+    if (!status) return <ConsentStatusMessage/>;
     if (status.required && !status.accepted) return <Navigate to="/consent" replace/>;
   }
   return children;
@@ -28,8 +32,11 @@ function Protected({children, requireConsent = true}) {
 
 export default function App() {
   const {session} = useAuth();
-  return <ResearchConsentProvider key={session?.token ?? 'signed-out'}>
-    <AnswerDraftProvider key={session?.email ?? 'signed-out'}>
+  // Keyed by student, not token: renewing a session keeps consent status and practice
+  // drafts, while a different student (or signing out) still gets fresh providers.
+  const student = studentKey(session) ?? 'signed-out';
+  return <ResearchConsentProvider key={student}>
+    <AnswerDraftProvider key={student}>
       <Routes>
         <Route path="/consent" element={<Protected requireConsent={false}><ConsentPage/></Protected>}/>
         <Route path="/cta/:posttestId" element={<Protected><CTAPage/></Protected>}/>

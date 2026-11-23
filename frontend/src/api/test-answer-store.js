@@ -3,16 +3,9 @@
 // until the student submits, and scoring is unchanged. Cleared on successful
 // submission and on sign-out. Storage failures (private mode, blocked storage) are
 // ignored: the test still works, answers just are not kept.
+import {studentKey} from './client.js';
+export {studentKey};
 const PREFIX = 'logic-lab-test-answers:';
-
-// The student is the token's subject; the email is a fallback for tokens without one.
-export function studentKey(session) {
-  try {
-    const claims = JSON.parse(atob(session.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    if (typeof claims.sub === 'string' && claims.sub) return claims.sub.toLowerCase();
-  } catch { /* fall through */ }
-  return session?.email ? `email:${session.email.toLowerCase()}` : null;
-}
 const keyOf = (student, sessionId) => `${PREFIX}${student}:${sessionId}`;
 
 // Only answers that fit this test: known step keys with 'true' or 'false'.

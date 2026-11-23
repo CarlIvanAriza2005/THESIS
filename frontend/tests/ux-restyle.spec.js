@@ -67,7 +67,8 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:`${folder}/dashboard-mobile.png`,fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await page.getByRole('link',{name:'Exercises',exact:true}).click();
+  // The navigation calls the exercise library "Learn" (renamed after this spec was written).
+  await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Learn',exact:true}).click();
   await page.getByRole('link',{name:/conjunction \/ Level 2/i}).click();
   await expect(page.locator('input[name="final"][value="true"]')).not.toBeChecked();
   await page.screenshot({path:`${folder}/exercise-mobile.png`,fullPage:true});
