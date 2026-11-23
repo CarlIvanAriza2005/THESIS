@@ -14,6 +14,8 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   const submissions=[];
   await page.route('**/api/v1/**',async route=>{
     const path=new URL(route.request().url()).pathname;
+    // The app checks research-consent status on every page (added after this spec was written).
+    if(path.endsWith('/research/consent'))return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});
     let body;
     if(path.endsWith('/auth/login'))body={accessToken:token(900)};
     else if(path.endsWith('/progress'))body={connectives:rows};
