@@ -62,7 +62,12 @@ test('v2 publication: dry run writes nothing, v1 retired, 25-item sets served, n
       return { status: r.status, body: await r.json() };
     };
     // Catalog shows only v2; a retired set can't be newly started.
-    assert.deepEqual((await call('/tests/sets')).body.testSets.map(s => [s.id, Number(s.count)]), [['posttest-v2', 25], ['pretest-v2', 25]]);
+    // Before the pre-test only the pre-test is listed, and the post-test can't be started.
+    const listed = (await call("/tests/sets")).body;
+    assert.deepEqual(listed.testSets.map(s => [s.id, Number(s.count)]), [['pretest-v2', 25]]);
+    assert.equal(listed.posttestLocked, true);
+    const blocked = await call('/tests/sessions', { testSetId: 'posttest-v2' });
+    assert.equal(blocked.status, 409); assert.equal(blocked.body.error?.code ?? blocked.body.code, 'PRETEST_REQUIRED');
     assert.equal((await call('/tests/sessions', { testSetId: 'pretest-v1' })).status, 404);
     // None of the 30 new tasks reaches practice.
     const newIds = new Set(written.pretest.slice(10).concat(written.posttest.slice(10)).map(i => i.exerciseId));
@@ -72,6 +77,18 @@ test('v2 publication: dry run writes nothing, v1 retired, 25-item sets served, n
     assert.equal(started.status, 200);
     assert.equal(started.body.exercises.length, 25);
     assert.ok(started.body.exercises.slice(10).every(e => e.intermediateSteps.length >= 1));
+    // Submit the pre-test with correct answers; the post-test then appears and starts.
+    const value = (formula, assignment) => { const ast = parseFormula(formula);
+      return String(evaluateFormula(ast, Object.fromEntries(Object.entries(assignment).filter(([k]) => new RegExp(`\\b${k}\\b`).test(formula)))).correctValue); };
+    const answers = started.body.exercises.map(e => ({ exerciseId: e.exerciseId, response: { finalValue: value(e.formula, e.variableAssignment),
+      intermediateValues: e.intermediateSteps.map(step => ({ operationPath: step.operationPath, value: value(step.formula, e.variableAssignment) })) } }));
+    const submitted = await call(`/tests/sessions/${started.body.sessionId}/submit`, { answers });
+    assert.equal(submitted.status, 200, JSON.stringify(submitted.body));
+    assert.deepEqual((await call(`/tests/sessions/${started.body.sessionId}/results`)).body.correct, 25);
+    const after = (await call('/tests/sets')).body;
+    assert.deepEqual(after.testSets.map(s => s.id), ['posttest-v2', 'pretest-v2']);
+    assert.equal(after.posttestLocked, false);
+    assert.equal((await call('/tests/sessions', { testSetId: 'posttest-v2' })).status, 200);
     // A session already on a retired set still resumes.
     student = early;
     const resumed = await call('/tests/sessions', { testSetId: 'pretest-v1' });

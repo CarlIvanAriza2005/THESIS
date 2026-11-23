@@ -103,7 +103,7 @@ test('population and AI-candidate storage skip renamed or operand-swapped copies
 
 test('test mode still serves its reserved snapshot items', async () => {
   const reservedId = await rowFor('template-v1:neg-2c', { p: true, q: true });
-  await pool.query('INSERT INTO test_sets VALUES ($1,$2,$3,DEFAULT)', ['reservation-fixture', 'posttest',
+  await pool.query('INSERT INTO test_sets VALUES ($1,$2,$3,DEFAULT)', ['reservation-fixture', 'pretest',
     JSON.stringify([{ exerciseId: reservedId, version: 'template-v1:neg-2c', formula: '¬(p∨q)', variableAssignment: { p: true, q: true } }])]);
   const started = await call('/tests/sessions', { testSetId: 'reservation-fixture' });
   assert.equal(started.status, 200);

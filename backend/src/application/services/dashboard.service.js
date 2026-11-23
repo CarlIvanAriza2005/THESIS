@@ -30,7 +30,7 @@ export function createDashboardService({ students, testRepository, progressReade
   return {
     async summary(studentId) {
       const [profile, activeSessionId, sets, submittedKinds, progress, plan] = await Promise.all([
-        students.findProfile(studentId), testRepository.active(studentId), testRepository.list(), testRepository.submittedKinds(studentId),
+        students.findProfile(studentId), testRepository.active(studentId), testRepository.list(studentId), testRepository.submittedKinds(studentId),
         progressReader.findForStudent(studentId), studyPlanService.plan(studentId)]);
       const openEpisodes = plan.status === 'available' ? plan.episodes.filter(e => e.status !== 'resolved') : [];
       const needsAttention = [

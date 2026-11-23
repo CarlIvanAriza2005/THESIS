@@ -25,7 +25,15 @@ export function createTestRepository(pool) {
         return deliver();
       });
     },
-    async list() { return (await pool.query('SELECT id, kind, jsonb_array_length(items) AS count FROM test_sets WHERE retired_at IS NULL ORDER BY id')).rows; },
+    // With a student: the post-test stays hidden until that student has submitted a pre-test.
+    async list(studentId) {
+      const rows = (await pool.query('SELECT id, kind, jsonb_array_length(items) AS count FROM test_sets WHERE retired_at IS NULL ORDER BY id')).rows;
+      if (studentId === undefined || await this.pretestSubmitted(studentId)) return rows;
+      return rows.filter(row => row.kind !== 'posttest');
+    },
+    async pretestSubmitted(studentId, client = pool) {
+      return (await client.query("SELECT 1 FROM test_sessions WHERE student_id=$1 AND kind='pretest' AND submitted_at IS NOT NULL LIMIT 1",[studentId])).rows.length > 0;
+    },
     async submittedKinds(studentId) { return (await pool.query('SELECT DISTINCT kind FROM test_sessions WHERE student_id=$1 AND submitted_at IS NOT NULL',[studentId])).rows.map(r=>r.kind); },
     async active(studentId) { return (await pool.query('SELECT id FROM test_sessions WHERE student_id=$1 AND submitted_at IS NULL',[studentId])).rows[0]?.id ?? null; },
     async start(testSetId,studentId) {
@@ -40,6 +48,10 @@ export function createTestRepository(pool) {
         const set = (await client.query('SELECT * FROM test_sets WHERE id=$1',[testSetId])).rows[0];
         // A retired set stays resumable for sessions already started (above), but no new session may begin.
         if(!set || set.retired_at) throw notFound();
+        // The post-test can only begin once this student's pre-test is submitted. When practice ends is the facilitator's call.
+        if(set.kind==='posttest' && !(await this.pretestSubmitted(studentId,client))) {
+          throw new ApplicationError(409,'PRETEST_REQUIRED','Submit the pre-test before starting the post-test.');
+        }
         return (await client.query(`INSERT INTO test_sessions (id,student_id,test_set_id,kind,items)
           VALUES ($1,$2,$3,$4,$5) RETURNING *`,[randomUUID(),studentId,set.id,set.kind,JSON.stringify(set.items)])).rows[0];
       });
