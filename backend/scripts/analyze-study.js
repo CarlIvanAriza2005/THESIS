@@ -2,7 +2,7 @@
 //   node scripts/analyze-study.js --export DIR [--questionnaire FILE] [--questionnaire-map FILE]
 //        [--ai-ratings FILE] [--out DIR] [--title TEXT] [--banner TEXT]
 // --export: a research export (scripts/export-remediation-metrics.js): students.csv,
-//   test-items.csv, cta.csv, violations.csv, episodes.csv, and (optional) timings.csv and
+//   test-items.csv, cta_responses.csv, violations.csv, episodes.csv, and (optional) timings.csv and
 //   test-flags.csv for the effort screening (thresholds: 3 s + 1 s per intermediate step, from
 //   test-items.csv). Test accounts are flagged there
 //   (export --test-accounts test-accounts.txt, plus every account whose email starts with
@@ -37,7 +37,7 @@ const optional = flag => (valueOf(flag) ? csvIn(resolve(valueOf(flag)), true) : 
 const inputs = {
   students: csvIn(join(exportDir, 'students.csv'), true),
   testItems: csvIn(join(exportDir, 'test-items.csv')),
-  cta: csvIn(join(exportDir, 'cta.csv')),
+  ctaResponses: csvIn(join(exportDir, 'cta_responses.csv')),
   violations: csvIn(join(exportDir, 'violations.csv')),
   episodes: csvIn(join(exportDir, 'episodes.csv')),
   timings: csvIn(join(exportDir, 'timings.csv')),

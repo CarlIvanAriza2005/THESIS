@@ -1,39 +1,87 @@
-import {readFileSync} from 'node:fs';
-const authored=JSON.parse(readFileSync(new URL('../../docs/cta-author-draft-v1.json',import.meta.url),'utf8'));
 import {test,expect} from '@playwright/test';
-// Each mock answers the app's research-consent status check (added after this spec was written).
+// Mocked API only: no backend, database, or AI calls; no screenshots. Start the dev server first:
+//   npm run dev -- --port 5174 --strictPort
+// The CTA as ordered multiple choice (author decision 2026-11-25): one question per screen with its
+// scenario above it, options in the server's order, answers locked when the student continues (no
+// back button), submit at the end, no score shown, and no researcher scoring screen.
 const root='http://127.0.0.1:5174';
-const keys=['logicalAccuracy','reasoningExplanation','connectiveApplication','transferToCodeContext'];
-const tasks=[1,2,3].map(taskType=>({taskType,prompt:`TEST FIXTURE ONLY: task ${taskType}`}));
-async function identity(page){const token=`test.${Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+900})).toString('base64url')}.test`;await page.addInitScript(value=>sessionStorage.setItem('logic-lab-session',JSON.stringify(value)),{token,email:'cta-ui@example.test'});}
-test('CTA student submits full text and sees no scoring or AI panel',async({page})=>{
- await identity(page);let submitted;
- await page.route('**/api/v1/**',route=>{const path=new URL(route.request().url()).pathname;if(path.endsWith('/research/consent'))return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});if(path.includes('/cta/student/'))return route.fulfill({json:{status:'available',instruments:[{id:'fixture',tasks}]}});if(path.endsWith('/cta/submissions')){submitted=route.request().postDataJSON();return route.fulfill({status:201,json:{status:'submitted',submissionId:'fixture-submission'}});}return route.abort();});
- await page.goto(`${root}/cta/fixture-posttest`);const fields=page.getByLabel('Your full response');await expect(fields).toHaveCount(3);
- for(let i=0;i<3;i++)await fields.nth(i).fill(`Full response ${i+1}\nExplanation.`);
- await page.getByRole('button',{name:'Submit CTA responses'}).click();await expect(page.getByText('Your responses have been submitted for human assessment.')).toBeVisible();
- expect(submitted.responses).toEqual([1,2,3].map(taskType=>({taskType,text:`Full response ${taskType}\nExplanation.`})));await expect(page.getByText('Researcher CTA scoring')).toHaveCount(0);
+const tasks=[
+  {taskType:1,title:'Task one',intro:'FIXTURE scenario one.',code:null,outro:null},
+  {taskType:2,title:'Task two',intro:'Consider this code:',code:'if (!a && (b || c)) {\n  x = true;\n}',outro:'FIXTURE inputs.'},
+  {taskType:3,title:'Task three',intro:'FIXTURE scenario three.',code:'IF (p OR q) THEN deny()',outro:null},
+];
+// 12 questions; each shows its options in a stored, shuffled order (here: d, b, a, c).
+const questions=Array.from({length:12},(_,i)=>({index:i,id:`q${i+1}`,taskType:Math.floor(i/4)+1,prompt:`FIXTURE question ${i+1}?`,
+  options:['d','b','a','c'].map(letter=>({id:`q${i+1}-${letter}`,text:`Option ${letter.toUpperCase()} for ${i+1}`}))}));
+
+async function mock(page,{initial='not-started'}={}){
+  const answers=[],requests=[],errors=[];let status=initial;page.on('pageerror',e=>errors.push(e.message));
+  const token=`test.${Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+900})).toString('base64url')}.test`;
+  await page.addInitScript(value=>sessionStorage.setItem('logic-lab-session',JSON.stringify(value)),{token,email:'student@example.test'});
+  const inProgress=()=>({status:'in-progress',attemptId:'a1',instrumentId:'cta-ordered-choice-v2',answered:answers.length,total:12,tasks,questions});
+  await page.route('**/api/v1/**',async route=>{
+    const path=new URL(route.request().url()).pathname.replace(/^.*\/api\/v1/,''),method=route.request().method();requests.push(`${method} ${path}`);
+    if(path==='/research/consent')return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});
+    if(path==='/cta/student/fixture-posttest')return route.fulfill({json:status==='in-progress'?inProgress():status==='not-started'?{status,instrumentId:'cta-ordered-choice-v2',questions:12}:{status}});
+    if(path==='/cta/attempts'&&method==='POST'){status='in-progress';return route.fulfill({status:201,json:inProgress()});}
+    if(path==='/cta/attempts/a1/answers'&&method==='POST'){const body=route.request().postDataJSON();
+      if(body.questionId!==questions[answers.length].id)return route.fulfill({status:409,json:{error:{code:'ANSWER_LOCKED',message:'This answer is already recorded and cannot be changed.'}}});
+      answers.push(body);return route.fulfill({status:201,json:{attemptId:'a1',answered:answers.length,total:12}});}
+    if(path==='/cta/attempts/a1/submit'&&method==='POST'){status='submitted';return route.fulfill({json:{attemptId:'a1',status:'submitted'}});}
+    return route.abort();
+  });
+  return {answers,requests,errors};
+}
+
+test('one question per screen with the scenario above it; answers saved by option id and locked; submit at the end',async({page})=>{
+  const {answers,requests,errors}=await mock(page);
+  await page.goto(`${root}/cta/fixture-posttest`);
+  await page.getByRole('button',{name:'Start the tasks'}).click();
+  await expect(page.getByTestId('cta-counter')).toHaveText('Question 1 of 12');
+  await expect(page.getByTestId('cta-scenario')).toContainText('Task 1 of 3: Task one');
+  await expect(page.getByTestId('cta-scenario')).toContainText('FIXTURE scenario one.');
+  await expect(page.getByTestId('cta-code')).toHaveCount(0);
+  // Options appear in the stored order, not alphabetically.
+  expect(await page.locator('.cta-option').allInnerTexts()).toEqual(['Option D for 1','Option B for 1','Option A for 1','Option C for 1']);
+  const save=page.getByRole('button',{name:'Save and continue'});
+  await expect(save).toBeDisabled();   // every question is required
+  await expect(page.getByRole('button',{name:/back|previous/i})).toHaveCount(0);   // no going back
+  for(let i=0;i<12;i++){
+    await expect(page.getByTestId('cta-counter')).toHaveText(`Question ${i+1} of 12`);
+    if(i===4){
+      await expect(page.getByTestId('cta-scenario')).toContainText('Task 2 of 3: Task two');
+      const code=page.getByTestId('cta-code');
+      await expect(code).toHaveText('if (!a && (b || c)) {\n  x = true;\n}');
+      expect(await code.evaluate(el=>getComputedStyle(el).fontFamily)).toMatch(/mono/i);
+      await expect(page.getByTestId('cta-scenario')).toContainText('FIXTURE inputs.');
+    }
+    await page.locator('.cta-option').nth(1).click();   // the option shown second: id ends in -b
+    await save.click();
+  }
+  await expect(page.getByTestId('cta-done')).toContainText('You have answered all 12 questions.');
+  expect(answers.map(a=>a.questionId)).toEqual(questions.map(q=>q.id));
+  expect(answers.every((a,i)=>a.optionId===`q${i+1}-b`)).toBe(true);   // the option id, not its position
+  expect(answers.every(a=>Object.keys(a).sort().join()==='optionId,questionId,seconds'&&typeof a.seconds==='number'&&a.seconds>=0)).toBe(true);
+  await page.getByRole('button',{name:'Submit my answers'}).click();
+  await expect(page.getByTestId('cta-submitted')).toHaveText('Your answers have been submitted. Thank you.');
+  await expect(page.locator('main')).not.toContainText(/score|level|\/ 48|%/i);
+  expect(requests.filter(r=>r.includes('/cta/research'))).toEqual([]);   // no rater routes are used
+  expect(errors).toEqual([]);
 });
-test('researcher sees reviewed rubric, saves four scores and views own aggregate',async({page})=>{
- await identity(page);let saved=false,payload;
- await page.route('**/api/v1/**',route=>{const path=new URL(route.request().url()).pathname;if(path.endsWith('/research/consent'))return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});if(path.endsWith('/research/submissions'))return route.fulfill({json:{submissions:[{id:'s1',instrumentId:'fixture'}]}});if(path.endsWith('/ratings')){payload=route.request().postDataJSON();saved=true;return route.fulfill({status:201,json:{taskTotal:16}});}if(path.endsWith('/submissions/s1'))return route.fulfill({json:{submissionId:'s1',tasks,rubricVersion:'fixture-rubric',reviewStatus:'pending-expert-review',rubricDescriptors:authored.rubricDescriptors,responses:[{id:'r1',taskType:1,text:'Student explanation'}],ratings:saved?[{responseId:'r1',taskTotal:16}]:[],summary:saved?{status:'complete',total:48,percentage:100,classification:'High Transfer'}:{status:'incomplete',ratedTasks:2}}});return route.abort();});
- await page.goto(`${root}/research/cta`);await page.getByLabel('Submitted response set').selectOption('s1');await expect(page.getByText('Student explanation')).toBeVisible();
- for(const descriptors of Object.values(authored.rubricDescriptors))for(const text of descriptors)await expect(page.getByRole('listitem').filter({hasText:text})).toBeVisible();
- await expect(page.getByText('Pending review: pilot data only.')).toBeVisible();await expect(page.getByText(/CVI/)).toHaveCount(0);
- for(const label of ['Logical Accuracy','Reasoning Explanation','Connective Application','Transfer to Code Context'])await page.getByLabel(label,{exact:true}).selectOption('4');
- await page.getByLabel('Rating evidence').fill('Reasoning evidence');await page.getByRole('button',{name:'Record rating'}).click();await expect(page.getByText('48 / 48 · 100.00% · High Transfer')).toBeVisible();expect(payload.scores).toEqual(Object.fromEntries(keys.map(k=>[k,4])));
+
+test('a resumed attempt continues at the next unanswered question; submitted and pending states are explicit',async({page})=>{
+  await mock(page,{initial:'submitted'});
+  await page.goto(`${root}/cta/fixture-posttest`);
+  await expect(page.getByTestId('cta-submitted')).toBeVisible();
+  const pending=await page.context().newPage();
+  await mock(pending,{initial:'content-pending'});
+  await pending.goto(`${root}/cta/fixture-posttest`);
+  await expect(pending.getByText('The tasks are not available yet.')).toBeVisible();
 });
-test('student cannot load researcher submissions and missing content is explicit',async({page})=>{
- await identity(page);await page.route('**/api/v1/**',route=>route.request().url().endsWith('/research/consent')?route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}}):route.request().url().includes('/research/')?route.fulfill({status:403,json:{error:{message:'Researcher access required.'}}}):route.fulfill({json:{status:'content-pending',instruments:[]}}));
- await page.goto(`${root}/research/cta`);await expect(page.getByRole('alert')).toHaveText('Researcher access required.');
- await page.goto(`${root}/cta/fixture-posttest`);await expect(page.getByText(/three tasks must be authored and reviewed before administration/)).toBeVisible();await expect(page.getByText(/CVI|expert/i)).toHaveCount(0);await expect(page.getByRole('button',{name:'Submit CTA responses'})).toHaveCount(0);
-});
-test('pilot content shows a neutral notice; adviser-approved content shows none; no CVI anywhere',async({page})=>{
- await identity(page);let reviewStatus='pending-expert-review';
- await page.route('**/api/v1/**',route=>{const path=new URL(route.request().url()).pathname;if(path.endsWith('/research/consent'))return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});if(path.includes('/cta/student/'))return route.fulfill({json:{status:'available',instruments:[{id:'fixture',tasks,reviewStatus,pilotEnabled:reviewStatus==='pending-expert-review'}]}});return route.abort();});
- await page.goto(`${root}/cta/fixture-posttest`);await expect(page.getByLabel('Your full response')).toHaveCount(3);
- await expect(page.getByText('Pilot task content: pending review. This submission is recorded as pilot data.')).toBeVisible();
- await expect(page.getByText(/CVI|expert/i)).toHaveCount(0);
- reviewStatus='adviser-approved';await page.reload();await expect(page.getByLabel('Your full response')).toHaveCount(3);
- await expect(page.getByText(/Pilot task content/)).toHaveCount(0);await expect(page.getByText(/CVI|expert/i)).toHaveCount(0);
+
+test('the researcher scoring screen is gone',async({page})=>{
+  await mock(page);
+  await page.goto(`${root}/research/cta`);
+  await expect(page).not.toHaveURL(/research\/cta/);
+  await expect(page.getByText(/Researcher CTA scoring/)).toHaveCount(0);
 });

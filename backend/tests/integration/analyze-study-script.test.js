@@ -38,7 +38,7 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     assert.equal(results.excludingFlagged.paired, 29);
     assert.ok(results.excludingFlagged.prePost && results.excludingFlagged.objective5);
     assert.equal(results.sample.completeDatasets, 30);
-    assert.deepEqual(results.sample.missing.map(m => m.missing.join(', ')).sort(), ['CTA', 'CTA rating incomplete', 'post-test, CTA']);
+    assert.deepEqual(results.sample.missing.map(m => m.missing.join(', ')).sort(), ['CTA', 'CTA', 'post-test, CTA']);
     assert.ok(results.prePost.pre.mean > 35 && results.prePost.pre.mean < 55, `pre ${results.prePost.pre.mean}`);
     assert.ok(results.prePost.post.mean > 55 && results.prePost.post.mean < 75, `post ${results.prePost.post.mean}`);
     assert.equal(results.perConnective.length, 5);
@@ -46,7 +46,12 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     assert.deepEqual([results.sample.forms.pretest.testSetId, results.sample.forms.pretest.items], ['pretest-v3', 15]);
     assert.ok(results.perConnective.every(c => c.items === 3 && c.descriptiveOnly));
     assert.deepEqual(results.reliability.map(r => r.k), [15, 15]);
-    assert.equal(results.cta.basis.thirdRaterResolution, 2);
+    // CTA: ordered choice, scored automatically; alpha over 12 items; two CTA-flagged participants.
+    assert.equal(results.cta.n, 30);
+    assert.equal(results.cta.icc, undefined);
+    assert.equal(results.cta.alpha.k, 12);
+    assert.equal(results.cta.effort.flagged.length, 2);
+    assert.equal(results.cta.excludingFlagged.n, 28);
     assert.deepEqual(Object.keys(results.questionnaires.byForm).sort(), ['expert', 'student']);
     // Alpha from the study sample, student questionnaire only (2 dimensions); experts: weighted means only.
     assert.deepEqual(results.questionnaires.reliability.map(r => r.form), ['student', 'student']);

@@ -57,3 +57,16 @@ See [deployment audit and Render/Vercel instructions](../docs/deployment.md) for
 ## Pre-Test / Post-Test
 
 See [test-mode.md](../docs/test-mode.md) for migration 005, explicit fixed-set creation, the separate test API and UI, and administration defaults. Test answers use separate tables and never invoke the practice assessment service or AI provider.
+
+## Critical Thinking Transfer Tasks (CTA)
+
+The CTA is ordered multiple choice and is scored automatically when the student submits (author decision 2026-11-25). There are no raters and no researcher accounts. Details are in [cta-interface.md](../docs/cta-interface.md).
+
+To set it up on a database (do this on local `thesis_dev` first; ask before writing to Render):
+
+1. `npm run migrate` applies migration 015.
+2. `node --env-file=.env scripts/publish-cta-ordered-choice.js` is a dry run. Check its output.
+3. `node --env-file=.env scripts/publish-cta-ordered-choice.js --write` publishes `docs/cta-ordered-choice-v2.json` as `author-reviewed` and retires the earlier instruments.
+4. After an actual review, change the status with `node --env-file=.env scripts/set-cta-review-status.js cta-ordered-choice-v2 <status> "<reference>" [--write]`. Without `--write` it is a dry run.
+
+Students reach the CTA from their submitted post-test (`/cta/:posttestId`). Before the post-test is submitted, the API answers 409 `POSTTEST_REQUIRED`. The researcher export writes `cta_responses.csv`, and `scripts/analyze-study.js` reads it.

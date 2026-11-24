@@ -230,3 +230,19 @@ Same on the pre-test and the post-test. No timing is ever shown to students.
 | `TEST_RUNNER.answered` / `notAnswered` / `unansweredList` / `goTo` | Answered / Not answered / Not answered yet: / Go to question {i} | pending |
 | `TEST_RUNNER.allAnswered` / `answerAll` | Every question is answered. / Answer every question before submitting. | pending |
 | `TEST_RUNNER.submit` / `submitting` / `backToLast` | Finish and submit all answers / Submitting complete test… / Back to the last question | pending |
+
+## CTA screen, ordered multiple choice (added 2026-11-25)
+
+Only the labels around the CTA. The tasks, questions and options come from `docs/cta-ordered-choice-v2.json` (author-reviewed 2026-11-25, adviser review pending) and are reviewed with that file. No score is shown to students.
+
+| Key | Text | Review |
+|---|---|---|
+| `CTA_SCREEN.title` | Critical Thinking Transfer Tasks | pending |
+| `CTA_SCREEN.intro` | Three short tasks that apply logic to programming: 12 questions in all, one at a time. Choose the best answer to each question. When you continue to the next question, your answer is saved and can no longer be changed. | pending |
+| `CTA_SCREEN.start` | Start the tasks | pending |
+| `CTA_SCREEN.taskOf` / `questionOf` | Task {n} of {total} / Question {i} of {n} | pending |
+| `CTA_SCREEN.chooseOne` / `next` | Choose one answer to continue. / Save and continue | pending |
+| `CTA_SCREEN.lockedNote` | Answers are saved one at a time and cannot be changed afterwards. | pending |
+| `CTA_SCREEN.doneTitle` / `submit` / `submitting` | You have answered all 12 questions. / Submit my answers / Submitting… | pending |
+| `CTA_SCREEN.submitted` | Your answers have been submitted. Thank you. | pending |
+| `CTA_SCREEN.contentPending` | The tasks are not available yet. Please ask your facilitator. | pending |

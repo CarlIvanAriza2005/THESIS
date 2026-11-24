@@ -46,7 +46,7 @@ This supersedes earlier plans in this file wherever they differ.
 | 14 | Two items per connective | **System (author decisions 2026-11-23, 2026-11-25)** | **Superseded 2026-11-25 (author decision):** the forms are now 15 items, Level 2 only, three per connective, because the adviser said the 25-item tests were too long: the ten v1 items plus five new Level 2 items (`src/config/test-items-v3.js`, `docs/test-sets-v3.md`), published as `pretest-v3` / `posttest-v3` on local `thesis_dev`, retiring v2. **15-item Level 2 tests published by the author on 2026-11-25 (tests were too long).** No adviser approval is recorded for the five new items. The planned English test section is cancelled. Earlier: extended to 25 items per form, five per connective: the ten v1 items plus fifteen Level 3 items (`src/config/test-items-v2.js`, `docs/test-sets-v2.md`). Both 25-item forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. Published as `pretest-v2` / `posttest-v2` on local `thesis_dev` on 2026-11-24; v1 retired there. Under the adopted design the adviser's content review is the instrument review (no CVI); the 10-student pilot is cancelled (author decision 2026-11-25: no pilot group); KR-20 and Cronbach's alpha come from the study sample. See "Test sets v2: approval record" below. |
 | 15 | CTA percentage floor | **Done (system)** | Rescaled from the floor, committed as `5b22b19` and `b9f021f`. Manuscript 3.8.3 already matches. |
 | 16 | CTA omits the biconditional | **Manuscript** | Scope the claim: the transfer task samples four of the five connectives. Changing the instrument means another adviser content review. |
-| 17 | CTA instrument is `pending-expert-review` | **System / process** | **Updated 2026-11-24 (adopted design):** the thesis adviser does the CTA content review; there is no CVI. **Status added 2026-11-24:** `adviser-approved` (migration 013) is accepted for research use exactly like `expert-approved`, by `publish-cta-instrument.js`, the student and submission filters, and the status stored on submissions. `pending-expert-review` stays the pilot status, with the neutral student notice "Pilot task content: pending review". **Published 2026-11-24 on local `thesis_dev`:** `cta-adviser-v1` (`docs/cta-adviser-v1.json`), the draft's three tasks and descriptors unchanged, `reviewStatus: adviser-approved`. Its reviewReference reads "Content review by thesis adviser Joanna Victoria Saga Pitao, 2026-11-24, as reported by the author". `cta-author-draft-v1` keeps `pending-expert-review` but has `pilot_enabled=false`, so students are offered only `cta-adviser-v1`; its one earlier pilot submission is kept and stays pilot data. Production gets both through the content copy. Pilot-flagged data is not research data. |
+| 17 | CTA instrument is `pending-expert-review` | **System / process** | **Updated 2026-11-24 (adopted design):** the thesis adviser does the CTA content review; there is no CVI. **Status added 2026-11-24:** `adviser-approved` (migration 013) is accepted for research use exactly like `expert-approved`, by `publish-cta-instrument.js`, the student and submission filters, and the status stored on submissions. `pending-expert-review` stays the pilot status, with the neutral student notice "Pilot task content: pending review". **Published 2026-11-24 on local `thesis_dev`:** `cta-adviser-v1` (`docs/cta-adviser-v1.json`), the draft's three tasks and descriptors unchanged, `reviewStatus: adviser-approved`. Its reviewReference reads "Content review by thesis adviser Joanna Victoria Saga Pitao, 2026-11-24, as reported by the author". `cta-author-draft-v1` keeps `pending-expert-review` but has `pilot_enabled=false`, so students are offered only `cta-adviser-v1`; its one earlier pilot submission is kept and stays pilot data. Production gets both through the content copy. Pilot-flagged data is not research data. **Superseded 2026-11-25:** the CTA is now ordered multiple choice, `cta-ordered-choice-v2`, `author-reviewed` with the adviser's review pending; `cta-adviser-v1` and the draft are retired (see "CTA as ordered multiple choice" below). |
 | 18 | Paper says Bcrypt, dependency is `bcryptjs` | **Manuscript** | One word. |
 | 19 | `.env.example` stale approval comment | **Done (system)** | Committed as `9bab83a`. |
 | 20 | Legacy unused `cta_scores` table | **Neither** | Leave it. Just export from `cta_ratings`, not `cta_scores`. |
@@ -107,6 +107,26 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 - **Three IT experts instead of five.** Criteria: 3+ years teaching computing courses, OR 3+ years of software development with a computing degree. They answer only the ISO/IEC 25010 expert questionnaire.
 - **Cronbach's alpha only for the student questionnaire** (from the study sample); the expert questionnaire is reported with weighted means only (`scripts/analyze-study.js`, report 4.9).
 
+## CTA as ordered multiple choice (author decision 2026-11-25)
+
+- **Decision (author, 2026-11-25):** the CTA becomes ordered multiple choice, scored automatically. There are 3 tasks with 4 questions each, one question per criterion. Each question has exactly 4 options, and each option carries a rubric level from 1 to 4. The content is `docs/cta-ordered-choice-v2.json`, saved exactly as the author supplied it.
+- **Review status:** `author-reviewed`, reviewed by the author on 2026-11-25. **The adviser's review is pending.** No adviser approval, name or date is recorded. The status can be changed later with `scripts/set-cta-review-status.js`, once an actual review has taken place.
+- **Publication:** migration 015 adds `format`, `content` and `retired_at` to `cta_instruments`, plus the `cta_choice_attempts` and `cta_choice_answers` tables. On 2026-11-25 `scripts/publish-cta-ordered-choice.js --write` was run on local `thesis_dev` (localhost). It published `cta-ordered-choice-v2` and retired `cta-adviser-v1` and `cta-author-draft-v1`. Nothing was written to Render; production needs migrations 014 and 015 and gets the instrument through the content copy.
+- **Student screen:**
+  - one question per screen, with the task scenario and code block above it;
+  - options shuffled per student, and the order shown is stored;
+  - every question required;
+  - answers locked once the student continues (no back button; the server refuses changes);
+  - submit at the end, and no score shown.
+- **Scoring:** the criterion score is the chosen option's level, looked up by option id. `taskTotal` and `summarizeCTA` compute the raw total (12–48) and CTA% = (raw − 12) / 36 × 100. The bands are unchanged. Scoring happens on submit, with no rater step.
+- **Rater flow removed:** the researcher scoring screen, the `/research` CTA routes and the open-response submission route are gone, and researcher accounts are no longer needed. The old open-response tables and rows remain readable.
+- **Effort and analysis:**
+  - Seconds per question are recorded, and an answer under 5 s is a rapid guess.
+  - A participant is flagged when CTA RTE < 0.90 or they chose the same displayed position on all 12 questions. The CTA is reported with and without flagged participants.
+  - The ICC is dropped. Cronbach's alpha is computed over the 12 items.
+  - The export writes `cta_responses.csv` (participant code, task, question id, option id, level, displayed position, seconds). There is no `cta_key.csv`.
+  - Details are in `docs/cta-interface.md`.
+
 ## Practice items retired (decision C1)
 
 | Retired | Item | Reason | Decided |
@@ -126,7 +146,7 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 2. Book the adviser's review and rating session. It covers:
    - the AI output rating on the rubric (30 explanations, 30 exercises);
    - the ten fallback explanations, on the same rubric;
-   - the content review of the questionnaires and the CTA instrument. The v2 tests were already approved on 2026-11-24.
+   - the content review of the questionnaires and the CTA instrument (now `cta-ordered-choice-v2`, author-reviewed on 2026-11-25, adviser review pending). The v2 tests were already approved on 2026-11-24.
 
    Separately, the three IT experts answer only the ISO/IEC 25010 expert questionnaire.
 3. Fix the evaluation session date and set the authentication window for it (`docs/deployment.md`, "Evaluation day checklist").

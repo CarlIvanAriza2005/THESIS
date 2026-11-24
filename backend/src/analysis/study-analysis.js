@@ -2,8 +2,7 @@
 // No database, no file I/O; scripts/analyze-study.js reads the files and writes the report.
 import * as S from './stats.js';
 import { interpretMean, round2, ACCEPTABILITY_THRESHOLD } from './rating-rubric.js';
-import { ctaPercentage, ctaBand } from '../domain/cta/rubric.js';
-import { RESEARCH_REVIEW_STATUSES } from '../domain/cta/review-status.js';
+import { summarizeCTA } from '../domain/cta/rubric.js';
 import { VIOLATION_IDENTIFIERS } from '../domain/diagnostics/rule-violation-identifier.js';
 import { itemThresholds, responseTimeEffort, RTE_BASE_MS, RTE_PER_STEP_MS, RTE_FLAG_BELOW } from './effort.js';
 
@@ -74,30 +73,43 @@ function forms(testItems, included) {
   return { ...out, otherForms, info };
 }
 
-// Rule 6: CTA final score per submission and inter-rater reliability.
+// Rule 6: CTA as ordered multiple choice, scored automatically (author decision 2026-11-25).
+// Per submitted attempt, the chosen options' levels are the four criterion scores of each task, and
+// summarizeCTA (the rubric code the system uses) gives raw 12-48, CTA% and the band. Reliability:
+// Cronbach's alpha over the 12 items (no raters, so no ICC). Effort: a response under 5 seconds
+// is a rapid guess; a student is flagged when CTA RTE < 0.90 or they chose the same displayed
+// position on all 12 questions.
+export const CTA_RAPID_SECONDS = 5;
 function ctaScores(rows, included) {
-  const bySub = new Map();
+  const byAttempt = new Map();
   for (const r of rows) {
-    if (!included.has(r.pseudonym) || !r.submission) continue;
-    if (!bySub.has(r.submission)) bySub.set(r.submission, { pseudonym: r.pseudonym, reviewStatus: r.reviewStatus, instrumentId: r.instrumentId, raters: [] });
-    if (r.raterOrder !== '' && r.raterOrder !== null && r.raterOrder !== undefined) bySub.get(r.submission).raters.push({ order: Number(r.raterOrder), raw: num(r.raw) });
+    if (!included.has(r.pseudonym) || !r.attempt) continue;
+    if (!byAttempt.has(r.attempt)) byAttempt.set(r.attempt, { pseudonym: r.pseudonym, reviewStatus: r.reviewStatus, answers: [] });
+    byAttempt.get(r.attempt).answers.push({ task: Number(r.task), questionId: r.questionId, criterion: r.criterion, level: num(r.level),
+      position: num(r.displayedPosition), seconds: num(r.seconds) });
   }
-  const perStudent = new Map(), unrated = new Set(), iccPairs = [], basis = { meanOfTwoRaters: 0, thirdRaterResolution: 0, incomplete: 0, pilotExcluded: 0 };
-  for (const [submission, s] of bySub) {
-    if (!RESEARCH_REVIEW_STATUSES.includes(s.reviewStatus)) { basis.pilotExcluded++; continue; }
-    const primary = s.raters.filter(r => r.order <= 2 && r.raw !== null).sort((a, b) => a.order - b.order);
-    const third = s.raters.find(r => r.order === 3 && r.raw !== null);
-    if (primary.length === 2) iccPairs.push([primary[0].raw, primary[1].raw]);
-    const final = third ? third.raw : primary.length === 2 ? (primary[0].raw + primary[1].raw) / 2 : null;
-    if (final === null) { basis.incomplete++; unrated.add(s.pseudonym); continue; }
-    basis[third ? 'thirdRaterResolution' : 'meanOfTwoRaters']++;
-    if (!perStudent.has(s.pseudonym)) {
-      const percentage = ctaPercentage(final);
-      perStudent.set(s.pseudonym, { submission, raw: final, percentage, band: ctaBand(percentage) });
-    }
+  const questionIds = [...new Set(rows.map(r => r.questionId))].filter(Boolean).sort();
+  const perStudent = new Map(), incomplete = new Set(), byReviewStatus = {}, items = [], effort = [];
+  for (const [attempt, a] of byAttempt) {
+    if (perStudent.has(a.pseudonym)) continue;
+    let summary = null;
+    try { summary = summarizeCTA([1, 2, 3].map(t => ({ taskType: t, scores: Object.fromEntries(a.answers.filter(x => x.task === t).map(x => [x.criterion, x.level])) }))); } catch { summary = null; }
+    if (!summary || summary.status !== 'complete' || a.answers.length !== 12) { incomplete.add(a.pseudonym); continue; }
+    byReviewStatus[a.reviewStatus] = (byReviewStatus[a.reviewStatus] ?? 0) + 1;
+    perStudent.set(a.pseudonym, { attempt, raw: summary.total, percentage: summary.percentage, band: summary.classification });
+    items.push(questionIds.map(q => a.answers.find(x => x.questionId === q)?.level ?? null));
+    const timed = a.answers.filter(x => x.seconds !== null), solution = timed.filter(x => x.seconds >= CTA_RAPID_SECONDS).length;
+    const rte = timed.length ? solution / timed.length : null;
+    const samePosition = a.answers.every(x => x.position !== null && x.position === a.answers[0].position);
+    const reasons = [];
+    if (rte !== null && rte < RTE_FLAG_BELOW) reasons.push(`CTA RTE < ${RTE_FLAG_BELOW.toFixed(2)}`);
+    if (samePosition) reasons.push('CTA: same displayed position on all 12 questions');
+    effort.push({ pseudonym: a.pseudonym, timedItems: timed.length, solutionBehaviour: solution, rte, samePosition, flagged: reasons.length > 0, reasons });
   }
-  const icc = iccPairs.length >= 2 ? S.icc(iccPairs) : null;
-  return { perStudent, unrated, basis, icc: icc && { ...icc, meetsThreshold: icc.icc2_1 >= 0.75, threshold: 0.75 } };
+  const complete = items.filter(row => row.every(v => v !== null));
+  const value = complete.length >= 2 && questionIds.length >= 2 ? S.cronbachAlpha(complete) : null;
+  return { perStudent, incomplete, byReviewStatus, effort,
+    alpha: { k: questionIds.length, n: complete.length, alpha: value, interpretation: value === null ? 'not computable' : S.reliabilityLabel(value) } };
 }
 
 // Rule 8: questionnaire weighted means, mapped to Table 3-9.
@@ -186,13 +198,14 @@ function aiQuality(rows) {
   return { raters: 1, agreement: 'One rater (the thesis adviser): no kappa.', byRound, problems };
 }
 
-export function analyzeStudy({ students = [], testItems = [], cta = [], violations = [], episodes = [],
+export function analyzeStudy({ students = [], testItems = [], ctaResponses = [], violations = [], episodes = [],
   questionnaire = null, questionnaireMap = null, aiRatings = null, timings = [], testFlags = [] } = {}) {
   // Rule 11: exclusions.
   const testAccounts = students.filter(s => bool(s.testAccount)).map(s => s.pseudonym);
   const included = new Set(students.filter(s => !bool(s.testAccount)).map(s => s.pseudonym));
   const f = forms(testItems, included);
-  const ctaResult = ctaScores(cta, included);
+  const ctaResult = ctaScores(ctaResponses, included);
+  const ctaFlagged = new Set(ctaResult.effort.filter(e => e.flagged).map(e => e.pseudonym));
 
   // Test-taking effort: Response Time Effort and answer patterns (effort.js). Each item's threshold
   // is 3 s + 1 s per intermediate step (its steps come from test-items.csv); a participant is flagged
@@ -223,7 +236,7 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
 
   // Rules 2-5 and 7, for a subset of participants (keep): pre/post, Hake, per connective, KR-20, Objective 5.
   const score = (form, p) => { const items = form.get(p).items; return pct(S.sum(items.map(i => i.correct)), items.length); };
-  function prePostResults(keep) {
+  function prePostResults(keep, keepCta = keep) {
     const paired = [...included].filter(p => keep(p) && f.pretest.has(p) && f.posttest.has(p)).sort();
     const prePct = paired.map(p => score(f.pretest, p)), postPct = paired.map(p => score(f.posttest, p));
     const prePost = paired.length ? { ...pairedComparison(prePct, postPct), hake: hakeGain(prePct, postPct) } : null;
@@ -241,7 +254,7 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
       return { form: kind, testSetId: f.info[kind]?.testSetId ?? null, n: rows.length, k: f.info[kind]?.items ?? null, kr20: value, interpretation: S.reliabilityLabel(value) };
     });
     // Rule 7: Objective 5, mastery gain (percentage points) and CTA%.
-    const both = paired.filter(p => ctaResult.perStudent.has(p));
+    const both = paired.filter(p => ctaResult.perStudent.has(p) && keepCta(p));
     let objective5 = null;
     if (both.length >= 3) {
       const gain = both.map(p => score(f.posttest, p) - score(f.pretest, p)), ctaP = both.map(p => ctaResult.perStudent.get(p).percentage);
@@ -253,13 +266,16 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
     return { paired, prePost, perConnective, reliability, objective5 };
   }
   const all = prePostResults(() => true);
-  const clean = prePostResults(p => !flaggedSet.has(p));
+  // Without flagged participants: pre/post without test-flagged; Objective 5 also without CTA-flagged.
+  const clean = prePostResults(p => !flaggedSet.has(p), p => !flaggedSet.has(p) && !ctaFlagged.has(p));
   const { paired, prePost: overall, perConnective, reliability, objective5 } = all;
 
-  // Rule 6: CTA.
-  const ctaStudents = [...ctaResult.perStudent.entries()].filter(([p]) => included.has(p));
-  const ctaPct = ctaStudents.map(([, v]) => v.percentage);
-  const bands = Object.fromEntries(CTA_BANDS.map(b => [b, ctaStudents.filter(([, v]) => v.band === b).length]));
+  // Rule 6: CTA, for all participants and again without CTA-flagged participants.
+  const ctaBlock = keep => {
+    const kept = [...ctaResult.perStudent.entries()].filter(([p]) => included.has(p) && keep(p));
+    return { n: kept.length, percentage: S.describe(kept.map(([, v]) => v.percentage)),
+      bands: Object.fromEntries(CTA_BANDS.map(b => [b, kept.filter(([, v]) => v.band === b).length])) };
+  };
 
   // Rule 10: error log, time on task, episodes.
   const myViolations = violations.filter(v => included.has(v.pseudonym));
@@ -284,7 +300,7 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
 
   // Rule 11: attrition.
   const attrition = [...included].sort().map(p => {
-    const missing = [!f.pretest.has(p) && 'pre-test', !f.posttest.has(p) && 'post-test', !ctaResult.perStudent.has(p) && (ctaResult.unrated.has(p) ? 'CTA rating incomplete' : 'CTA')].filter(Boolean);
+    const missing = [!f.pretest.has(p) && 'pre-test', !f.posttest.has(p) && 'post-test', !ctaResult.perStudent.has(p) && (ctaResult.incomplete.has(p) ? 'CTA incomplete' : 'CTA')].filter(Boolean);
     return { pseudonym: p, missing };
   });
   const complete = attrition.filter(a => !a.missing.length).length;
@@ -293,14 +309,17 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
     sample: {
       accountsInExport: students.length, testAccountsExcluded: testAccounts.length, analysed: included.size,
       withPretest: [...included].filter(p => f.pretest.has(p)).length, withPosttest: [...included].filter(p => f.posttest.has(p)).length,
-      paired: paired.length, withCTA: ctaStudents.length, completeDatasets: complete, targetCompleteDatasets: 30,
+      paired: paired.length, withCTA: [...ctaResult.perStudent.keys()].filter(p => included.has(p)).length, completeDatasets: complete, targetCompleteDatasets: 30,
       forms: f.info, otherForms: f.otherForms.length, missing: attrition.filter(a => a.missing.length),
       questionnaireStudentResponses: questionnaire ? questionnaire.filter(r => (r.form ?? '').toLowerCase() === 'student').length : null,
     },
     prePost: overall, perConnective, reliability, effort,
     excludingFlagged: { flagged: flaggedSet.size, paired: clean.paired.length, prePost: clean.prePost, perConnective: clean.perConnective,
       reliability: clean.reliability, objective5: clean.objective5 },
-    cta: { n: ctaStudents.length, percentage: S.describe(ctaPct), bands, basis: ctaResult.basis, icc: ctaResult.icc },
+    cta: { ...ctaBlock(() => true), scoring: 'automatic: the chosen options\' rubric levels, scored by summarizeCTA (raw 12-48; CTA% = (raw - 12) / 36 x 100)',
+      byReviewStatus: ctaResult.byReviewStatus, incomplete: ctaResult.incomplete.size, alpha: ctaResult.alpha,
+      effort: { rapidBelowSeconds: CTA_RAPID_SECONDS, flagBelow: RTE_FLAG_BELOW, perStudent: ctaResult.effort, flagged: [...ctaFlagged] },
+      excludingFlagged: { flagged: ctaFlagged.size, ...ctaBlock(p => !ctaFlagged.has(p)) } },
     objective5,
     questionnaires: questionnaires(questionnaire, questionnaireMap),
     aiOutputQuality: aiQuality(aiRatings),

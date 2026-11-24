@@ -1,5 +1,4 @@
 import CTAPage from '../pages/CTAPage.jsx';
-import CTAScoringPage from '../pages/CTAScoringPage.jsx';
 import TestPage from '../pages/TestPage.jsx';
 import {AnswerDraftProvider} from '../context/AnswerDraftContext.jsx';
 import ProgressPage from '../pages/ProgressPage.jsx';
@@ -43,7 +42,6 @@ export default function App() {
       <Routes>
         <Route path="/consent" element={<Protected requireConsent={false}><ConsentPage/></Protected>}/>
         <Route path="/cta/:posttestId" element={<Protected><CTAPage/></Protected>}/>
-        <Route path="/research/cta" element={<Protected><CTAScoringPage/></Protected>}/>
         <Route path="/tests" element={<Protected><TestPage/></Protected>}/>
         <Route path="/tests/sessions/:sessionId" element={<Protected><TestPage/></Protected>}/>
         <Route path="/tests/sessions/:sessionId/results" element={<Protected><TestPage results/></Protected>}/>

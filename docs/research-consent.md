@@ -55,7 +55,7 @@ Each PostgreSQL record contains the account ID, separate affirmative flags, serv
 - The research team must supply participant information, contacts, recruitment/eligibility rules and any required review references before enabling enrollment.
 - Withdrawal and data deletion requests need an actual published procedure and responsible contact. This change does not implement self-service withdrawal or deletion, and sign-out does not withdraw prior consent.
 - The application does not establish participant identity, capacity or eligibility; it records acknowledgment by an authenticated account.
-- Researcher routes currently use the same consent gate as participant routes. Researcher accounts therefore also encounter the current information step when required mode is enabled.
+- The CTA researcher routes were removed on 2026-11-25 (the CTA is scored automatically); every remaining protected route uses the same consent gate.
 - Existing historical attempts are not retroactively authorized by later acceptance. The research team must decide their treatment in the evaluation dataset.
 
 Backend tests use synthetic documents labeled `TEST FIXTURE ONLY` with embedded PostgreSQL, JWT authentication and real HTTP requests. Browser tests should use their isolated fixture backend; test documents must never be published to participants.

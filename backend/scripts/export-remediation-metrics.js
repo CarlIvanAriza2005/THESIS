@@ -5,8 +5,9 @@
 // (16+ characters) for pseudonyms that stay stable across exports. Output goes to
 // <repo>/exports/ by default, which Git ignores. Handle exported files as research data.
 // Files: students.csv, episodes.csv, test-items.csv (correct/incorrect per item and its
-// connective; no formulas or answers), cta.csv (one row per rater per submission: raw total
-// of the 12 criterion scores), violations.csv (counts per misconception), timings.csv
+// connective; no formulas or answers), cta_responses.csv (the ordered-choice CTA: one row per
+// question per submitted attempt: participant code, task, question id, option id chosen, level,
+// displayed position, seconds), violations.csv (counts per misconception), timings.csv
 // (per-question active time, time to first answer, answer changes), test-flags.csv (per test:
 // all answers the same / strictly alternating; the answers themselves never leave), summary.json.
 // test-items.csv also gives each item's number of intermediate steps (for the RTE threshold).
@@ -38,7 +39,7 @@ try {
   const data = await collectRemediationExport(pool, { pseudonymKey, includeAllStudents, testAccounts });
   mkdirSync(out, { recursive: true });
   for (const [file, rows] of [['episodes.csv', data.episodes], ['students.csv', data.students], ['test-items.csv', data.testItems],
-    ['cta.csv', data.cta], ['violations.csv', data.violations], ['timings.csv', data.timings], ['test-flags.csv', data.testFlags]]) writeFileSync(join(out, file), toCsv(rows));
+    ['cta_responses.csv', data.ctaResponses], ['violations.csv', data.violations], ['timings.csv', data.timings], ['test-flags.csv', data.testFlags]]) writeFileSync(join(out, file), toCsv(rows));
   writeFileSync(join(out, 'summary.json'), JSON.stringify(data.summary, null, 2) + '\n');
   console.log(`Exported ${data.summary.studentCount} students and ${data.summary.episodeCount} episodes to ${out} (${data.summary.cohort}). ` +
     `Test accounts: ${data.summary.testAccounts.matched} of ${data.summary.testAccounts.listed} listed matched; ` +

@@ -404,6 +404,6 @@ Configuration: src/security/auth-rate-limits.js (relative to backend). Reference
 
 See [test-mode.md](test-mode.md) for the separate authenticated test API, complete ordered submission, delayed score results, and isolated diagnostic storage. Practice attempt contracts remain unchanged.
 
-## CTA student submission and researcher scoring
+## CTA (ordered multiple choice)
 
-The implemented interface and endpoints are documented in [cta-interface.md](cta-interface.md). The earlier CTA-result contract above remains a historical specification; the new authenticated researcher endpoint binds a rating to an actual response and rater identity, uses the four confirmed criteria, and reports independent per-rater aggregates.
+The implemented interface and endpoints are documented in [cta-interface.md](cta-interface.md). Since 2026-11-25 the CTA is ordered multiple choice, scored automatically on submit; the researcher rating endpoints have been removed. The earlier CTA-result contract above remains a historical specification.

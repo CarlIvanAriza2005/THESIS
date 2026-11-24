@@ -1,15 +1,17 @@
 // SYNTHETIC data for exercising scripts/analyze-study.js. Never research data.
 //   node scripts/generate-fake-study-data.js --out DIR [--seed TEXT]
-// Writes an export-format folder (students.csv, test-items.csv, cta.csv, violations.csv,
+// Writes an export-format folder (students.csv, test-items.csv, cta_responses.csv, violations.csv,
 // episodes.csv, timings.csv, test-flags.csv) plus questionnaire.csv, synthetic-questionnaire-map.csv
 // and ai-ratings.csv. 35 accounts: 2 flagged test accounts and 33 participants, of whom one
-// misses the post-test, one has an incompletely rated CTA and one has no CTA, leaving 30
+// misses the post-test and two have no CTA, leaving 30
 // complete datasets. The test forms reuse the real 15-item v3 structure (connective per
 // position, 3 per connective); scores come from a Rasch model with pre about 45% and post about 65%.
 // The questionnaire map is invented for the demo; the real one comes from the instrument.
 // Effort screening (thresholds 3 s + 1 s per step): participants 7 and 12 rapid-guess five
 // post-test items (RTE 0.67) and participant 20 gives the same post-test answer
-// throughout, so three participants are flagged.
+// throughout, so three participants are flagged. CTA (ordered multiple choice, docs/cta-ordered-choice-v2.json):
+// participant 9 always picks the first displayed option and participant 14 answers four questions
+// in 2 s (CTA RTE 0.67), so two participants are CTA-flagged.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -43,7 +45,8 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
   const steps = { pretest: stepsFor('pretest'), posttest: stepsFor('posttest') };
   const difficulty = Array.from({ length: 15 }, (_, i) => normal(i < 10 ? -0.25 : 0.35, 0.5));
 
-  const students = [], testItems = [], cta = [], violations = [], episodes = [], timings = [], testFlags = [];
+  const students = [], testItems = [], ctaResponses = [], violations = [], episodes = [], timings = [], testFlags = [];
+  const ctaContent = JSON.parse(readFileSync(new URL('../../docs/cta-ordered-choice-v2.json', import.meta.url), 'utf8'));
   const itemTime = (mean, sd) => Math.round(Math.exp(normal(Math.log(mean), sd)));
   const timeTest = (pseudonym, kind, rapid = () => false, mean = 25000) => {
     for (let i = 0; i < 15; i++) {
@@ -51,7 +54,6 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
       timings.push({ pseudonym, kind, testSetId: `${kind}-v3`, position: i + 1, activeMs, firstAnswerMs: Math.round(activeMs * (0.4 + rand() * 0.4)), answerChanges: rand() < 0.15 ? 1 : 0 });
     }
   };
-  const raters = [`R-${hex(12)}`, `R-${hex(12)}`, `R-${hex(12)}`];
   for (let n = 1; n <= 35; n++) {
     const pseudonym = `S-${hex(12)}`, testAccount = n > 33;
     const theta = normal(0, 1), growth = normal(0.85, 0.35), thetaPost = theta + growth;
@@ -68,15 +70,20 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
       timeTest(pseudonym, 'posttest', i => (n === 7 || n === 12) && i < 5);
       testFlags.push({ pseudonym, kind: 'posttest', testSetId: 'posttest-v3', items: 15, allSame: n === 20, alternating: false });
     }
-    if (n !== 33 && post) {                                             // participant 33 never reached the CTA
-      const truePct = clamp(42 + 8 * thetaPost + 22 * growth + normal(0, 7), 0, 100), rawTrue = 12 + 36 * truePct / 100;
-      const submission = `C-${hex(12)}`;
-      const r1 = clamp(Math.round(rawTrue + normal(0, 1.4)), 12, 48), r2 = clamp(Math.round(rawTrue + normal(0, 1.4)), 12, 48);
-      const base = { pseudonym, submission, instrumentId: 'cta-adviser-v1', reviewStatus: 'adviser-approved' };
-      cta.push({ ...base, rater: raters[0], raterOrder: 1, tasksRated: 3, raw: r1 });
-      if (n === 32) cta.push({ ...base, rater: raters[1], raterOrder: 2, tasksRated: 2, raw: '' });   // second rating unfinished
-      else cta.push({ ...base, rater: raters[1], raterOrder: 2, tasksRated: 3, raw: r2 });
-      if (n === 5 || n === 17) cta.push({ ...base, rater: raters[2], raterOrder: 3, tasksRated: 3, raw: Math.round(rawTrue) });   // resolutions
+    if (n !== 32 && n !== 33 && post) {                                 // participants 32 and 33 never reached the CTA
+      const truePct = clamp(42 + 8 * thetaPost + 22 * growth + normal(0, 7), 0, 100);
+      const attempt = `C-${hex(12)}`;
+      let i = 0;
+      for (const task of ctaContent.tasks) for (const q of task.questions) {
+        const shown = [...q.options].sort(() => rand() - 0.5);          // this student's option order
+        const position = n === 9 ? 1 : 1 + Math.floor(rand() * 4);
+        const level = n === 9 ? shown[0].level : clamp(Math.round(1 + 3 * truePct / 100 + normal(0, 0.8)), 1, 4);
+        const option = n === 9 ? shown[0] : q.options.find(o => o.level === level);
+        const seconds = n === 14 && i < 4 ? 2 : Math.round(itemTime(25000, 0.5) / 100) / 10;
+        ctaResponses.push({ pseudonym, attempt, instrumentId: ctaContent.id, reviewStatus: 'author-reviewed', task: task.taskType, questionId: q.id,
+          criterion: q.criterion, optionId: option.id, level: option.level, displayedPosition: n === 9 ? 1 : shown.indexOf(option) + 1 || position, seconds });
+        i++;
+      }
     }
     const counts = VIOLATION_IDENTIFIERS.map(id => ({ id, count: Math.max(0, Math.round(normal(/^(IMP|IFF)/.test(id) ? 4 : 2, 1.5))) }));
     for (const { id, count } of counts) if (count) violations.push({ pseudonym, violationIdentifier: id,
@@ -119,12 +126,12 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
     ...Array.from({ length: 30 }, (_, i) => aiRow('pre-deployment', `X${i + 1}`, 'exercise', 'ai', 4.3)),
     ...Array.from({ length: 30 }, (_, i) => aiRow('audit', `L${i + 1}`, i < 20 ? 'explanation' : 'exercise', 'ai', 4.35)),
   ];
-  return { students, testItems, cta, violations, episodes, timings, testFlags, questionnaire, questionnaireMap, aiRatings };
+  return { students, testItems, ctaResponses, violations, episodes, timings, testFlags, questionnaire, questionnaireMap, aiRatings };
 }
 
 const data = generateFakeStudy(seed);
 mkdirSync(out, { recursive: true });
-const files = { 'students.csv': data.students, 'test-items.csv': data.testItems, 'cta.csv': data.cta, 'violations.csv': data.violations,
+const files = { 'students.csv': data.students, 'test-items.csv': data.testItems, 'cta_responses.csv': data.ctaResponses, 'violations.csv': data.violations,
   'episodes.csv': data.episodes, 'timings.csv': data.timings, 'test-flags.csv': data.testFlags, 'questionnaire.csv': data.questionnaire, 'synthetic-questionnaire-map.csv': data.questionnaireMap,
   'ai-ratings.csv': data.aiRatings };
 for (const [file, rows] of Object.entries(files)) writeFileSync(join(out, file), toCsv(rows));

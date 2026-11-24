@@ -1,90 +1,194 @@
 # CTA interface and administration
 
-## Content is separate from the interface
+## Ordered multiple choice (author decision 2026-11-25)
 
-No production CTA prompts, model answers, 1–4 scoring anchors, or approval have been invented or seeded. Under the adopted design (manuscript tracked changes, 2026-11-24) the thesis adviser does the content review; there is no CVI and no expert panel. The author must supply, and obtain the adviser's content review for:
+The Critical Thinking Transfer Tasks are now ordered multiple choice and are scored automatically. The author made this decision on 2026-11-25. The earlier open-response tasks, the researcher (rater) scoring screen and researcher accounts are no longer part of the study flow. Their data is kept and stays readable (see "Earlier open-response data" below).
 
-1. A natural-language problem asking for a Boolean conditional expression.
-2. A code fragment with a compound condition, its inputs, and instructions to determine its value and explain the reasoning.
-3. Flawed conditional pseudocode, with instructions to identify and explain the logical error.
+| | |
+| --- | --- |
+| Instrument | `cta-ordered-choice-v2`, from `docs/cta-ordered-choice-v2.json` (saved exactly as supplied by the author) |
+| Shape | 3 tasks × 4 questions = 12 questions; each question has exactly 4 options at rubric levels 1, 2, 3 and 4 |
+| Criteria | each task asks one question per criterion: `logicalAccuracy`, `reasoningExplanation`, `connectiveApplication`, `transferToCodeContext` |
+| Review status | `author-reviewed`: reviewed by the author on 2026-11-25. **The thesis adviser's review is pending.** No adviser approval, name or date is recorded. |
+| Replaces | `cta-adviser-v1` and `cta-author-draft-v1` (open response), now retired |
 
-Include all needed code/inputs in each prompt. All three responses use text areas; Type 2 accepts a short textual answer and reasoning. These are preserved verbatim, not sent through the practice true/false parser. Research content should establish any language/syntax conventions. Reviewed 1–4 descriptors for all four criteria must also be supplied. Test fixtures are clearly marked and never published to the live database.
+### Content file
 
-## Accounts and independent ratings
+`backend/src/domain/cta/ordered-choice.js` (`validateOrderedChoice`) refuses a file unless every one of these holds:
 
-This implementation uses server-enforced researcher authorization, not an unlinked page as its security boundary. Existing JWT authentication identifies the account. Public registration grants no researcher access. `researcher_accounts` is checked on every scoring API call, so revocation does not require waiting for JWT expiry. A researcher is an explicitly privileged existing account; the legacy `students` table remains the account identity store. Raters cannot score their own submissions. Researchers can access the study-wide queue; per-study rater assignment is not implemented.
+- it has `id` and `rubricVersion`;
+- it has exactly 3 tasks, with `taskType` 1, 2 and 3 in order, each with a title and a scenario;
+- each task has 4 questions, one per criterion;
+- each question has exactly 4 options at levels 1, 2, 3 and 4;
+- question and option ids are unique;
+- every question and option has text.
 
-Multiple independent raters are supported (recommended default, awaiting the user's preference). Each response/rater pair can be recorded once. The UI exposes only that rater's scores, without other raters' ratings. Each rater receives a separate 48-point summary; there is no averaging, adjudication, or invented consensus policy. Ratings and student submissions are final; amendments need a deliberately designed audit workflow.
+In tasks 2 and 3 the code sits inside the scenario after a blank line. The screen shows the text before it, the code as a monospace block, and any text after it.
 
-## Database and setup
+`levelRationale`, `notes` and `reference` are documentation only. They are stored with the instrument (`content`, and `rubric_descriptors` holds each question's `levelRationale`) but are never sent to students. Option levels are not sent either. Students receive only:
 
-Migration 007 adds researcher_accounts, cta_instruments, cta_submissions, cta_responses and cta_ratings. It leaves the original legacy cta_scores table unchanged; new interface ratings live in cta_ratings, linked to actual response and authenticated rater IDs. Response text, task type, instrument/rubric version, posttest link, submission time, score evidence and rating time are retained. Join cta_ratings → cta_responses → cta_submissions → cta_instruments to export raw, unaveraged criterion scores for reliability analysis. No reliability coefficient is computed by this interface.
+- for each task: its title, the scenario text and the code;
+- for each question: its id and prompt;
+- for each option: its id and text.
 
-Migrations 007 and 008 are applied to the live database and the API has been restarted. Migration 008 records review status, explicit pilot availability, and the instrument review status at submission time. test@example.test has researcher access. Pending content is unavailable unless explicitly pilot-enabled; the supplied draft is enabled for functional testing, not CVI-approved research.
+### Publishing, versioning and review status
 
-To grant a researcher role to an existing account (administrator only):
+Migration 015 (`backend/database/migrations/015_cta_ordered_choice.sql`) makes these changes:
+
+- `cta_instruments` gains `format` (`open-response` or `ordered-choice`), `content` and `retired_at`, and accepts the `author-reviewed` status;
+- it adds the `cta_choice_attempts` and `cta_choice_answers` tables;
+- earlier tables are not changed.
+
+Instruments are versioned like the test sets. A new version gets a new id, an existing id is never overwritten, and publishing retires every other unretired instrument (`retired_at` set, `pilot_enabled` false).
 
 ```powershell
-node --env-file=.env scripts/grant-researcher.js EXISTING-ACCOUNT-UUID
+# from backend/: dry run first (READ ONLY transaction), then write
+node --env-file=.env scripts/publish-cta-ordered-choice.js
+node --env-file=.env scripts/publish-cta-ordered-choice.js --write
 ```
 
-To publish an authored, reviewed instrument:
+The publish script records the reference "Reviewed by the author on 2026-11-25; the thesis adviser's review is pending."
+
+The status can be changed later without republishing, once a real review has taken place. `set-cta-review-status.js` runs a dry run unless `--write` is given:
 
 ```powershell
-node --env-file=.env scripts/publish-cta-instrument.js path/to/reviewed-instrument.json
+node --env-file=.env scripts/set-cta-review-status.js cta-ordered-choice-v2 <status> "<reference to the actual review>" [--write]
 ```
 
-Required instrument JSON fields:
+The tool records what it is given and cannot verify that a review happened. Each attempt stores the instrument's status at the time it was started, so a later change does not relabel earlier attempts.
 
-- `id`: immutable version identifier.
-- `tasks`: exactly three ordered `{taskType: 1|2|3, prompt: string}` entries.
-- `rubricVersion`: reviewed rubric identifier.
-- `rubricDescriptors`: logicalAccuracy, reasoningExplanation, connectiveApplication, transferToCodeContext; each an ordered array of four nonempty descriptors for scores 1 through 4.
-- `reviewStatus`: must be `adviser-approved` (the adopted design: the thesis adviser reviews the tasks) or `expert-approved` (kept valid for compatibility) for the research publication CLI. Both are treated identically for research use, and the status is stored on the instrument and on every submission. Pending content (`pending-expert-review`) uses the explicit pilot setup; students see the neutral notice "Pilot task content: pending review" and its submissions are pilot data.
-- `reviewReference`: reference to the actual review evidence (the adviser's content review). The tool records this reference; it cannot verify that the human review actually occurred. The `adviser-approved` status (migration 013) records an adviser review truthfully; no instrument is relabelled by the migration.
+Students are offered the newest instrument that meets all three conditions:
 
-Publish new versions under new IDs. Existing versions cannot be overwritten by the tool. Instrument contents must remain immutable after use. If multiple instruments are published the UI allows selection: administrators must tell participants which instrument to use; per-student instrument assignment is not implemented.
+- it is ordered choice;
+- it is not retired;
+- its status is `adviser-approved`, `expert-approved` or `author-reviewed`.
 
-## API and sequence
+If no instrument qualifies, students see "The tasks are not available yet."
 
-All routes below use `/api/v1/cta` and require a valid JWT. Student ownership and completed `posttest` kind are verified on the backend, not merely via frontend routing. An active test blocks CTA through the existing API guard; submission rechecks active tests under the same student-row lock. No CTA result modifies practice mastery, difficulty, diagnostic accuracy or AI logs.
+**Applied on local `thesis_dev` (localhost) on 2026-11-25:** migration 015, then the publish script (dry run, then `--write`). `cta-ordered-choice-v2` is active as `author-reviewed`, and `cta-adviser-v1` and `cta-author-draft-v1` are retired. Nothing was written to Render. Production needs migrations 014 and 015, which run at startup, and gets the instrument through the content copy (`copy-content-to-production.js`, full rows including `retired_at`).
 
-| Method/path | Behavior |
-|---|---|
-| GET /student/:posttestSessionId | Own completed posttest required; returns published instrument prompts, content-pending, or submitted acknowledgement. No rater scores/descriptors exposed. |
-| POST /submissions | `{posttestSessionId,instrumentId,responses:[{taskType:1,text}, {taskType:2,text}, {taskType:3,text}]}`; atomic full submission, 201 acknowledgement. One CTA submission per posttest session. |
-| GET /research/submissions | Researcher-only submitted-response queue. |
-| GET /research/submissions/:id | Researcher-only prompts, responses, rubric descriptors, own ratings and own aggregate. |
-| POST /research/responses/:id/ratings | Researcher-only `{scores:{logicalAccuracy,reasoningExplanation,connectiveApplication,transferToCodeContext},evidence}`; rater identity comes only from verified JWT. Returns task total /16. |
+## Student screen
 
-Missing or malformed ratings/text return 400, wrong role 403, inaccessible student posttest 404, unfinished/non-posttest session or repeated submission/rating 409. Empty responses are rejected rather than silently assigned zero. Student response maximum is 20,000 characters per task; rating evidence maximum is 10,000. Free text is displayed as escaped React text, never HTML or executable code.
+The student route is `/cta/:posttestId`, linked from the completed post-test results.
 
-Student route: `/cta/:posttestId`, linked only from completed posttest results. Researcher route: `/research/cta`, intentionally absent from student navigation. Unsubmitted responses are component-local and lost on refresh/navigation; no draft persistence or automatic submission is implied. Submission timestamps denote server receipt, not time spent on tasks.
+1. **Start.** A short introduction, then "Start the tasks". Starting creates the attempt and shuffles each question's options for this student. The order shown is stored (`option_orders`). Resuming shows the same order and continues at the first unanswered question.
+2. **One question per screen.** The task's scenario and code block appear above each question, with "Question n of 12".
+3. **Every question is required.** "Save and continue" stays disabled until an option is chosen.
+4. **Answers lock when the student moves on.** Continuing saves the answer, which can no longer be changed. There is no back button, and the server enforces this too.
+5. **Submit at the end.** After question 12, "Submit my answers" submits the attempt and the server scores it. No score, level or band is shown to the student.
 
-## Rubric and calculation
+Seconds per question: the browser measures active time while the question is on screen, paused while the tab is hidden. That time is sent with the answer. The server keeps values from 0 to 86,400 rounded to 0.1 s, and stores null for anything else. Truth rules are never shown on this screen. The labels around the task content live in `CTA_SCREEN` in `frontend/src/content/learning-content.js`.
 
-Logical Accuracy, Reasoning Explanation, Connective Application and Transfer to Code Context each receive an integer human score 1–4. Sum gives /16 per task; exactly one rating for each of the three task types from the same rater gives /48. Incomplete assessments return null total/percentage/classification, not zero-filled aggregates.
+## API
 
-Percentage = (total − 12) / 36 × 100, scaled from the rubric floor (12 = 0%) to the maximum (48 = 100%); `ctaPercentage` and `ctaBand` in `backend/src/domain/cta/rubric.js`. Classify using the unrounded value: at least 85% High Transfer, at least 70% Moderate, at least 55% Partial, otherwise Minimal. For complete integer-scored assessments this means totals 43–48, 38–42, 32–37, 12–31. No attainable total lies in the fractional gaps between the thesis's displayed integer bands. Display rounding to two decimals does not change classification. The app shows each rater's own result and never averages. The Chapter 4 analysis (`backend/scripts/analyze-study.js`) takes as the final score the mean of the two primary raters' totals, or the third rater's total where a third rater scored the submission, and classifies that value unrounded (a mean of 31.5 is 54.17%, Minimal). Incomplete instruments get no final score.
+All routes are under `/api/v1/cta` and need a valid JWT. The active-test guard answers first: while a test is unfinished, every route returns 409 `TEST_ACTIVE`.
+
+| Method and path | Behavior |
+| --- | --- |
+| GET `/student/:posttestId` | Returns one of four states: `not-started`, `in-progress` (attempt id, answered count, tasks, and questions in the stored option order), `submitted`, or `content-pending`. |
+| POST `/attempts` | `{posttestSessionId}`. Starts the attempt, or resumes it if one exists, and returns 201 with the in-progress view. |
+| POST `/attempts/:id/answers` | `{questionId, optionId, seconds?}`. Saves the answer to the current question and returns 201 with `{answered, total}`. |
+| POST `/attempts/:id/submit` | Scores the attempt and marks it submitted. All 12 answers are required. |
+
+Errors:
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `INVALID_REQUEST` | Malformed ids or body, an unknown question, or an option that does not belong to the question |
+| 404 | `NOT_FOUND` | Another student's or a missing post-test or attempt |
+| 404 | `CONTENT_PENDING` | No offered instrument |
+| 409 | `POSTTEST_REQUIRED` | The post-test is not submitted. **No CTA before the post-test.** |
+| 409 | `ANSWER_LOCKED` | Changing an answered question |
+| 409 | `OUT_OF_ORDER` | Skipping ahead |
+| 409 | `CTA_INCOMPLETE` | Submitting with fewer than 12 answers |
+| 409 | `CTA_SUBMITTED` | Anything after submission |
+
+Each stored answer holds the option id, its level, and its displayed position. The level is looked up from the option id, never from the position on screen.
+
+## Scoring
+
+A criterion score is the level of the chosen option. The existing rubric code (`taskTotal`, `summarizeCTA` in `backend/src/domain/cta/rubric.js`) totals the 12 levels:
+
+- raw total 12–48;
+- CTA% = (raw − 12) / 36 × 100;
+- bands: High Transfer at least 85%, Moderate at least 70%, Partial at least 55%, otherwise Minimal, classified on the unrounded value.
+
+The bands are unchanged. Scoring happens on submit, and there is no rater step.
+
+## Analysis and export
+
+- **Export:** `backend/scripts/export-remediation-metrics.js` writes `cta_responses.csv`, one row per answered question of a submitted attempt, with these columns:
+  - participant code and attempt code
+  - instrument and its review status
+  - task, question id and criterion
+  - option id and its level
+  - displayed position (1–4)
+  - seconds
+
+  There is no `cta_key.csv`, because each option's level is already in the row. The old rater export (`cta.csv`) is gone.
+- **Chapter 4 (`backend/scripts/analyze-study.js`, report 4.7):**
+  - the CTA% and bands come from `summarizeCTA`;
+  - **Cronbach's alpha** is computed over the 12 items, from complete attempts;
+  - the ICC is dropped, because there are no raters.
+- **CTA effort screening:**
+  - an answer under 5 s is a rapid guess (`CTA_RAPID_SECONDS`);
+  - CTA RTE is the share of timed answers at 5 s or more;
+  - a participant is flagged when CTA RTE < 0.90, or when they chose the same displayed position on all 12 questions.
+
+  The CTA is reported for all participants and again without the CTA-flagged participants. Objective 5 (gain vs CTA) in the "without flagged" run also excludes them.
+- All submitted attempts are analysed. The report counts them by instrument review status, so author-reviewed attempts are visible as such.
+
+## Earlier open-response data
+
+Nothing is deleted:
+
+- Migration 007/008 tables (`researcher_accounts`, `cta_submissions`, `cta_responses`, `cta_ratings`) and their rows stay in the database and can be read with SQL.
+- A student with an earlier open-response submission for a post-test is shown "submitted" and cannot start the new CTA for that post-test.
+- `docs/cta-adviser-v1.json`, `docs/cta-author-draft-v1.json` and `docs/cta-live-verification.json` are kept as records.
+
+Removed from the active flow:
+
+- the researcher scoring page `/research/cta` and its frontend route;
+- the `/research/*` CTA API routes and the open-response `POST /submissions`.
+
+The legacy scripts `grant-researcher.js`, `publish-cta-instrument.js` and `setup-cta-pilot.js` remain but are not needed. An open-response instrument published with them is never offered to students. No researcher accounts are needed.
 
 ## Verification
 
-Backend tests use actual HTTP, verified JWTs, and isolated SQL storage. They verify ownership, completion, student role denial, revocation, independent rater records, invalid score rejection, duplicate prevention, exact response preservation and no AI/practice writes. Unit tests enumerate every possible complete integer total. Browser tests use fixture API responses to check student submission, researcher scoring, access-denied and pending-content states. They do not certify task validity, CVI, inter-rater reliability, or instrument equivalence.
+Backend tests run real HTTP with signed JWTs against PGlite:
 
-## Current live pilot and manual walkthrough
+- `tests/unit/cta-ordered-choice.test.js`;
+- `tests/integration/cta-ordered-choice.test.js`, which checks:
+  - the shuffle is stored and reused on resume
+  - scoring uses the option id, not the position
+  - locked and out-of-order answers are refused
+  - totals match `summarizeCTA`
+  - no CTA before the post-test is submitted
+  - option levels and documentation fields never reach the student
+- `tests/integration/cta-review-status.test.js` covers `author-reviewed` and `setCTAReviewStatus`.
 
-Research instrument (2026-11-24): `cta-adviser-v1` (`docs/cta-adviser-v1.json`), the same tasks and descriptors as the draft, `adviser-approved` after the thesis adviser's content review on 2026-11-24, as reported by the author. Published on local `thesis_dev`; the draft below is no longer offered (`pilot_enabled=false`), so students see only `cta-adviser-v1` and no pilot notice.
+`frontend/tests/cta.spec.js` (mocked API) checks:
 
-Draft instrument: cta-author-draft-v1. Review: pending-expert-review (pilot; not offered since 2026-11-24). All three prompts and 16 score descriptors are preserved in docs/cta-author-draft-v1.json. Student and researcher screens identify pilot content. Submissions snapshot review status; later approval does not relabel old pilot submissions. Synthetic verification records are labeled FUNCTIONAL TEST ONLY and must be excluded from research analysis. The posttest session used in that check is recorded in docs/cta-live-verification.json.
+- one question per screen
+- the scenario and the monospace code block
+- options in the server's order
+- answers sent by option id with seconds
+- no back button
+- submit, and no score shown
+- that the scoring page is gone
 
-1. Open the running frontend at http://127.0.0.1:5174/register. If starting it yourself, run `npm run dev -- --port 5174` from frontend; the API runs with `npm start` from backend on port 3000.
-2. Register a fresh student email and password; sign in on /login. Use a different account from test@example.test because self-rating is blocked.
-3. Open /tests and start posttest-v1. The current implementation does not require completing a pretest first. Answer all final and intermediate fields and finish the full test. No correctness requirement gates CTA; completion is required.
-4. On posttest results, click Continue to CTA tasks. Confirm the pending-review pilot notice, then enter full responses to all three supplied tasks and submit. Submission is final.
-5. Visit /app and sign out. Log in with test@example.test and your existing password. No password was changed by setup.
-6. Navigate directly to /research/cta; this route is intentionally not linked in student navigation.
-7. Select your submission. The queue lists submission IDs and instrument IDs in submission order, oldest first; your newly submitted record is normally last. Avoid the earlier synthetic FUNCTIONAL TEST ONLY response set.
-8. Read each prompt and response, consult all four visible 1?4 reference lists, select a score for every criterion, add rating evidence and click Record rating for each task. Ratings are final and cannot be overwritten.
-9. After all three ratings, verify the overall /48 total, percentage, and transfer classification. An incomplete set shows a pending overall score. Each independent rater has a separate result.
+The tests do not establish the instrument's validity. That needs the adviser's content review.
 
-The backend serves reviewed/pilot instrument content via authenticated HTTP; the browser does not read these local JSON files. Live verification used normal locally signed JWTs for the researcher account, without accessing/resetting its password. Browser tests verify all 16 authored descriptors visibly rendered alongside the controls. No external AI calls are involved.
+## Manual walkthrough (local)
+
+1. Start the API on port 3000 (`npm start` in `backend/`) and the frontend (`npm run dev -- --port 5174` in `frontend/`).
+2. Register a fresh student and sign in. Take the pre-test, then the post-test.
+3. On the post-test results, choose "Continue to CTA tasks", then "Start the tasks".
+4. Answer the 12 questions. Each is locked when you continue. Then submit.
+5. Check the stored rows:
+
+   ```sql
+   SELECT raw_total, task_totals FROM cta_choice_attempts ORDER BY started_at DESC LIMIT 1;
+   ```
+
+   and `cta_choice_answers` for that attempt.

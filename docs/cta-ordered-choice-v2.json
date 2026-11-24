@@ -1,0 +1,242 @@
+{
+  "id": "cta-ordered-choice-v2",
+  "rubricVersion": "cta-author-descriptors-v1",
+  "format": "ordered-multiple-choice",
+  "reference": "Briggs, Alonzo, Schwab & Wilson (2006), Educational Assessment 11(1), 33-63",
+  "notes": [
+    "3 tasks x 4 questions (one per rubric criterion) = 12 questions. Each option carries the rubric level (1-4) of the criterion it represents, so the selected option is the criterion score.",
+    "Task total = sum of its 4 levels (4-16). Raw CTA = sum of the 3 task totals (12-48). CTA% = (raw - 12) / 36 x 100. Bands unchanged.",
+    "Show options in a random order per student and store the order shown. One question per screen; the task scenario stays visible above it. A question cannot be changed after moving on.",
+    "Expected raw score from random choosing is 30 (CTA% 50, Minimal Transfer)."
+  ],
+  "tasks": [
+    {
+      "taskType": 1,
+      "title": "Conditional statement construction",
+      "connectives": ["implication", "conjunction"],
+      "scenario": "A university library system should let a student borrow a book only if the student's account is in good standing AND the book is currently available. The two boolean variables are accountGood and bookAvailable.",
+      "questions": [
+        {
+          "id": "t1-accuracy",
+          "criterion": "logicalAccuracy",
+          "prompt": "Which rule approves exactly the right borrow requests?",
+          "options": [
+            {"id": "t1a-4", "level": 4, "text": "IF (accountGood AND bookAvailable) THEN approve ELSE deny"},
+            {"id": "t1a-3", "level": 3, "text": "IF (accountGood AND bookAvailable) THEN approve ELSE IF (NOT accountGood AND NOT bookAvailable) THEN deny"},
+            {"id": "t1a-2", "level": 2, "text": "IF (accountGood OR bookAvailable) THEN approve ELSE deny"},
+            {"id": "t1a-1", "level": 1, "text": "IF (NOT accountGood OR NOT bookAvailable) THEN approve ELSE deny"}
+          ],
+          "levelRationale": {
+            "4": "Approves and denies every case correctly.",
+            "3": "Approves exactly the right requests; the denial branch misses the mixed cases, which does not change who is approved.",
+            "2": "Approves the right case but also wrong ones (only one requirement met).",
+            "1": "Approves only the requests that should be denied."
+          }
+        },
+        {
+          "id": "t1-reasoning",
+          "criterion": "reasoningExplanation",
+          "prompt": "Which explanation best justifies the correct rule?",
+          "options": [
+            {"id": "t1r-4", "level": 4, "text": "Both requirements must hold at once, so AND joins them; with OR, a student with a bad account could borrow any available book."},
+            {"id": "t1r-3", "level": 3, "text": "Both requirements must be true at the same time, so AND is the right connective to join them in the IF condition."},
+            {"id": "t1r-2", "level": 2, "text": "AND is used because the word \"and\" appears in the problem description, and IF-THEN is used because the problem statement says \"if\"."},
+            {"id": "t1r-1", "level": 1, "text": "This is the standard way IF-THEN statements are written in most programming languages, so it must be the correct rule here."}
+          ],
+          "levelRationale": {
+            "4": "Clear, complete: states the requirement and shows why the alternative fails.",
+            "3": "Mostly clear; no counterexample or check of the alternative.",
+            "2": "Attempted, but relies on surface wording rather than the logic.",
+            "1": "No reasoning about the problem."
+          }
+        },
+        {
+          "id": "t1-connective",
+          "criterion": "connectiveApplication",
+          "prompt": "Which logical form fits the rule \"approve when the account is good and the book is available\"? (A = accountGood, B = bookAvailable)",
+          "options": [
+            {"id": "t1c-4", "level": 4, "text": "(A ∧ B) → approve"},
+            {"id": "t1c-3", "level": 3, "text": "A → (B → approve)"},
+            {"id": "t1c-2", "level": 2, "text": "A ∧ B ∧ approve"},
+            {"id": "t1c-1", "level": 1, "text": "(A ∨ B) → approve"}
+          ],
+          "levelRationale": {
+            "4": "Correct connectives used precisely.",
+            "3": "Logically equivalent, but nested and awkward.",
+            "2": "Right connective (AND), misapplied: approval is treated as a third condition instead of the result.",
+            "1": "Wrong connective (OR)."
+          }
+        },
+        {
+          "id": "t1-transfer",
+          "criterion": "transferToCodeContext",
+          "prompt": "Which code implements the rule?",
+          "options": [
+            {"id": "t1t-4", "level": 4, "text": "if (accountGood && bookAvailable) { approve(); } else { deny(); }"},
+            {"id": "t1t-3", "level": 3, "text": "if (accountGood && bookAvailable) { approve(); } else if (!accountGood) { deny(); }"},
+            {"id": "t1t-2", "level": 2, "text": "if (accountGood) { approve(); } if (bookAvailable) { approve(); }"},
+            {"id": "t1t-1", "level": 1, "text": "approve = \"accountGood AND bookAvailable\";"}
+          ],
+          "levelRationale": {
+            "4": "Maps the rule to code completely.",
+            "3": "Correct approvals; a good account with an unavailable book gets no response (minor inconsistency).",
+            "2": "Each requirement coded separately, which behaves like OR (partial mapping).",
+            "1": "Stores the text of the rule instead of evaluating it (no connection to code logic)."
+          }
+        }
+      ]
+    },
+    {
+      "taskType": 2,
+      "title": "Boolean expression evaluation",
+      "connectives": ["negation", "conjunction", "disjunction"],
+      "scenario": "Consider this code:\n\nif (!isWeekend && (hasPermit || isStaff)) {\n  allowEntry = true;\n}\n\nThe inputs are isWeekend = false, hasPermit = false, isStaff = true.",
+      "questions": [
+        {
+          "id": "t2-accuracy",
+          "criterion": "logicalAccuracy",
+          "prompt": "Which working is correct?",
+          "options": [
+            {"id": "t2a-4", "level": 4, "text": "!isWeekend = true; (hasPermit || isStaff) = true because isStaff is true; whole condition = true; allowEntry = true"},
+            {"id": "t2a-3", "level": 3, "text": "!isWeekend = true; (hasPermit || isStaff) = true because hasPermit is true; whole condition = true; allowEntry = true"},
+            {"id": "t2a-2", "level": 2, "text": "!isWeekend = true; (hasPermit || isStaff) = false because hasPermit is false; whole condition = false; allowEntry is not set"},
+            {"id": "t2a-1", "level": 1, "text": "!isWeekend = false; (hasPermit || isStaff) = false; whole condition = false; allowEntry is not set"}
+          ],
+          "levelRationale": {
+            "4": "Every value correct.",
+            "3": "One wrong reason (hasPermit is false) that does not change the result.",
+            "2": "OR treated like AND, which changes the result.",
+            "1": "Errors throughout."
+          }
+        },
+        {
+          "id": "t2-reasoning",
+          "criterion": "reasoningExplanation",
+          "prompt": "Which explanation best justifies the result?",
+          "options": [
+            {"id": "t2r-4", "level": 4, "text": "!isWeekend is true, and the OR is true because isStaff is true even though hasPermit is false; both sides of && hold."},
+            {"id": "t2r-3", "level": 3, "text": "!isWeekend is true and isStaff is true, so the whole condition is true and the code inside the if block sets allowEntry to true."},
+            {"id": "t2r-2", "level": 2, "text": "The person is a staff member, and staff members are always allowed to enter the building, so allowEntry becomes true."},
+            {"id": "t2r-1", "level": 1, "text": "The if statement contains a condition, and when the program reaches it, it runs the line inside, so allowEntry is true."}
+          ],
+          "levelRationale": {
+            "4": "Clear, complete: covers each sub-expression, including why hasPermit = false does not matter.",
+            "3": "Mostly clear; skips how the OR handles hasPermit = false.",
+            "2": "Attempted, but ignores the weekday condition (staff are not always allowed).",
+            "1": "No reasoning about the condition."
+          }
+        },
+        {
+          "id": "t2-connective",
+          "criterion": "connectiveApplication",
+          "prompt": "Why does hasPermit = false not stop entry?",
+          "options": [
+            {"id": "t2c-4", "level": 4, "text": "hasPermit is joined to isStaff by OR, which needs only one true side; the && then needs !isWeekend and that OR group."},
+            {"id": "t2c-3", "level": 3, "text": "Because of the OR: whenever two conditions are joined with OR, one true value is already enough to make the whole group true."},
+            {"id": "t2c-2", "level": 2, "text": "The ! at the start of the condition applies to every variable after it, including hasPermit, which turns its false value into true."},
+            {"id": "t2c-1", "level": 1, "text": "The && operator ignores false values as long as at least one of the other values in the condition is true."}
+          ],
+          "levelRationale": {
+            "4": "Correct connectives, applied precisely to this expression.",
+            "3": "Correct connective, stated generally without placing it in the expression.",
+            "2": "Negation scope misapplied.",
+            "1": "Wrong meaning given to AND."
+          }
+        },
+        {
+          "id": "t2-transfer",
+          "criterion": "transferToCodeContext",
+          "prompt": "Which single assignment gives allowEntry the correct value (true or false) for every input?",
+          "options": [
+            {"id": "t2t-4", "level": 4, "text": "allowEntry = !isWeekend && (hasPermit || isStaff);"},
+            {"id": "t2t-3", "level": 3, "text": "allowEntry = !isWeekend && hasPermit || isStaff;"},
+            {"id": "t2t-2", "level": 2, "text": "allowEntry = isWeekend && (hasPermit || isStaff);"},
+            {"id": "t2t-1", "level": 1, "text": "allowEntry = \"!isWeekend && (hasPermit || isStaff)\";"}
+          ],
+          "levelRationale": {
+            "4": "Correct for every input.",
+            "3": "Missing parentheses: wrong only for staff on weekends (2 of 8 cases).",
+            "2": "Negation dropped: wrong in 6 of 8 cases.",
+            "1": "Stores the text of the condition instead of evaluating it."
+          }
+        }
+      ]
+    },
+    {
+      "taskType": 3,
+      "title": "Logical error identification",
+      "connectives": ["negation", "conjunction", "disjunction"],
+      "scenario": "A developer wants to block access when a user is BOTH under 18 AND not verified. They wrote:\n\nIF (age >= 18 OR isVerified) THEN denyAccess()",
+      "questions": [
+        {
+          "id": "t3-accuracy",
+          "criterion": "logicalAccuracy",
+          "prompt": "What does the written code actually do?",
+          "options": [
+            {"id": "t3a-4", "level": 4, "text": "It blocks every adult or verified user and lets through exactly the under-18, unverified users it was meant to block."},
+            {"id": "t3a-3", "level": 3, "text": "It blocks adults and verified users and lets through under-18, unverified users; changing OR to AND would fix it."},
+            {"id": "t3a-2", "level": 2, "text": "It blocks only the users who are both adults and verified at the same time, and lets every other user through without a check."},
+            {"id": "t3a-1", "level": 1, "text": "It correctly blocks under-18, unverified users and lets everyone else through."}
+          ],
+          "levelRationale": {
+            "4": "Correct description of the behavior.",
+            "3": "Behavior described correctly, plus one wrong claim about the fix that does not change the conclusion about what the code does.",
+            "2": "OR read as AND, which changes the conclusion.",
+            "1": "Incorrect throughout: says the code works."
+          }
+        },
+        {
+          "id": "t3-reasoning",
+          "criterion": "reasoningExplanation",
+          "prompt": "Which explanation best explains why the code is wrong?",
+          "options": [
+            {"id": "t3r-4", "level": 4, "text": "By De Morgan's law, NOT(age < 18 AND NOT isVerified) is (age >= 18 OR isVerified): the code tests who to let in, not who to block."},
+            {"id": "t3r-3", "level": 3, "text": "The code checks the opposite of what was intended: it tests who should be allowed in instead of who should be blocked."},
+            {"id": "t3r-2", "level": 2, "text": "The developer used OR where the description says AND, so changing OR to AND would make the code block the right users."},
+            {"id": "t3r-1", "level": 1, "text": "The code has a logic error because it does not do what the developer wanted, so the whole condition needs to be rewritten from scratch."}
+          ],
+          "levelRationale": {
+            "4": "Clear, complete: names the error and justifies it with De Morgan's law.",
+            "3": "Mostly clear; no justification of why the condition is the opposite.",
+            "2": "Attempted, but incomplete and leads to a wrong fix.",
+            "1": "No reasoning."
+          }
+        },
+        {
+          "id": "t3-connective",
+          "criterion": "connectiveApplication",
+          "prompt": "Which corrected condition blocks the right users?",
+          "options": [
+            {"id": "t3c-4", "level": 4, "text": "IF (age < 18 AND NOT isVerified) THEN denyAccess()"},
+            {"id": "t3c-3", "level": 3, "text": "IF NOT (age >= 18 OR isVerified) THEN denyAccess()"},
+            {"id": "t3c-2", "level": 2, "text": "IF (age < 18 OR NOT isVerified) THEN denyAccess()"},
+            {"id": "t3c-1", "level": 1, "text": "IF (age >= 18 AND isVerified) THEN denyAccess()"}
+          ],
+          "levelRationale": {
+            "4": "Correct connectives, stated directly.",
+            "3": "Correct, but written as a negated OR (awkward).",
+            "2": "De Morgan half-applied: parts negated but OR kept.",
+            "1": "Only the connective swapped; wrong."
+          }
+        },
+        {
+          "id": "t3-transfer",
+          "criterion": "transferToCodeContext",
+          "prompt": "The team wants to keep the condition exactly as written. Which change makes the program behave as intended?",
+          "options": [
+            {"id": "t3t-4", "level": 4, "text": "IF (age >= 18 OR isVerified) THEN allowAccess() ELSE denyAccess()"},
+            {"id": "t3t-3", "level": 3, "text": "IF (age >= 18 OR isVerified) THEN allowAccess()"},
+            {"id": "t3t-2", "level": 2, "text": "IF NOT (age >= 18) OR isVerified THEN denyAccess()"},
+            {"id": "t3t-1", "level": 1, "text": "IF (age >= 18 OR isVerified) THEN denyAccess() ELSE denyAccess()"}
+          ],
+          "levelRationale": {
+            "4": "Reuses the condition as the allow rule; every case handled.",
+            "3": "Allows the right users, but blocked users get no explicit denial (minor inconsistency).",
+            "2": "Negation applied to only part of the condition (partial mapping).",
+            "1": "Every user is blocked, so the condition no longer matters."
+          }
+        }
+      ]
+    }
+  ]
+}

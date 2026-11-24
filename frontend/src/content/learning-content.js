@@ -368,3 +368,22 @@ export const TEST_RUNNER = Object.freeze({
   submitting: 'Submitting complete test…',
   backToLast: 'Back to the last question',
 });
+
+// ---------------------------------------------------------------------------------------
+// CTA screen, ordered multiple choice (2026-11-25). The task content itself comes from the server
+// (docs/cta-ordered-choice-v2.json); these are only the labels around it. No score is shown.
+export const CTA_SCREEN = Object.freeze({
+  title: 'Critical Thinking Transfer Tasks',
+  intro: 'Three short tasks that apply logic to programming: 12 questions in all, one at a time. Choose the best answer to each question. When you continue to the next question, your answer is saved and can no longer be changed.',
+  start: 'Start the tasks',
+  taskOf: (n, total) => `Task ${n} of ${total}`,
+  questionOf: (i, n) => `Question ${i} of ${n}`,
+  chooseOne: 'Choose one answer to continue.',
+  next: 'Save and continue',
+  lockedNote: 'Answers are saved one at a time and cannot be changed afterwards.',
+  doneTitle: 'You have answered all 12 questions.',
+  submit: 'Submit my answers',
+  submitting: 'Submitting…',
+  submitted: 'Your answers have been submitted. Thank you.',
+  contentPending: 'The tasks are not available yet. Please ask your facilitator.',
+});

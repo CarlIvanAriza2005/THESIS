@@ -63,7 +63,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
   out.push('## 4.1 Respondents and data completeness', '',
     ...table(['', 'n'], [['Accounts in the export', s.accountsInExport], ['Test accounts excluded', s.testAccountsExcluded], ['Participants analysed', s.analysed],
       [`Took the pre-test (${formLabel(s.forms?.pretest)})`, s.withPretest], [`Took the post-test (${formLabel(s.forms?.posttest)})`, s.withPosttest], ['Pre-test and post-test (paired)', s.paired],
-      ['CTA final score (research instrument)', s.withCTA], [`**Complete datasets** (pre-test, post-test, CTA; target ${s.targetCompleteDatasets})`, `**${s.completeDatasets}**`],
+      ['CTA submitted (scored automatically)', s.withCTA], [`**Complete datasets** (pre-test, post-test, CTA; target ${s.targetCompleteDatasets})`, `**${s.completeDatasets}**`],
       ...(s.questionnaireStudentResponses !== null ? [['Student questionnaire responses', s.questionnaireStudentResponses]] : [])]));
   if (s.otherForms) out.push(`${s.otherForms} test session(s) were on another test form and are not analysed.`, '');
   if (s.missing.length) out.push('**Attrition** (participants missing an instrument):', '', ...table(['Participant', 'Missing'], s.missing.map(m => [m.pseudonym, m.missing.join(', ')])));
@@ -71,16 +71,22 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
 
   renderPrePost(out, { pp: r.prePost, perConnective: r.perConnective, reliability: r.reliability }, mainHeading);
 
-  // 4.7 CTA
+  // 4.7 CTA (ordered multiple choice, scored automatically), all participants and without CTA-flagged.
   const c = r.cta;
-  out.push('## 4.7 Critical Thinking Transfer (CTA)', '',
-    `CTA% = (raw - 12) / 36 x 100 for raw totals 12-48. ` + (c.n ? `n = ${c.n}; mean ${f(c.percentage.mean)}%, SD ${f(c.percentage.sd)}, median ${f(c.percentage.median)}.` : 'No final CTA scores yet.'), '',
+  const ctaTables = (block, label) => [
+    `${label}CTA% = (raw - 12) / 36 x 100 for raw totals 12-48. ` + (block.n ? `n = ${block.n}; mean ${f(block.percentage.mean)}%, SD ${f(block.percentage.sd)}, median ${f(block.percentage.median)}.` : 'No CTA scores yet.'), '',
     ...table(['Band', 'Range', 'f', '%'], [['High Transfer', '85-100'], ['Moderate', '70-84'], ['Partial', '55-69'], ['Minimal', 'below 55']]
-      .map(([b, range]) => [b, range, c.bands[b], c.n ? f(c.bands[b] / c.n * 100, 1) : 'n/a'])),
-    `Final scores: ${c.basis.meanOfTwoRaters} mean of two raters, ${c.basis.thirdRaterResolution} third-rater resolution; ${c.basis.incomplete} submission(s) incomplete; ${c.basis.pilotExcluded} pilot submission(s) excluded.`, '');
-  if (c.icc) out.push(...table(['Inter-rater reliability (two primary raters)', 'Value'], [
-    ['Submissions', c.icc.n], ['ICC(2,1) two-way random, absolute agreement, single measures', `${f(c.icc.icc2_1, 3)} (${c.icc.meetsThreshold ? 'meets' : 'below'} 0.75)`],
-    ['ICC(2,k) average measures', f(c.icc.icc2_k, 3)]]));
+      .map(([band, range]) => [band, range, block.bands[band], block.n ? f(block.bands[band] / block.n * 100, 1) : 'n/a']))];
+  out.push('## 4.7 Critical Thinking Transfer (CTA)', '',
+    'Ordered multiple choice, scored automatically: each answer is the rubric level (1-4) of the chosen option for its criterion; the existing rubric code totals the 12 levels (raw 12-48). There are no raters, so no inter-rater reliability.', '',
+    ...ctaTables(c, ''),
+    `Instrument review status of the scored attempts: ${Object.entries(c.byReviewStatus).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}; ${c.incomplete} attempt(s) incomplete.`, '',
+    ...table(['Reliability over the 12 CTA items', 'Value'], [['Items (k)', c.alpha.k], ['Complete attempts (n)', c.alpha.n],
+      ["Cronbach's alpha", `${f(c.alpha.alpha, 3)} (${c.alpha.interpretation})`]]));
+  out.push(`**CTA effort screening:** a response under ${c.effort.rapidBelowSeconds} s is a rapid guess; a participant is flagged when CTA RTE < ${c.effort.flagBelow.toFixed(2)} or the same displayed position was chosen on all 12 questions. Flagged: ${c.effort.flagged.length}.`, '');
+  const ctaFlaggedRows = c.effort.perStudent.filter(e => e.flagged);
+  if (ctaFlaggedRows.length) out.push(...table(['Participant', 'CTA RTE', 'Reasons'], ctaFlaggedRows.map(e => [e.pseudonym, f(e.rte, 2), e.reasons.join('; ')])));
+  out.push(`### CTA excluding CTA-flagged participants (${c.excludingFlagged.flagged} excluded)`, '', ...ctaTables(c.excludingFlagged, ''));
 
   renderObjective5(out, r.objective5, mainHeading);
 
@@ -155,7 +161,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
     '- Shapiro-Wilk: Royston (1995) AS R94, ported from R\'s `swilk.c`. p >= .05 is treated as normal.',
     '- Pre/post: if the gains are normal, a two-tailed paired t-test with Cohen\'s d = mean gain / SD of gains (0.20 small, 0.50 medium, 0.80 large). Otherwise a Wilcoxon signed-rank test as in R: zero differences dropped, exact distribution when n < 50 with no ties and no zeros, otherwise the normal approximation with tie and continuity correction. The effect size is the matched-pairs rank-biserial r = (T+ - T-)/(T+ + T-).',
     '- Hake: class-average g from mean pre % and mean post %; individual g excludes pre = 100%. High >= 0.70, medium 0.30-0.69, low < 0.30.',
-    '- CTA: final score = mean of the two raters, or the third rater\'s total where a third rater scored all three tasks. Only adviser- or expert-approved instruments count; pilot submissions are excluded. ICC from the two primary raters.',
+    '- CTA: ordered multiple choice, scored automatically from the chosen options\' levels with the system\'s rubric code; Cronbach\'s alpha over the 12 items; rapid guess < 5 s, flag CTA RTE < 0.90 or one displayed position on all 12 answers; results reported with and without CTA-flagged participants.',
     '- Objective 5: Pearson r if both variables pass Shapiro-Wilk, otherwise Spearman rho (t-distribution p, as SciPy).',
     '- Questionnaires: weighted mean = mean of all responses for the item, sub-characteristic or dimension, rounded to 2 decimals, then Table 3-9.', '');
   return out.join('\n');

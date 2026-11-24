@@ -23,6 +23,23 @@ Implementation: `backend/src/analysis/effort.js`. Known-answer tests: `backend/t
 
 Normality, pre/post test (paired t or Wilcoxon), mean gain with 95% CI, Hake's g, per-connective descriptives, KR-20 per form, and Objective 5 (gain vs CTA): once for all participants (4.2-4.6, 4.8) and once without flagged participants (4.12). The synthetic demo (`docs/analysis-demo/`) includes two rapid-guessers and one all-same pattern.
 
+## CTA effort screening (author decision 2026-11-25)
+
+The CTA, which is now ordered multiple choice, is screened separately:
+
+- The export's `cta_responses.csv` holds seconds per question.
+- An answer under 5 s is a rapid guess. CTA RTE is the share of timed answers at 5 s or more.
+- A participant is flagged when CTA RTE < 0.90, or when they chose the same displayed position on all 12 questions.
+
+Report 4.7 gives the CTA for all participants and again excluding CTA-flagged participants. The "excluding flagged" Objective 5 run also leaves them out.
+
+The synthetic demo has two CTA-flagged participants:
+
+- one always picks the first displayed option;
+- one answers four questions in 2 s.
+
+Details are in `docs/cta-interface.md`.
+
 ## Reliability from the study sample
 
 There is no pilot group. KR-20 for each test form, and Cronbach's alpha for each dimension of the student questionnaire (A1-A30), are computed from the study respondents, using complete responses (listwise). The expert questionnaire (B1-B60), answered by three IT experts, is reported with weighted means only: no alpha (author decision 2026-11-25).

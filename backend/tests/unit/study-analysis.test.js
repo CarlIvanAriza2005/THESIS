@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { analyzeStudy, CONNECTIVES } from '../../src/analysis/study-analysis.js';
 import { parseCsv } from '../../src/analysis/csv.js';
 import { toCsv } from '../../src/analysis/remediation-export.js';
-import { PILOT_REVIEW_STATUS } from '../../src/domain/cta/review-status.js';
 
 const close = (actual, expected, digits = 4) =>
   assert.ok(Math.abs(actual - expected) < 10 ** -digits, `${actual} != ${expected}`);
@@ -13,8 +12,12 @@ function form(pseudonym, kind, correct, testSetId = `${kind}-v2`) {
   return CONNECTIVES.flatMap((connective, c) => Array.from({ length: 5 }, (_, i) => ({
     pseudonym, kind, testSetId, position: c * 5 + i + 1, connective, isCorrect: i < correct[c] })));
 }
-const rating = (pseudonym, submission, raterOrder, raw, reviewStatus = 'adviser-approved') =>
-  ({ pseudonym, submission, instrumentId: 'cta-x', reviewStatus, rater: `R-${raterOrder}`, raterOrder, tasksRated: raw === '' ? 2 : 3, raw });
+// The ordered-choice CTA: 12 answers (3 tasks x 4 criteria), each the chosen option's level.
+const CRITERIA = ['logicalAccuracy', 'reasoningExplanation', 'connectiveApplication', 'transferToCodeContext'];
+const ctaRows = (pseudonym, level, { count = 12, position = i => (i % 4) + 1, seconds = () => 20 } = {}) =>
+  Array.from({ length: count }, (_, i) => ({ pseudonym, attempt: `C-${pseudonym}`, instrumentId: 'cta-oc', reviewStatus: 'author-reviewed',
+    task: Math.floor(i / 4) + 1, questionId: `t${Math.floor(i / 4) + 1}-q${i % 4}`, criterion: CRITERIA[i % 4], optionId: `o${i}`,
+    level: typeof level === 'function' ? level(i) : level, displayedPosition: position(i), seconds: seconds(i) }));
 
 function fixture() {
   const students = [
@@ -32,14 +35,12 @@ function fixture() {
     ...form('S-p4', 'pretest', [2, 2, 2, 2, 2]),                                   // left before the post-test
     ...form('S-t1', 'pretest', [5, 5, 5, 5, 5]), ...form('S-t1', 'posttest', [5, 5, 5, 5, 5]),
   ];
-  const cta = [
-    rating('S-p1', 'C-1', 1, 30), rating('S-p1', 'C-1', 2, 34),                      // mean 32
-    rating('S-p2', 'C-2', 1, 40), rating('S-p2', 'C-2', 2, 20), rating('S-p2', 'C-2', 3, 36),   // third rater resolves: 36
-    rating('S-p3', 'C-3', 1, 48), rating('S-p3', 'C-3', 2, 46),                      // mean 47
-    rating('S-p3', 'C-3p', 1, 12, PILOT_REVIEW_STATUS), rating('S-p3', 'C-3p', 2, 12, PILOT_REVIEW_STATUS),
-    rating('S-p4', 'C-4', 1, 40), rating('S-p4', 'C-4', 2, ''),                      // second rating unfinished
-    { pseudonym: 'S-p4', submission: 'C-5', instrumentId: 'cta-x', reviewStatus: 'adviser-approved', rater: '', raterOrder: '', tasksRated: '', raw: '' },
-    rating('S-t1', 'C-t', 1, 48), rating('S-t1', 'C-t', 2, 48),
+  const ctaResponses = [
+    ...ctaRows('S-p1', 2),                                       // raw 24 -> 33.33%, Minimal
+    ...ctaRows('S-p2', 3, { position: () => 1 }),                // raw 36 -> 66.67%, Partial; same displayed position on all 12 -> flagged
+    ...ctaRows('S-p3', 4, { seconds: i => (i < 4 ? 2 : 20) }),   // raw 48 -> 100%, High Transfer; 8 of 12 at 5 s or more -> RTE 0.67, flagged
+    ...ctaRows('S-p4', 3, { count: 11 }),                        // incomplete
+    ...ctaRows('S-t1', 4),                                       // a test account: excluded
   ];
   const violations = [
     { pseudonym: 'S-p1', violationIdentifier: 'IMP_COUNTEREXAMPLE_ACCEPTED', connective: 'implication', count: 3 },
@@ -52,7 +53,7 @@ function fixture() {
     { pseudonym: 'S-p2', violationIdentifier: 'IMP_COUNTEREXAMPLE_ACCEPTED', status: 'needs-support', attemptsToResolve: '' },
     { pseudonym: 'S-t1', violationIdentifier: 'IMP_COUNTEREXAMPLE_ACCEPTED', status: 'resolved', attemptsToResolve: 1 },
   ];
-  return { students, testItems, cta, violations, episodes };
+  return { students, testItems, ctaResponses, violations, episodes };
 }
 
 test('exclusions, form selection and attrition', () => {
@@ -69,7 +70,7 @@ test('exclusions, form selection and attrition', () => {
   // The form size is read from the data: the set most analysed students took.
   assert.deepEqual(sample.forms.pretest, { testSetId: 'pretest-v2', items: 25,
     perOperation: { negation: 5, conjunction: 5, disjunction: 5, implication: 5, biconditional: 5 } });
-  assert.deepEqual(sample.missing, [{ pseudonym: 'S-p4', missing: ['post-test', 'CTA rating incomplete'] }]);
+  assert.deepEqual(sample.missing, [{ pseudonym: 'S-p4', missing: ['post-test', 'CTA incomplete'] }]);
   assert.deepEqual(reliability.map(r => [r.form, r.n]), [['pretest', 4], ['posttest', 3]]);
 });
 
@@ -92,14 +93,22 @@ test('pre/post scores, Hake gain and per-connective scores', () => {
   assert.equal(prePost.test, 'Wilcoxon signed-rank');
 });
 
-test('CTA: mean of two raters, third-rater resolution, pilot and incomplete submissions', () => {
+test('CTA (ordered choice): scored from the chosen levels; alpha over 12 items; effort flags; reported without flagged', () => {
   const { cta } = analyzeStudy(fixture());
   assert.equal(cta.n, 3);
-  assert.deepEqual(cta.basis, { meanOfTwoRaters: 2, thirdRaterResolution: 1, incomplete: 2, pilotExcluded: 1 });
-  // Finals 32, 36, 47 -> (raw - 12) / 36 x 100.
-  close(cta.percentage.mean, ((20 + 24 + 35) / 36 * 100) / 3);
-  assert.deepEqual(cta.bands, { 'High Transfer': 1, Moderate: 0, Partial: 2, Minimal: 0 });
-  assert.equal(cta.icc.n, 3, 'ICC uses submissions with both primary ratings');
+  assert.equal(cta.incomplete, 1);
+  assert.deepEqual(cta.byReviewStatus, { 'author-reviewed': 3 });
+  close(cta.percentage.mean, (100 / 3 + 200 / 3 + 100) / 3);
+  assert.deepEqual(cta.bands, { 'High Transfer': 1, Moderate: 0, Partial: 1, Minimal: 1 });
+  assert.equal(cta.icc, undefined, 'no raters, no ICC');
+  assert.deepEqual([cta.alpha.k, cta.alpha.n], [12, 3]);
+  close(cta.alpha.alpha, 1);   // every item ranks the three students identically
+  const reasons = Object.fromEntries(cta.effort.perStudent.map(e => [e.pseudonym, e.reasons]));
+  assert.deepEqual(reasons, { 'S-p1': [], 'S-p2': ['CTA: same displayed position on all 12 questions'], 'S-p3': ['CTA RTE < 0.90'] });
+  close(cta.effort.perStudent.find(e => e.pseudonym === 'S-p3').rte, 8 / 12);
+  assert.deepEqual(cta.effort.flagged.sort(), ['S-p2', 'S-p3']);
+  assert.deepEqual([cta.excludingFlagged.flagged, cta.excludingFlagged.n], [2, 1]);
+  assert.deepEqual(cta.excludingFlagged.bands, { 'High Transfer': 0, Moderate: 0, Partial: 0, Minimal: 1 });
 });
 
 test('error log counts only analysed participants', () => {

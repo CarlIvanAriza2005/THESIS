@@ -69,23 +69,19 @@ test('publishing accepts adviser-approved and expert-approved, stores the status
   assert.equal(await statusOf('cta-pending'), undefined);
 });
 
-test('an adviser-approved instrument is offered for research and its submissions record adviser-approved', async () => {
-  // A pending instrument that is not pilot-enabled is never offered.
-  await pool.query(`INSERT INTO cta_instruments (id, tasks, rubric_version, rubric_descriptors, review_reference) VALUES ('cta-hidden', $1, 'r', '{}', 'x')`,
-    [JSON.stringify(instrument('x').tasks)]);
-  const view = await cta.studentView(student, post);
-  assert.equal(view.status, 'available');
-  const offered = Object.fromEntries(view.instruments.map(i => [i.id, [i.reviewStatus, i.pilotEnabled]]));
-  assert.deepEqual(offered['cta-adviser-v1'], ['adviser-approved', false]);
-  assert.deepEqual(offered['cta-expert-v1'], ['expert-approved', false]);
-  assert.equal('cta-hidden' in offered, false);
-  await assert.rejects(cta.submit(student, { posttestSessionId: post, instrumentId: 'cta-hidden',
-    responses: [1, 2, 3].map(taskType => ({ taskType, text: 'answer' })) }), e => e.code === 'CONTENT_PENDING');
-
-  const saved = await cta.submit(student, { posttestSessionId: post, instrumentId: 'cta-adviser-v1',
-    responses: [1, 2, 3].map(taskType => ({ taskType, text: `Full answer ${taskType}` })) });
-  assert.equal((await pool.query('SELECT instrument_review_status FROM cta_submissions WHERE id = $1', [saved.submissionId])).rows[0].instrument_review_status, 'adviser-approved');
-  const queue = await cta.queue(rater);
-  assert.deepEqual(queue.submissions.map(s => [s.instrumentId, s.reviewStatus]), [['cta-adviser-v1', 'adviser-approved']]);
-  assert.equal((await cta.detail(rater, saved.submissionId)).reviewStatus, 'adviser-approved');
+test('author-reviewed (migration 015) is accepted, offered for the ordered-choice CTA, and updatable to adviser-approved', async () => {
+  const { OFFERED_REVIEW_STATUSES, AUTHOR_REVIEW_STATUS } = await import('../../src/domain/cta/review-status.js');
+  const { setCTAReviewStatus } = await import('../../src/persistence/cta-ordered-publication.js');
+  assert.equal(AUTHOR_REVIEW_STATUS, 'author-reviewed');
+  assert.deepEqual([...OFFERED_REVIEW_STATUSES].sort(), ['adviser-approved', 'author-reviewed', 'expert-approved']);
+  assert.equal(isResearchReviewStatus('author-reviewed'), false, 'author review is not an adviser approval');
+  await pool.query(`INSERT INTO cta_instruments (id, tasks, rubric_version, rubric_descriptors, review_reference, review_status, format, content)
+    VALUES ('cta-oc', $1, 'r', '{}', 'Reviewed by the author on 2026-11-25; adviser review pending.', 'author-reviewed', 'ordered-choice', '{}')`, [JSON.stringify(instrument('x').tasks)]);
+  const dry = await setCTAReviewStatus(pool, 'cta-oc', 'adviser-approved', 'Content review by the thesis adviser (fixture)');
+  assert.deepEqual([dry.mode, dry.from, dry.to], ['dry-run', 'author-reviewed', 'adviser-approved']);
+  assert.equal(await statusOf('cta-oc'), 'author-reviewed', 'a dry run writes nothing');
+  await setCTAReviewStatus(pool, 'cta-oc', 'adviser-approved', 'Content review by the thesis adviser (fixture)', { write: true });
+  assert.equal(await statusOf('cta-oc'), 'adviser-approved');
+  await assert.rejects(setCTAReviewStatus(pool, 'cta-oc', 'cvi-approved', 'x'), /Unknown review status/);
+  await assert.rejects(setCTAReviewStatus(pool, 'cta-oc', 'adviser-approved', ' '), /review reference/);
 });

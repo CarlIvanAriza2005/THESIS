@@ -33,7 +33,7 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
   const hashed = (prefix, id) => `${prefix}-${createHmac('sha256', key).update(id).digest('hex').slice(0, 12)}`;
   const pseudonym = id => hashed('S', id);
   const testSet = new Set(testAccounts.map(a => a.trim().toLowerCase()).filter(Boolean));
-  const testItems = [], cta = [], violations = [], timings = [], testFlags = [];
+  const testItems = [], ctaResponses = [], violations = [], timings = [], testFlags = [];
   let testAccountsMatched = 0, testAccountsByPrefix = 0;
   const client = await pool.connect();
   try {
@@ -97,19 +97,16 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
           WHERE s.student_id = $1 AND s.submitted_at IS NOT NULL GROUP BY s.id, s.kind, s.test_set_id ORDER BY s.kind, s.test_set_id`, [id])).rows) {
         testFlags.push({ pseudonym: p, kind: s.kind, testSetId: s.testSetId, items: s.answers.length, ...answerPatterns(s.answers) });
       }
-      // CTA: one row per rater per submission, in rating order. raw = sum of 12 criterion
-      // scores (3 tasks x 4 criteria), only when that rater rated all three tasks.
-      const submissions = (await client.query(`SELECT id, instrument_id AS "instrumentId", instrument_review_status AS "reviewStatus"
-        FROM cta_submissions WHERE student_id = $1 ORDER BY submitted_at, id`, [id])).rows;
-      for (const sub of submissions) {
-        const raters = (await client.query(`SELECT r.rater_id AS "raterId", min(r.rated_at) AS first, count(*)::int AS tasks,
-            sum(r.logical_accuracy + r.reasoning_explanation + r.connective_application + r.transfer_to_code_context)::int AS raw
-          FROM cta_responses p JOIN cta_ratings r ON r.response_id = p.id WHERE p.submission_id = $1
-          GROUP BY r.rater_id ORDER BY first, r.rater_id`, [sub.id])).rows;
-        const base = { pseudonym: p, submission: hashed('C', sub.id), instrumentId: sub.instrumentId, reviewStatus: sub.reviewStatus };
-        if (!raters.length) cta.push({ ...base, rater: null, raterOrder: null, tasksRated: 0, raw: null });
-        raters.forEach((r, i) => cta.push({ ...base, rater: hashed('R', r.raterId), raterOrder: i + 1, tasksRated: r.tasks,
-          raw: r.tasks === 3 ? r.raw : null }));
+      // CTA (ordered multiple choice, scored automatically): one row per answered question of a
+      // submitted attempt. level = rubric level of the chosen option; displayedPosition = where that
+      // option was shown (1-4); seconds = browser-recorded time on the question.
+      for (const r of (await client.query(`SELECT a.id AS "attemptId", a.instrument_id AS "instrumentId", a.instrument_review_status AS "reviewStatus",
+          c.task_type AS task, c.question_id AS "questionId", c.criterion, c.option_id AS "optionId", c.level, c.displayed_position AS "displayedPosition",
+          c.seconds FROM cta_choice_attempts a JOIN cta_choice_answers c ON c.attempt_id = a.id
+          WHERE a.student_id = $1 AND a.submitted_at IS NOT NULL ORDER BY a.submitted_at, a.id, c.question_index`, [id])).rows) {
+        ctaResponses.push({ pseudonym: p, attempt: hashed('C', r.attemptId), instrumentId: r.instrumentId, reviewStatus: r.reviewStatus, task: r.task,
+          questionId: r.questionId, criterion: r.criterion, optionId: r.optionId, level: r.level, displayedPosition: r.displayedPosition,
+          seconds: r.seconds === null ? null : Number(r.seconds) });
       }
       for (const v of (await client.query(`SELECT v.violation_identifier AS id, count(*)::int AS n FROM violation_records v
           JOIN attempts a ON a.id = v.attempt_id WHERE a.student_id = $1 AND a.adaptive_result IS NOT NULL GROUP BY 1 ORDER BY 1`, [id])).rows) {
@@ -123,7 +120,7 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
       for (const m of metrics) episodes.push({ pseudonym: p, ...m });
     }
     await client.query('ROLLBACK');
-    return { students, episodes, testItems, cta, violations, timings, testFlags, summary: {
+    return { students, episodes, testItems, ctaResponses, violations, timings, testFlags, summary: {
       testAccounts: { listed: testSet.size, matched: testAccountsMatched, emailPrefix: TEST_EMAIL_PREFIX, byEmailPrefix: testAccountsByPrefix },
       timingTable: hasTimingTable,
       generatedAt: new Date().toISOString(),
