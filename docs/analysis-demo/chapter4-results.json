@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-24T04:25:00.954Z",
+  "generatedAt": "2026-11-24T17:55:59.988Z",
   "inputs": [
     "export",
     "questionnaire",
@@ -18,24 +18,48 @@
       "withCTA": 30,
       "completeDatasets": 30,
       "targetCompleteDatasets": 30,
+      "forms": {
+        "pretest": {
+          "testSetId": "pretest-v3",
+          "items": 15,
+          "perOperation": {
+            "negation": 3,
+            "conjunction": 3,
+            "disjunction": 3,
+            "implication": 3,
+            "biconditional": 3
+          }
+        },
+        "posttest": {
+          "testSetId": "posttest-v3",
+          "items": 15,
+          "perOperation": {
+            "negation": 3,
+            "conjunction": 3,
+            "disjunction": 3,
+            "implication": 3,
+            "biconditional": 3
+          }
+        }
+      },
       "otherForms": 0,
       "missing": [
         {
-          "pseudonym": "S-06d78109d31e",
+          "pseudonym": "S-1447d41fe55f",
           "missing": [
+            "post-test",
             "CTA"
           ]
         },
         {
-          "pseudonym": "S-65ee2dd6cc1b",
+          "pseudonym": "S-562c3b1aea82",
           "missing": [
             "CTA rating incomplete"
           ]
         },
         {
-          "pseudonym": "S-f61390544f5a",
+          "pseudonym": "S-c4c087202482",
           "missing": [
-            "post-test",
             "CTA"
           ]
         }
@@ -46,45 +70,45 @@
       "n": 32,
       "pre": {
         "n": 32,
-        "mean": 45.875,
-        "sd": 22.763510699249327,
-        "median": 44,
-        "min": 8,
-        "max": 92
+        "mean": 45.416666666666664,
+        "sd": 20.280293947096656,
+        "median": 46.666666666666664,
+        "min": 6.666666666666667,
+        "max": 86.66666666666667
       },
       "post": {
         "n": 32,
-        "mean": 63,
-        "sd": 20.99462296752164,
-        "median": 62,
-        "min": 24,
+        "mean": 61.25000000000001,
+        "sd": 24.152294576982396,
+        "median": 63.33333333333333,
+        "min": 13.333333333333334,
         "max": 100
       },
       "gain": {
         "n": 32,
-        "mean": 17.125,
-        "sd": 13.902308928677535,
-        "median": 16,
-        "min": -16,
-        "max": 48
+        "mean": 15.83333333333333,
+        "sd": 17.90056165395046,
+        "median": 13.333333333333336,
+        "min": -19.999999999999993,
+        "max": 60
       },
       "normality": {
         "pre": {
           "n": 32,
-          "W": 0.9645800593965508,
-          "p": 0.36456465598896615,
+          "W": 0.9718455130941825,
+          "p": 0.5518340970428957,
           "normal": true
         },
         "post": {
           "n": 32,
-          "W": 0.9691541194243853,
-          "p": 0.47638298505563703,
+          "W": 0.9574036354952074,
+          "p": 0.23291185921700397,
           "normal": true
         },
         "gain": {
           "n": 32,
-          "W": 0.9860867436473385,
-          "p": 0.944485610971924,
+          "W": 0.9726742427867985,
+          "p": 0.5762545295735573,
           "normal": true
         }
       },
@@ -92,37 +116,37 @@
       "tTest": {
         "n": 32,
         "df": 31,
-        "meanDiff": 17.125,
-        "sdDiff": 13.902308928677535,
-        "t": 6.968168346678524,
-        "p": 8.08444600365031e-8,
+        "meanDiff": 15.83333333333333,
+        "sdDiff": 17.90056165395046,
+        "t": 5.003578138037337,
+        "p": 0.00002125872782927763,
         "ci95": [
-          12.112683128208761,
-          22.13731687179124
+          9.379492632990747,
+          22.287174033675914
         ],
-        "cohensD": 1.2318097725964594,
+        "cohensD": 0.88451600790074,
         "dLabel": "large"
       },
       "wilcoxon": {
-        "n": 31,
-        "zeros": 1,
-        "Tplus": 476.5,
-        "Tminus": 19.5,
-        "V": 476.5,
-        "T": 19.5,
-        "rankBiserial": 0.9213709677419355,
+        "n": 29,
+        "zeros": 3,
+        "Tplus": 395,
+        "Tminus": 40,
+        "V": 395,
+        "T": 40,
+        "rankBiserial": 0.8160919540229885,
         "method": "normal approximation (tie and continuity correction)",
-        "z": 4.472523136157398,
-        "p": 0.000007730203354192786
+        "z": 3.8296574980235585,
+        "p": 0.0001283217337569212
       },
       "ci95MeanGain": [
-        12.112683128208761,
-        22.13731687179124
+        9.379492632990747,
+        22.287174033675914
       ],
       "hake": {
-        "classAverage": 0.3163972286374134,
-        "classAverageLabel": "medium",
-        "meanIndividual": 0.35175177328709933,
+        "classAverage": 0.29007633587786275,
+        "classAverageLabel": "low",
+        "meanIndividual": 0.31974969474969467,
         "meanIndividualLabel": "medium",
         "nIndividual": 32,
         "excludedPre100": 0
@@ -131,440 +155,185 @@
     "perConnective": [
       {
         "connective": "negation",
-        "items": 5,
-        "n": 32,
+        "items": 3,
+        "descriptiveOnly": true,
         "pre": {
           "n": 32,
-          "mean": 51.25,
-          "sd": 27.327169512197692,
-          "median": 60,
+          "mean": 54.16666666666667,
+          "sd": 34.65136138563875,
+          "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "post": {
           "n": 32,
-          "mean": 68.75,
-          "sd": 28.255744491593095,
-          "median": 80,
-          "min": 20,
+          "mean": 59.374999999999986,
+          "sd": 33.58440391580485,
+          "median": 66.66666666666666,
+          "min": 0,
           "max": 100
         },
         "gain": {
           "n": 32,
-          "mean": 17.5,
-          "sd": 28.624374905134214,
-          "median": 20,
-          "min": -40,
+          "mean": 5.208333333333332,
+          "sd": 37.01145323073515,
+          "median": 0,
+          "min": -66.66666666666667,
           "max": 100
         },
-        "normality": {
-          "pre": {
-            "n": 32,
-            "W": 0.9363218693564002,
-            "p": 0.05891024615609247,
-            "normal": true
-          },
-          "post": {
-            "n": 32,
-            "W": 0.8616435207400344,
-            "p": 0.0007493446675828214,
-            "normal": false
-          },
-          "gain": {
-            "n": 32,
-            "W": 0.9196385422359739,
-            "p": 0.020326288149574722,
-            "normal": false
-          }
-        },
-        "test": "Wilcoxon signed-rank",
-        "tTest": {
-          "n": 32,
-          "df": 31,
-          "meanDiff": 17.5,
-          "sdDiff": 28.624374905134214,
-          "t": 3.4584143651765973,
-          "p": 0.0016016762753757697,
-          "ci95": [
-            7.179812323438993,
-            27.820187676561005
-          ],
-          "cohensD": 0.6113670624423352,
-          "dLabel": "medium"
-        },
-        "wilcoxon": {
-          "n": 25,
-          "zeros": 7,
-          "Tplus": 273.5,
-          "Tminus": 51.5,
-          "V": 273.5,
-          "T": 51.5,
-          "rankBiserial": 0.683076923076923,
-          "method": "normal approximation (tie and continuity correction)",
-          "z": 3.063834913045967,
-          "p": 0.0021851945906895954
-        },
-        "ci95MeanGain": [
-          7.179812323438993,
-          27.820187676561005
-        ],
         "hake": {
-          "classAverage": 0.358974358974359,
-          "classAverageLabel": "medium",
-          "meanIndividual": 0.3431034482758621,
-          "meanIndividualLabel": "medium",
-          "nIndividual": 29,
-          "excludedPre100": 3
+          "classAverage": 0.11363636363636323,
+          "classAverageLabel": "low",
+          "meanIndividual": 0.14583333333333334,
+          "meanIndividualLabel": "low",
+          "nIndividual": 24,
+          "excludedPre100": 8
         }
       },
       {
         "connective": "conjunction",
-        "items": 5,
-        "n": 32,
+        "items": 3,
+        "descriptiveOnly": true,
         "pre": {
           "n": 32,
           "mean": 46.875,
-          "sd": 29.885534314954494,
-          "median": 40,
+          "sd": 26.585056572723524,
+          "median": 33.33333333333333,
           "min": 0,
           "max": 100
         },
         "post": {
           "n": 32,
-          "mean": 60,
-          "sd": 25.4000254000381,
-          "median": 60,
+          "mean": 61.45833333333332,
+          "sd": 33.98225870671395,
+          "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "gain": {
           "n": 32,
-          "mean": 13.125,
-          "sd": 30.736916965045943,
-          "median": 20,
-          "min": -60,
-          "max": 80
+          "mean": 14.583333333333336,
+          "sd": 40.549540477974716,
+          "median": 16.666666666666664,
+          "min": -66.66666666666667,
+          "max": 100
         },
-        "normality": {
-          "pre": {
-            "n": 32,
-            "W": 0.9366544080249447,
-            "p": 0.060197477114977804,
-            "normal": true
-          },
-          "post": {
-            "n": 32,
-            "W": 0.934443503989725,
-            "p": 0.05215176016926326,
-            "normal": true
-          },
-          "gain": {
-            "n": 32,
-            "W": 0.9391104567522842,
-            "p": 0.0706421190586266,
-            "normal": true
-          }
-        },
-        "test": "paired t-test",
-        "tTest": {
-          "n": 32,
-          "df": 31,
-          "meanDiff": 13.125,
-          "sdDiff": 30.736916965045943,
-          "t": 2.4155386862325967,
-          "p": 0.021797585224406155,
-          "ci95": [
-            2.043159689794672,
-            24.20684031020533
-          ],
-          "cohensD": 0.4270109463133783,
-          "dLabel": "small"
-        },
-        "wilcoxon": {
-          "n": 25,
-          "zeros": 7,
-          "Tplus": 242.5,
-          "Tminus": 82.5,
-          "V": 242.5,
-          "T": 82.5,
-          "rankBiserial": 0.49230769230769234,
-          "method": "normal approximation (tie and continuity correction)",
-          "z": 2.19336426809581,
-          "p": 0.028281144604098234
-        },
-        "ci95MeanGain": [
-          2.043159689794672,
-          24.20684031020533
-        ],
         "hake": {
-          "classAverage": 0.24705882352941178,
+          "classAverage": 0.27450980392156843,
           "classAverageLabel": "low",
-          "meanIndividual": 0.26781609195402295,
+          "meanIndividual": 0.23888888888888887,
           "meanIndividualLabel": "low",
-          "nIndividual": 29,
-          "excludedPre100": 3
+          "nIndividual": 30,
+          "excludedPre100": 2
         }
       },
       {
         "connective": "disjunction",
-        "items": 5,
-        "n": 32,
+        "items": 3,
+        "descriptiveOnly": true,
         "pre": {
           "n": 32,
-          "mean": 46.25,
-          "sd": 29.811234080784963,
-          "median": 40,
+          "mean": 39.58333333333333,
+          "sd": 29.859287682928738,
+          "median": 33.33333333333333,
           "min": 0,
           "max": 100
         },
         "post": {
           "n": 32,
-          "mean": 68.125,
-          "sd": 23.201432102628992,
-          "median": 60,
-          "min": 20,
+          "mean": 61.45833333333333,
+          "sd": 37.01145323073516,
+          "median": 66.66666666666666,
+          "min": 0,
           "max": 100
         },
         "gain": {
           "n": 32,
           "mean": 21.875,
-          "sd": 27.525647863812047,
-          "median": 20,
-          "min": -40,
-          "max": 80
+          "sd": 36.524038335650765,
+          "median": 16.666666666666664,
+          "min": -33.33333333333333,
+          "max": 100
         },
-        "normality": {
-          "pre": {
-            "n": 32,
-            "W": 0.887969817477812,
-            "p": 0.0031022954395335403,
-            "normal": false
-          },
-          "post": {
-            "n": 32,
-            "W": 0.9018944874589894,
-            "p": 0.006923004433630287,
-            "normal": false
-          },
-          "gain": {
-            "n": 32,
-            "W": 0.950196124058511,
-            "p": 0.14598329912947172,
-            "normal": true
-          }
-        },
-        "test": "paired t-test",
-        "tTest": {
-          "n": 32,
-          "df": 31,
-          "meanDiff": 21.875,
-          "sdDiff": 27.525647863812047,
-          "t": 4.495577627087629,
-          "p": 0.00009065220676743931,
-          "ci95": [
-            11.950945664667818,
-            31.79905433533218
-          ],
-          "cohensD": 0.7947133563660476,
-          "dLabel": "medium"
-        },
-        "wilcoxon": {
-          "n": 25,
-          "zeros": 7,
-          "Tplus": 292.5,
-          "Tminus": 32.5,
-          "V": 292.5,
-          "T": 32.5,
-          "rankBiserial": 0.8,
-          "method": "normal approximation (tie and continuity correction)",
-          "z": 3.5474459753643455,
-          "p": 0.00038898551963561563
-        },
-        "ci95MeanGain": [
-          11.950945664667818,
-          31.79905433533218
-        ],
         "hake": {
-          "classAverage": 0.4069767441860465,
+          "classAverage": 0.3620689655172413,
           "classAverageLabel": "medium",
-          "meanIndividual": 0.45370370370370366,
+          "meanIndividual": 0.33888888888888885,
           "meanIndividualLabel": "medium",
-          "nIndividual": 27,
-          "excludedPre100": 5
+          "nIndividual": 30,
+          "excludedPre100": 2
         }
       },
       {
         "connective": "implication",
-        "items": 5,
-        "n": 32,
+        "items": 3,
+        "descriptiveOnly": true,
         "pre": {
           "n": 32,
-          "mean": 44.375,
-          "sd": 28.617330639024072,
-          "median": 40,
+          "mean": 47.91666666666667,
+          "sd": 28.000896043010307,
+          "median": 33.33333333333333,
           "min": 0,
           "max": 100
         },
         "post": {
           "n": 32,
-          "mean": 56.875,
-          "sd": 27.40820456395046,
-          "median": 60,
+          "mean": 60.41666666666667,
+          "sd": 27.353388918096776,
+          "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "gain": {
           "n": 32,
           "mean": 12.5,
-          "sd": 29.946188297484323,
-          "median": 10,
-          "min": -40,
-          "max": 100
+          "sd": 29.022300164012425,
+          "median": 0,
+          "min": -66.66666666666666,
+          "max": 66.66666666666667
         },
-        "normality": {
-          "pre": {
-            "n": 32,
-            "W": 0.8747345486629893,
-            "p": 0.0014958601627636525,
-            "normal": false
-          },
-          "post": {
-            "n": 32,
-            "W": 0.9253772261251807,
-            "p": 0.029162417531026753,
-            "normal": false
-          },
-          "gain": {
-            "n": 32,
-            "W": 0.9293277378649295,
-            "p": 0.03751096792258419,
-            "normal": false
-          }
-        },
-        "test": "Wilcoxon signed-rank",
-        "tTest": {
-          "n": 32,
-          "df": 31,
-          "meanDiff": 12.5,
-          "sdDiff": 29.946188297484323,
-          "t": 2.361258047809541,
-          "p": 0.024678766083158627,
-          "ci95": [
-            1.7032477756487054,
-            23.296752224351295
-          ],
-          "cohensD": 0.4174153944343589,
-          "dLabel": "small"
-        },
-        "wilcoxon": {
-          "n": 24,
-          "zeros": 8,
-          "Tplus": 225.5,
-          "Tminus": 74.5,
-          "V": 225.5,
-          "T": 74.5,
-          "rankBiserial": 0.5033333333333333,
-          "method": "normal approximation (tie and continuity correction)",
-          "z": 2.2111487100582305,
-          "p": 0.027025540783452134
-        },
-        "ci95MeanGain": [
-          1.7032477756487054,
-          23.296752224351295
-        ],
         "hake": {
-          "classAverage": 0.2247191011235955,
+          "classAverage": 0.24000000000000002,
           "classAverageLabel": "low",
-          "meanIndividual": 0.0989247311827957,
+          "meanIndividual": 0.20238095238095238,
           "meanIndividualLabel": "low",
-          "nIndividual": 31,
-          "excludedPre100": 1
+          "nIndividual": 28,
+          "excludedPre100": 4
         }
       },
       {
         "connective": "biconditional",
-        "items": 5,
-        "n": 32,
+        "items": 3,
+        "descriptiveOnly": true,
         "pre": {
           "n": 32,
-          "mean": 40.625,
-          "sd": 30.26096175688428,
-          "median": 40,
+          "mean": 38.54166666666667,
+          "sd": 30.65518134621251,
+          "median": 33.33333333333333,
           "min": 0,
           "max": 100
         },
         "post": {
           "n": 32,
-          "mean": 61.25,
-          "sd": 28.708771279647216,
-          "median": 60,
+          "mean": 63.541666666666664,
+          "sd": 33.181779125746424,
+          "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "gain": {
           "n": 32,
-          "mean": 20.625,
-          "sd": 27.112370703449937,
-          "median": 20,
-          "min": -40,
-          "max": 80
+          "mean": 25.000000000000004,
+          "sd": 35.921060405354986,
+          "median": 33.33333333333333,
+          "min": -33.33333333333333,
+          "max": 100
         },
-        "normality": {
-          "pre": {
-            "n": 32,
-            "W": 0.9133123733222047,
-            "p": 0.013749270444943442,
-            "normal": false
-          },
-          "post": {
-            "n": 32,
-            "W": 0.9214149450569089,
-            "p": 0.022714991193749742,
-            "normal": false
-          },
-          "gain": {
-            "n": 32,
-            "W": 0.9574996857328069,
-            "p": 0.234347343055461,
-            "normal": true
-          }
-        },
-        "test": "paired t-test",
-        "tTest": {
-          "n": 32,
-          "df": 31,
-          "meanDiff": 20.625,
-          "sdDiff": 27.112370703449937,
-          "t": 4.303298305114065,
-          "p": 0.00015620418912145334,
-          "ci95": [
-            10.849947970273037,
-            30.400052029726965
-          ],
-          "cohensD": 0.7607228532536829,
-          "dLabel": "medium"
-        },
-        "wilcoxon": {
-          "n": 25,
-          "zeros": 7,
-          "Tplus": 288.5,
-          "Tminus": 36.5,
-          "V": 288.5,
-          "T": 36.5,
-          "rankBiserial": 0.7753846153846153,
-          "method": "normal approximation (tie and continuity correction)",
-          "z": 3.441263319346938,
-          "p": 0.0005790047676442024
-        },
-        "ci95MeanGain": [
-          10.849947970273037,
-          30.400052029726965
-        ],
         "hake": {
-          "classAverage": 0.3473684210526316,
+          "classAverage": 0.40677966101694907,
           "classAverageLabel": "medium",
-          "meanIndividual": 0.26222222222222225,
-          "meanIndividualLabel": "low",
+          "meanIndividual": 0.36666666666666664,
+          "meanIndividualLabel": "medium",
           "nIndividual": 30,
           "excludedPre100": 2
         }
@@ -573,34 +342,36 @@
     "reliability": [
       {
         "form": "pretest",
+        "testSetId": "pretest-v3",
         "n": 33,
-        "k": 25,
-        "kr20": 0.8575342727307443,
-        "interpretation": "good"
+        "k": 15,
+        "kr20": 0.6538565996740902,
+        "interpretation": "below 0.70"
       },
       {
         "form": "posttest",
+        "testSetId": "posttest-v3",
         "n": 32,
-        "k": 25,
-        "kr20": 0.8304211797423888,
-        "interpretation": "good"
+        "k": 15,
+        "kr20": 0.7827518104015799,
+        "interpretation": "acceptable"
       }
     ],
     "cta": {
       "n": 30,
       "percentage": {
         "n": 30,
-        "mean": 70.18518518518518,
-        "sd": 13.83963168357228,
-        "median": 67.36111111111111,
-        "min": 50,
-        "max": 100
+        "mean": 64.35185185185185,
+        "sd": 17.71650920619642,
+        "median": 64.58333333333334,
+        "min": 18.055555555555554,
+        "max": 97.22222222222221
       },
       "bands": {
         "High Transfer": 4,
-        "Moderate": 9,
-        "Partial": 14,
-        "Minimal": 3
+        "Moderate": 5,
+        "Partial": 13,
+        "Minimal": 8
       },
       "basis": {
         "meanOfTwoRaters": 28,
@@ -611,12 +382,12 @@
       "icc": {
         "n": 30,
         "k": 2,
-        "msr": 47.94770114942527,
-        "msc": 0.4166666666666548,
-        "mse": 1.5890804597701231,
-        "icc2_1": 0.9373213414209018,
-        "icc2_k": 0.9676467412818943,
-        "icc3_1": 0.9358424020233423,
+        "msr": 82.26206896551724,
+        "msc": 0.5999999999999746,
+        "mse": 0.9448275862069289,
+        "icc2_1": 0.9775597623324576,
+        "icc2_k": 0.9886525615584557,
+        "icc3_1": 0.9772896808951506,
         "meetsThreshold": true,
         "threshold": 0.75
       }
@@ -626,33 +397,33 @@
       "normality": {
         "gain": {
           "n": 30,
-          "W": 0.9877511848455998,
-          "p": 0.9744445733715922,
+          "W": 0.9738114792073053,
+          "p": 0.6477706736383073,
           "normal": true
         },
         "cta": {
           "n": 30,
-          "W": 0.9121269560386287,
-          "p": 0.01684311333628773,
-          "normal": false
+          "W": 0.9536455520654332,
+          "p": 0.21146515035783625,
+          "normal": true
         }
       },
-      "method": "Spearman rho",
-      "coefficient": -0.05761072693650081,
-      "p": 0.7623547306310093,
+      "method": "Pearson r",
+      "coefficient": 0.43354701573703663,
+      "p": 0.016691660142931393,
       "pearson": {
         "n": 30,
-        "r": -0.005589676872635066,
-        "t": -0.029578251910674345,
+        "r": 0.43354701573703663,
+        "t": 2.5458177594512836,
         "df": 28,
-        "p": 0.9766132336814278
+        "p": 0.016691660142931393
       },
       "spearman": {
         "n": 30,
-        "rho": -0.05761072693650081,
-        "t": -0.3053544689182061,
+        "rho": 0.4609123741857498,
+        "t": 2.748246085909082,
         "df": 28,
-        "p": 0.7623547306310093
+        "p": 0.010365967608965338
       }
     },
     "questionnaires": {
@@ -664,7 +435,7 @@
               "item": "A1",
               "n": 30,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.2,
+              "mean": 4.13,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -672,7 +443,7 @@
               "item": "A2",
               "n": 30,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.23,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -680,15 +451,15 @@
               "item": "A3",
               "n": 30,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.03,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.47,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A4",
               "n": 30,
               "subcharacteristic": "Functional completeness",
-              "mean": 3.7,
+              "mean": 3.73,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -696,7 +467,7 @@
               "item": "A5",
               "n": 30,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.27,
+              "mean": 4.37,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -704,15 +475,15 @@
               "item": "A6",
               "n": 30,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.1,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.47,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A7",
               "n": 30,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.33,
+              "mean": 4.3,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -720,15 +491,15 @@
               "item": "A8",
               "n": 30,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.33,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.1,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A9",
               "n": 30,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.3,
+              "mean": 4.43,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -744,7 +515,7 @@
               "item": "A11",
               "n": 30,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 3.67,
+              "mean": 3.63,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -752,7 +523,7 @@
               "item": "A12",
               "n": 30,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.4,
+              "mean": 4.27,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -760,15 +531,15 @@
               "item": "A13",
               "n": 30,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.37,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.13,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A14",
               "n": 30,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.1,
+              "mean": 4.2,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -776,7 +547,7 @@
               "item": "A15",
               "n": 30,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.27,
+              "mean": 4.37,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -784,23 +555,23 @@
               "item": "A16",
               "n": 30,
               "subcharacteristic": "Learnability",
-              "mean": 4.4,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.17,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A17",
               "n": 30,
               "subcharacteristic": "Learnability",
-              "mean": 4.1,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.27,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A18",
               "n": 30,
               "subcharacteristic": "Learnability",
-              "mean": 3.6,
+              "mean": 3.97,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -808,31 +579,31 @@
               "item": "A19",
               "n": 30,
               "subcharacteristic": "Learnability",
-              "mean": 4.27,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.13,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A20",
               "n": 30,
               "subcharacteristic": "Learnability",
-              "mean": 4.27,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.03,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A21",
               "n": 30,
               "subcharacteristic": "Operability",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.3,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A22",
               "n": 30,
               "subcharacteristic": "Operability",
-              "mean": 4.1,
+              "mean": 4.2,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -840,7 +611,7 @@
               "item": "A23",
               "n": 30,
               "subcharacteristic": "Operability",
-              "mean": 4.2,
+              "mean": 4.13,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -848,15 +619,15 @@
               "item": "A24",
               "n": 30,
               "subcharacteristic": "Operability",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.43,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A25",
               "n": 30,
               "subcharacteristic": "Operability",
-              "mean": 3.83,
+              "mean": 3.87,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -872,33 +643,33 @@
               "item": "A27",
               "n": 30,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.3,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A28",
               "n": 30,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.3,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A29",
               "n": 30,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.17,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.3,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A30",
               "n": 30,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.1,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.47,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             }
           ],
           "subcharacteristics": [
@@ -913,9 +684,9 @@
                 "A5"
               ],
               "nResponses": 150,
-              "mean": 4.09,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.21,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "subcharacteristic": "Functional correctness",
@@ -928,7 +699,7 @@
                 "A10"
               ],
               "nResponses": 150,
-              "mean": 4.27,
+              "mean": 4.32,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -943,7 +714,7 @@
                 "A15"
               ],
               "nResponses": 150,
-              "mean": 4.16,
+              "mean": 4.12,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -958,7 +729,7 @@
                 "A20"
               ],
               "nResponses": 150,
-              "mean": 4.13,
+              "mean": 4.11,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -973,7 +744,7 @@
                 "A25"
               ],
               "nResponses": 150,
-              "mean": 4.11,
+              "mean": 4.19,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -988,9 +759,9 @@
                 "A30"
               ],
               "nResponses": 150,
-              "mean": 4.15,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.29,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             }
           ],
           "dimensions": [
@@ -1014,9 +785,9 @@
                 "A15"
               ],
               "nResponses": 450,
-              "mean": 4.17,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.22,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "dimension": "Usability",
@@ -1038,7 +809,7 @@
                 "A30"
               ],
               "nResponses": 450,
-              "mean": 4.13,
+              "mean": 4.2,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             }
@@ -1052,15 +823,15 @@
               "item": "B1",
               "n": 5,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.6,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B2",
               "n": 5,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.6,
+              "mean": 4.8,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1068,7 +839,7 @@
               "item": "B3",
               "n": 5,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1076,7 +847,7 @@
               "item": "B4",
               "n": 5,
               "subcharacteristic": "Functional completeness",
-              "mean": 4,
+              "mean": 3.6,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1084,15 +855,15 @@
               "item": "B5",
               "n": 5,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B6",
               "n": 5,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.4,
+              "mean": 4.6,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1100,31 +871,31 @@
               "item": "B7",
               "n": 5,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.8,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B8",
               "n": 5,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B9",
               "n": 5,
               "subcharacteristic": "Functional correctness",
-              "mean": 4,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.8,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B10",
               "n": 5,
               "subcharacteristic": "Functional correctness",
-              "mean": 3.8,
+              "mean": 4.2,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1140,9 +911,9 @@
               "item": "B12",
               "n": 5,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.8,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B13",
@@ -1156,7 +927,7 @@
               "item": "B14",
               "n": 5,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1172,7 +943,7 @@
               "item": "B16",
               "n": 5,
               "subcharacteristic": "Time behaviour",
-              "mean": 4.4,
+              "mean": 4.8,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1180,9 +951,9 @@
               "item": "B17",
               "n": 5,
               "subcharacteristic": "Time behaviour",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B18",
@@ -1196,9 +967,9 @@
               "item": "B19",
               "n": 5,
               "subcharacteristic": "Time behaviour",
-              "mean": 4.4,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B20",
@@ -1212,20 +983,12 @@
               "item": "B21",
               "n": 5,
               "subcharacteristic": "Resource utilization",
-              "mean": 5,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
-            },
-            {
-              "item": "B22",
-              "n": 5,
-              "subcharacteristic": "Resource utilization",
-              "mean": 3.6,
+              "mean": 4.2,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
-              "item": "B23",
+              "item": "B22",
               "n": 5,
               "subcharacteristic": "Resource utilization",
               "mean": 4.6,
@@ -1233,7 +996,7 @@
               "qualitative": "Highly Acceptable"
             },
             {
-              "item": "B24",
+              "item": "B23",
               "n": 5,
               "subcharacteristic": "Resource utilization",
               "mean": 4.2,
@@ -1241,10 +1004,18 @@
               "qualitative": "Acceptable"
             },
             {
+              "item": "B24",
+              "n": 5,
+              "subcharacteristic": "Resource utilization",
+              "mean": 4.8,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
+            },
+            {
               "item": "B25",
               "n": 5,
               "subcharacteristic": "Resource utilization",
-              "mean": 3.8,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1252,7 +1023,7 @@
               "item": "B26",
               "n": 5,
               "subcharacteristic": "Learnability",
-              "mean": 4.4,
+              "mean": 4.8,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1260,7 +1031,7 @@
               "item": "B27",
               "n": 5,
               "subcharacteristic": "Learnability",
-              "mean": 4.4,
+              "mean": 4.6,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1268,7 +1039,7 @@
               "item": "B28",
               "n": 5,
               "subcharacteristic": "Learnability",
-              "mean": 4.4,
+              "mean": 4.8,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1276,15 +1047,15 @@
               "item": "B29",
               "n": 5,
               "subcharacteristic": "Learnability",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B30",
               "n": 5,
               "subcharacteristic": "Learnability",
-              "mean": 4,
+              "mean": 4.2,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1292,15 +1063,15 @@
               "item": "B31",
               "n": 5,
               "subcharacteristic": "Operability",
-              "mean": 4.4,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B32",
               "n": 5,
               "subcharacteristic": "Operability",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1308,15 +1079,15 @@
               "item": "B33",
               "n": 5,
               "subcharacteristic": "Operability",
-              "mean": 4.6,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B34",
               "n": 5,
               "subcharacteristic": "Operability",
-              "mean": 5,
+              "mean": 4.8,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1332,15 +1103,15 @@
               "item": "B36",
               "n": 5,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.6,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B37",
               "n": 5,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.6,
+              "mean": 4.8,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1356,7 +1127,7 @@
               "item": "B39",
               "n": 5,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 3.6,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1364,15 +1135,15 @@
               "item": "B40",
               "n": 5,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.6,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B41",
               "n": 5,
               "subcharacteristic": "Confidentiality",
-              "mean": 5,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1380,7 +1151,7 @@
               "item": "B42",
               "n": 5,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.4,
+              "mean": 4.6,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1388,7 +1159,7 @@
               "item": "B43",
               "n": 5,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.8,
+              "mean": 4.6,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1396,7 +1167,7 @@
               "item": "B44",
               "n": 5,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.4,
+              "mean": 4.6,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1404,7 +1175,7 @@
               "item": "B45",
               "n": 5,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.4,
+              "mean": 4.8,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1412,7 +1183,7 @@
               "item": "B46",
               "n": 5,
               "subcharacteristic": "Integrity",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1428,31 +1199,31 @@
               "item": "B48",
               "n": 5,
               "subcharacteristic": "Integrity",
-              "mean": 3.8,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.6,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B49",
               "n": 5,
               "subcharacteristic": "Integrity",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B50",
               "n": 5,
               "subcharacteristic": "Integrity",
-              "mean": 5,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 3.8,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B51",
               "n": 5,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4,
+              "mean": 4.2,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1460,15 +1231,15 @@
               "item": "B52",
               "n": 5,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.6,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B53",
               "n": 5,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1476,7 +1247,7 @@
               "item": "B54",
               "n": 5,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4.6,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1484,7 +1255,7 @@
               "item": "B55",
               "n": 5,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4.4,
+              "mean": 4.8,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1492,7 +1263,7 @@
               "item": "B56",
               "n": 5,
               "subcharacteristic": "AI exercise correctness and variety",
-              "mean": 4.8,
+              "mean": 4.6,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1500,7 +1271,7 @@
               "item": "B57",
               "n": 5,
               "subcharacteristic": "AI exercise correctness and variety",
-              "mean": 4.4,
+              "mean": 4.6,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1508,9 +1279,9 @@
               "item": "B58",
               "n": 5,
               "subcharacteristic": "AI exercise correctness and variety",
-              "mean": 4,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.6,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B59",
@@ -1524,9 +1295,9 @@
               "item": "B60",
               "n": 5,
               "subcharacteristic": "AI exercise correctness and variety",
-              "mean": 4.4,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             }
           ],
           "subcharacteristics": [
@@ -1541,7 +1312,7 @@
                 "B5"
               ],
               "nResponses": 25,
-              "mean": 4.24,
+              "mean": 4.28,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1556,9 +1327,9 @@
                 "B10"
               ],
               "nResponses": 25,
-              "mean": 4.12,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.56,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "subcharacteristic": "Functional appropriateness",
@@ -1571,9 +1342,9 @@
                 "B15"
               ],
               "nResponses": 25,
-              "mean": 4.16,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.24,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "subcharacteristic": "Time behaviour",
@@ -1586,7 +1357,7 @@
                 "B20"
               ],
               "nResponses": 25,
-              "mean": 4.28,
+              "mean": 4.32,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1601,7 +1372,7 @@
                 "B25"
               ],
               "nResponses": 25,
-              "mean": 4.24,
+              "mean": 4.36,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1616,7 +1387,7 @@
                 "B30"
               ],
               "nResponses": 25,
-              "mean": 4.28,
+              "mean": 4.56,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1631,7 +1402,7 @@
                 "B35"
               ],
               "nResponses": 25,
-              "mean": 4.52,
+              "mean": 4.28,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1646,9 +1417,9 @@
                 "B40"
               ],
               "nResponses": 25,
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.32,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "subcharacteristic": "Confidentiality",
@@ -1676,7 +1447,7 @@
                 "B50"
               ],
               "nResponses": 25,
-              "mean": 4.32,
+              "mean": 4.24,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1691,7 +1462,7 @@
                 "B55"
               ],
               "nResponses": 25,
-              "mean": 4.28,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1706,7 +1477,7 @@
                 "B60"
               ],
               "nResponses": 25,
-              "mean": 4.44,
+              "mean": 4.48,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             }
@@ -1732,9 +1503,9 @@
                 "B15"
               ],
               "nResponses": 75,
-              "mean": 4.17,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.36,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "dimension": "Performance Efficiency",
@@ -1751,7 +1522,7 @@
                 "B25"
               ],
               "nResponses": 50,
-              "mean": 4.26,
+              "mean": 4.34,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1775,7 +1546,7 @@
                 "B40"
               ],
               "nResponses": 75,
-              "mean": 4.33,
+              "mean": 4.39,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1794,7 +1565,7 @@
                 "B50"
               ],
               "nResponses": 50,
-              "mean": 4.46,
+              "mean": 4.42,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1813,7 +1584,7 @@
                 "B60"
               ],
               "nResponses": 50,
-              "mean": 4.36,
+              "mean": 4.44,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             }
@@ -1828,7 +1599,7 @@
           "items": 15,
           "respondents": 10,
           "excludedIncomplete": 0,
-          "alpha": 0.9109624292331445,
+          "alpha": 0.9385635744829393,
           "interpretation": "good"
         },
         {
@@ -1837,7 +1608,7 @@
           "items": 15,
           "respondents": 10,
           "excludedIncomplete": 0,
-          "alpha": 0.9201856843366276,
+          "alpha": 0.9364169134791103,
           "interpretation": "good"
         }
       ],
@@ -1855,32 +1626,32 @@
           "criteria": {
             "clarity": {
               "n": 60,
-              "mean": 4.383333333333334,
-              "rounded": 4.38,
+              "mean": 4.366666666666666,
+              "rounded": 4.37,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "accuracy": {
               "n": 60,
-              "mean": 4.533333333333333,
-              "rounded": 4.53,
+              "mean": 4.466666666666667,
+              "rounded": 4.47,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "relevance": {
               "n": 60,
-              "mean": 4.316666666666666,
-              "rounded": 4.32,
+              "mean": 4.433333333333334,
+              "rounded": 4.43,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "variety": {
               "n": 30,
-              "mean": 4.2,
-              "rounded": 4.2,
+              "mean": 4,
+              "rounded": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable",
               "meetsThreshold": true
@@ -1888,8 +1659,8 @@
           },
           "aoqs": {
             "n": 210,
-            "mean": 4.380952380952381,
-            "rounded": 4.38,
+            "mean": 4.3619047619047615,
+            "rounded": 4.36,
             "verbal": "Strongly Agree",
             "qualitative": "Highly Acceptable",
             "meetsThreshold": true
@@ -1899,26 +1670,26 @@
           "fallbackComparison": {
             "clarity": {
               "n": 10,
-              "mean": 3.8,
-              "rounded": 3.8,
-              "verbal": "Agree",
-              "qualitative": "Acceptable",
-              "meetsThreshold": false
+              "mean": 4.3,
+              "rounded": 4.3,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable",
+              "meetsThreshold": true
             },
             "accuracy": {
               "n": 10,
-              "mean": 4.4,
-              "rounded": 4.4,
+              "mean": 4.3,
+              "rounded": 4.3,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "relevance": {
               "n": 10,
-              "mean": 4,
-              "rounded": 4,
-              "verbal": "Agree",
-              "qualitative": "Acceptable",
+              "mean": 4.4,
+              "rounded": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "variety": {
@@ -1934,10 +1705,10 @@
           "criteria": {
             "clarity": {
               "n": 30,
-              "mean": 4.1,
-              "rounded": 4.1,
-              "verbal": "Agree",
-              "qualitative": "Acceptable",
+              "mean": 4.333333333333333,
+              "rounded": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "accuracy": {
@@ -1950,8 +1721,8 @@
             },
             "relevance": {
               "n": 30,
-              "mean": 4.433333333333334,
-              "rounded": 4.43,
+              "mean": 4.5,
+              "rounded": 4.5,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
@@ -1967,8 +1738,8 @@
           },
           "aoqs": {
             "n": 100,
-            "mean": 4.28,
-            "rounded": 4.28,
+            "mean": 4.37,
+            "rounded": 4.37,
             "verbal": "Strongly Agree",
             "qualitative": "Highly Acceptable",
             "meetsThreshold": true
@@ -1983,199 +1754,199 @@
       "problems": []
     },
     "errorLog": {
-      "totalViolations": 969,
+      "totalViolations": 978,
       "perMisconception": [
         {
           "violationIdentifier": "NEG_TRUE_NOT_INVERTED",
           "connective": "negation",
-          "frequency": 73,
-          "percentage": 7.533539731682147
+          "frequency": 81,
+          "percentage": 8.282208588957054
         },
         {
           "violationIdentifier": "NEG_FALSE_NOT_INVERTED",
           "connective": "negation",
-          "frequency": 75,
-          "percentage": 7.739938080495357
+          "frequency": 65,
+          "percentage": 6.646216768916155
         },
         {
           "violationIdentifier": "AND_ALL_TRUE_REJECTED",
           "connective": "conjunction",
-          "frequency": 65,
-          "percentage": 6.707946336429309
+          "frequency": 53,
+          "percentage": 5.419222903885481
         },
         {
           "violationIdentifier": "AND_FALSE_OPERAND_ACCEPTED",
           "connective": "conjunction",
-          "frequency": 77,
-          "percentage": 7.946336429308566
+          "frequency": 80,
+          "percentage": 8.1799591002045
         },
         {
           "violationIdentifier": "OR_TRUE_OPERAND_REJECTED",
           "connective": "disjunction",
-          "frequency": 81,
-          "percentage": 8.359133126934983
+          "frequency": 64,
+          "percentage": 6.5439672801636
         },
         {
           "violationIdentifier": "OR_ALL_FALSE_ACCEPTED",
           "connective": "disjunction",
-          "frequency": 60,
-          "percentage": 6.191950464396285
+          "frequency": 76,
+          "percentage": 7.770961145194274
         },
         {
           "violationIdentifier": "IMP_TRUE_CASE_REJECTED",
           "connective": "implication",
-          "frequency": 129,
-          "percentage": 13.312693498452013
+          "frequency": 131,
+          "percentage": 13.394683026584866
         },
         {
           "violationIdentifier": "IMP_COUNTEREXAMPLE_ACCEPTED",
           "connective": "implication",
-          "frequency": 134,
-          "percentage": 13.828689370485037
+          "frequency": 150,
+          "percentage": 15.337423312883436
         },
         {
           "violationIdentifier": "IFF_MATCH_REJECTED",
           "connective": "biconditional",
-          "frequency": 134,
-          "percentage": 13.828689370485037
+          "frequency": 139,
+          "percentage": 14.212678936605316
         },
         {
           "violationIdentifier": "IFF_MISMATCH_ACCEPTED",
           "connective": "biconditional",
-          "frequency": 141,
-          "percentage": 14.551083591331269
+          "frequency": 139,
+          "percentage": 14.212678936605316
         }
       ],
       "perConnective": [
         {
           "connective": "negation",
-          "frequency": 148,
-          "percentage": 15.273477812177502
+          "frequency": 146,
+          "percentage": 14.92842535787321
         },
         {
           "connective": "conjunction",
-          "frequency": 142,
-          "percentage": 14.654282765737875
+          "frequency": 133,
+          "percentage": 13.599182004089979
         },
         {
           "connective": "disjunction",
-          "frequency": 141,
-          "percentage": 14.551083591331269
+          "frequency": 140,
+          "percentage": 14.314928425357873
         },
         {
           "connective": "implication",
-          "frequency": 263,
-          "percentage": 27.141382868937047
+          "frequency": 281,
+          "percentage": 28.732106339468306
         },
         {
           "connective": "biconditional",
-          "frequency": 275,
-          "percentage": 28.379772961816307
+          "frequency": 278,
+          "percentage": 28.425357873210633
         }
       ],
       "timeOnTaskMinutes": {
         "n": 33,
-        "mean": 164.22727272727272,
-        "sd": 11.258643144471073,
-        "median": 162.7,
-        "min": 142.2,
-        "max": 193.8
+        "mean": 162.44545454545457,
+        "sd": 15.556411276968147,
+        "median": 163.1,
+        "min": 110.7,
+        "max": 189.6
       },
       "practiceAttempts": {
         "n": 33,
-        "mean": 77.54545454545455,
-        "sd": 22.717134102218566,
-        "median": 78,
-        "min": 45,
+        "mean": 80.93939393939394,
+        "sd": 19.209274117498875,
+        "median": 79,
+        "min": 52,
         "max": 114
       },
       "distinctExercises": {
         "n": 33,
-        "mean": 51.93939393939394,
-        "sd": 16.705050497415805,
-        "median": 50,
-        "min": 30,
-        "max": 88
+        "mean": 55.45454545454545,
+        "sd": 13.597083577671421,
+        "median": 55,
+        "min": 31,
+        "max": 82
       },
       "episodes": [
         {
           "violationIdentifier": "NEG_TRUE_NOT_INVERTED",
-          "opened": 5,
-          "resolved": 4,
-          "needsSupport": 0,
-          "resolutionRate": 0.8,
-          "medianAttemptsToResolve": 6.5
+          "opened": 9,
+          "resolved": 6,
+          "needsSupport": 2,
+          "resolutionRate": 0.6666666666666666,
+          "medianAttemptsToResolve": 7.5
         },
         {
           "violationIdentifier": "NEG_FALSE_NOT_INVERTED",
+          "opened": 5,
+          "resolved": 3,
+          "needsSupport": 1,
+          "resolutionRate": 0.6,
+          "medianAttemptsToResolve": 4
+        },
+        {
+          "violationIdentifier": "AND_ALL_TRUE_REJECTED",
           "opened": 4,
           "resolved": 3,
           "needsSupport": 1,
           "resolutionRate": 0.75,
-          "medianAttemptsToResolve": 5
-        },
-        {
-          "violationIdentifier": "AND_ALL_TRUE_REJECTED",
-          "opened": 6,
-          "resolved": 4,
-          "needsSupport": 1,
-          "resolutionRate": 0.6666666666666666,
-          "medianAttemptsToResolve": 6.5
+          "medianAttemptsToResolve": 6
         },
         {
           "violationIdentifier": "AND_FALSE_OPERAND_ACCEPTED",
           "opened": 6,
-          "resolved": 5,
-          "needsSupport": 0,
-          "resolutionRate": 0.8333333333333334,
-          "medianAttemptsToResolve": 7
+          "resolved": 4,
+          "needsSupport": 1,
+          "resolutionRate": 0.6666666666666666,
+          "medianAttemptsToResolve": 6
         },
         {
           "violationIdentifier": "OR_TRUE_OPERAND_REJECTED",
-          "opened": 7,
+          "opened": 4,
           "resolved": 4,
-          "needsSupport": 2,
-          "resolutionRate": 0.5714285714285714,
-          "medianAttemptsToResolve": 6.5
+          "needsSupport": 0,
+          "resolutionRate": 1,
+          "medianAttemptsToResolve": 4.5
         },
         {
           "violationIdentifier": "OR_ALL_FALSE_ACCEPTED",
-          "opened": 1,
-          "resolved": 1,
-          "needsSupport": 0,
-          "resolutionRate": 1,
-          "medianAttemptsToResolve": 5
+          "opened": 7,
+          "resolved": 5,
+          "needsSupport": 1,
+          "resolutionRate": 0.7142857142857143,
+          "medianAttemptsToResolve": 7
         },
         {
           "violationIdentifier": "IMP_TRUE_CASE_REJECTED",
           "opened": 19,
-          "resolved": 11,
-          "needsSupport": 3,
-          "resolutionRate": 0.5789473684210527,
+          "resolved": 13,
+          "needsSupport": 2,
+          "resolutionRate": 0.6842105263157895,
           "medianAttemptsToResolve": 5
         },
         {
           "violationIdentifier": "IMP_COUNTEREXAMPLE_ACCEPTED",
-          "opened": 19,
-          "resolved": 16,
-          "needsSupport": 3,
-          "resolutionRate": 0.8421052631578947,
-          "medianAttemptsToResolve": 6
+          "opened": 18,
+          "resolved": 10,
+          "needsSupport": 4,
+          "resolutionRate": 0.5555555555555556,
+          "medianAttemptsToResolve": 5
         },
         {
           "violationIdentifier": "IFF_MATCH_REJECTED",
-          "opened": 14,
-          "resolved": 10,
-          "needsSupport": 2,
-          "resolutionRate": 0.7142857142857143,
-          "medianAttemptsToResolve": 6
+          "opened": 12,
+          "resolved": 8,
+          "needsSupport": 0,
+          "resolutionRate": 0.6666666666666666,
+          "medianAttemptsToResolve": 7.5
         },
         {
           "violationIdentifier": "IFF_MISMATCH_ACCEPTED",
-          "opened": 11,
-          "resolved": 8,
-          "needsSupport": 1,
-          "resolutionRate": 0.7272727272727273,
+          "opened": 8,
+          "resolved": 4,
+          "needsSupport": 2,
+          "resolutionRate": 0.5,
           "medianAttemptsToResolve": 5.5
         }
       ]

@@ -24,9 +24,9 @@ before(async () => {
 });
 after(async () => { if (db) await db.close(); });
 
-test('the protected set covers all 50 items even when nothing is published or reserved', async () => {
+test('the protected set covers all 60 items (v1, v2 and v3) even when nothing is published or reserved', async () => {
   assert.equal((await pool.query('SELECT count(*)::int AS n FROM reserved_test_items')).rows[0].n, 0);
-  assert.equal((await protectedTestItems(pool, testItems)).length, 50);
+  assert.equal((await protectedTestItems(pool, testItems)).length, 60);
 });
 
 test('a candidate equal to an unpublished v2 Level 3 item is rejected as an exact test item', async () => {

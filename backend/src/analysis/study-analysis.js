@@ -7,7 +7,6 @@ import { RESEARCH_REVIEW_STATUSES } from '../domain/cta/review-status.js';
 import { VIOLATION_IDENTIFIERS } from '../domain/diagnostics/rule-violation-identifier.js';
 
 export const CONNECTIVES = Object.freeze(['negation', 'conjunction', 'disjunction', 'implication', 'biconditional']);
-export const FORM_ITEMS = 25;
 export const CTA_BANDS = Object.freeze(['High Transfer', 'Moderate', 'Partial', 'Minimal']);
 export const AI_CRITERIA = Object.freeze(['clarity', 'accuracy', 'relevance', 'variety']);
 const PREFIX_CONNECTIVE = { NEG: 'negation', AND: 'conjunction', OR: 'disjunction', IMP: 'implication', IFF: 'biconditional' };
@@ -43,7 +42,10 @@ export function hakeGain(prePct, postPct) {
     meanIndividualLabel: S.hakeLabel(meanIndividual), nIndividual: individual.length, excludedPre100: prePct.length - individual.length };
 }
 
-// Rule 11 support: pick each student's 25-item form per kind (v2), noting anything else.
+// Rule 11 support: the study form of each kind is the test set most analysed students took
+// (ties: the later set ID); its item count and items per operation are read from the data,
+// never hard-coded (15 items, 3 per operation since v3). Sessions on any other set are counted
+// in otherForms and not analysed.
 function forms(testItems, included) {
   const sets = new Map();
   for (const r of testItems) {
@@ -52,14 +54,23 @@ function forms(testItems, included) {
     if (!sets.has(key)) sets.set(key, { pseudonym: r.pseudonym, kind: r.kind, testSetId: r.testSetId, items: [] });
     sets.get(key).items.push({ position: Number(r.position), connective: r.connective, correct: bool(r.isCorrect) ? 1 : 0 });
   }
-  const out = { pretest: new Map(), posttest: new Map() }, otherForms = [];
-  for (const s of sets.values()) {
-    s.items.sort((a, b) => a.position - b.position);
-    if (s.items.length !== FORM_ITEMS || !out[s.kind]) { otherForms.push({ pseudonym: s.pseudonym, kind: s.kind, testSetId: s.testSetId, items: s.items.length }); continue; }
-    const prev = out[s.kind].get(s.pseudonym);
-    if (!prev || (/-v2$/.test(s.testSetId) && !/-v2$/.test(prev.testSetId))) out[s.kind].set(s.pseudonym, s);
+  const out = { pretest: new Map(), posttest: new Map() }, otherForms = [], info = { pretest: null, posttest: null };
+  for (const kind of ['pretest', 'posttest']) {
+    const mine = [...sets.values()].filter(s => s.kind === kind);
+    for (const s of mine) s.items.sort((a, b) => a.position - b.position);
+    const tally = new Map();
+    for (const s of mine) tally.set(s.testSetId, (tally.get(s.testSetId) ?? 0) + 1);
+    const [main] = [...tally.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0] ?? [null];
+    const sample = mine.find(s => s.testSetId === main);
+    if (sample) info[kind] = { testSetId: main, items: sample.items.length,
+      perOperation: Object.fromEntries(CONNECTIVES.map(c => [c, sample.items.filter(i => i.connective === c).length])) };
+    for (const s of mine) {
+      if (s.testSetId === main && s.items.length === info[kind].items) out[kind].set(s.pseudonym, s);
+      else otherForms.push({ pseudonym: s.pseudonym, kind, testSetId: s.testSetId, items: s.items.length });
+    }
   }
-  return { ...out, otherForms };
+  for (const s of sets.values()) if (!out[s.kind]) otherForms.push({ pseudonym: s.pseudonym, kind: s.kind, testSetId: s.testSetId, items: s.items.length });
+  return { ...out, otherForms, info };
 }
 
 // Rule 6: CTA final score per submission and inter-rater reliability.
@@ -179,23 +190,24 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
   const f = forms(testItems, included);
   const ctaResult = ctaScores(cta, included);
 
-  // Rules 2-4: pre/post on the 25-item forms, as percentages.
+  // Rules 2-4: pre/post on the study forms, as percentages of each form's own item count.
   const paired = [...included].filter(p => f.pretest.has(p) && f.posttest.has(p)).sort();
-  const score = (form, p) => pct(S.sum(form.get(p).items.map(i => i.correct)), FORM_ITEMS);
+  const score = (form, p) => { const items = form.get(p).items; return pct(S.sum(items.map(i => i.correct)), items.length); };
   const prePct = paired.map(p => score(f.pretest, p)), postPct = paired.map(p => score(f.posttest, p));
   const overall = paired.length ? { ...pairedComparison(prePct, postPct), hake: hakeGain(prePct, postPct) } : null;
+  // Per operation: descriptive only (a few items each, e.g. 3), so no normality or significance tests.
   const perConnective = paired.length ? CONNECTIVES.map(c => {
-    const sub = (form, p) => { const items = form.get(p).items.filter(i => i.connective === c); return { k: items.length, pct: items.length ? pct(S.sum(items.map(i => i.correct)), items.length) : null }; };
+    const sub = (form, p) => { const items = form.get(p).items.filter(i => i.connective === c); return items.length ? pct(S.sum(items.map(i => i.correct)), items.length) : null; };
     const pre = paired.map(p => sub(f.pretest, p)), post = paired.map(p => sub(f.posttest, p));
-    return { connective: c, items: pre[0].k, ...pairedComparison(pre.map(x => x.pct), post.map(x => x.pct)),
-      hake: hakeGain(pre.map(x => x.pct), post.map(x => x.pct)) };
+    return { connective: c, items: f.info.pretest?.perOperation[c] ?? 0, descriptiveOnly: true,
+      pre: S.describe(pre), post: S.describe(post), gain: S.describe(post.map((v, i) => v - pre[i])), hake: hakeGain(pre, post) };
   }) : [];
 
   // Rule 5: KR-20 per form, on every analysed student who took that form.
   const reliability = ['pretest', 'posttest'].map(kind => {
     const rows = [...f[kind].values()].map(s => s.items.map(i => i.correct));
     const value = rows.length >= 2 ? S.kr20(rows) : null;
-    return { form: kind, n: rows.length, k: FORM_ITEMS, kr20: value, interpretation: S.reliabilityLabel(value) };
+    return { form: kind, testSetId: f.info[kind]?.testSetId ?? null, n: rows.length, k: f.info[kind]?.items ?? null, kr20: value, interpretation: S.reliabilityLabel(value) };
   });
 
   // Rule 6: CTA.
@@ -247,7 +259,7 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
       accountsInExport: students.length, testAccountsExcluded: testAccounts.length, analysed: included.size,
       withPretest: [...included].filter(p => f.pretest.has(p)).length, withPosttest: [...included].filter(p => f.posttest.has(p)).length,
       paired: paired.length, withCTA: ctaStudents.length, completeDatasets: complete, targetCompleteDatasets: 30,
-      otherForms: f.otherForms.length, missing: attrition.filter(a => a.missing.length),
+      forms: f.info, otherForms: f.otherForms.length, missing: attrition.filter(a => a.missing.length),
       questionnaireStudentResponses: questionnaire ? questionnaire.filter(r => (r.form ?? '').toLowerCase() === 'student').length : null,
     },
     prePost: overall, perConnective, reliability,

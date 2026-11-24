@@ -66,6 +66,9 @@ test('exclusions, form selection and attrition', () => {
   assert.equal(sample.withCTA, 3);
   assert.equal(sample.completeDatasets, 3);
   assert.equal(sample.otherForms, 1, 'the 10-item form is set aside, not scored');
+  // The form size is read from the data: the set most analysed students took.
+  assert.deepEqual(sample.forms.pretest, { testSetId: 'pretest-v2', items: 25,
+    perOperation: { negation: 5, conjunction: 5, disjunction: 5, implication: 5, biconditional: 5 } });
   assert.deepEqual(sample.missing, [{ pseudonym: 'S-p4', missing: ['post-test', 'CTA rating incomplete'] }]);
   assert.deepEqual(reliability.map(r => [r.form, r.n]), [['pretest', 4], ['posttest', 3]]);
 });
@@ -81,6 +84,8 @@ test('pre/post scores, Hake gain and per-connective scores', () => {
   assert.equal(prePost.hake.excludedPre100, 0);
   const bicond = perConnective.find(c => c.connective === 'biconditional');
   assert.equal(bicond.items, 5);
+  assert.equal(bicond.descriptiveOnly, true);
+  for (const key of ['tTest', 'wilcoxon', 'normality', 'test']) assert.equal(bicond[key], undefined, `no per-connective ${key}`);
   close(bicond.pre.mean, 40);
   close(bicond.post.mean, 200 / 3);
   // Gains 20, 20, 24: three values, two tied, so Shapiro-Wilk rejects and Wilcoxon is used.

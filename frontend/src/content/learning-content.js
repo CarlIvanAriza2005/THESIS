@@ -111,9 +111,9 @@ export const HOME_ABOUT = Object.freeze({
   operationsIntro: 'Five logic operations join or change statements:',
   flowTitle: 'How the session works',
   flow: Object.freeze([
-    { step: 'Pre-test', text: '25 questions that record where you start. No feedback during the test.' },
+    { step: 'Pre-test', text: 'Questions that record where you start. No feedback during the test.' },
     { step: 'Practice', text: 'Questions with instant feedback and explanations of any mistakes.' },
-    { step: 'Post-test', text: '25 questions that record where you finish.' },
+    { step: 'Post-test', text: 'The same kind of questions again, to record where you finish.' },
     { step: 'Tasks', text: 'Three short written reasoning tasks.' },
     { step: 'Questionnaire', text: 'Tell us what you think of the system.' },
   ]),

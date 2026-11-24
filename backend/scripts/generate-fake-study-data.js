@@ -4,14 +4,14 @@
 // episodes.csv) plus questionnaire.csv, synthetic-questionnaire-map.csv, pilot.csv and
 // ai-ratings.csv. 35 accounts: 2 flagged test accounts and 33 participants, of whom one
 // misses the post-test, one has an incompletely rated CTA and one has no CTA, leaving 30
-// complete datasets. The test forms reuse the real 25-item structure (connective per
-// position); scores come from a Rasch model with pre about 45% and post about 65%.
+// complete datasets. The test forms reuse the real 15-item v3 structure (connective per
+// position, 3 per connective); scores come from a Rasch model with pre about 45% and post about 65%.
 // The questionnaire map is invented for the demo; the real one comes from the instrument.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { parseFormula } from '../src/domain/logic/formula-parser.js';
-import { TEST_ITEMS_V2, TEST_ITEM_V2_ORDER } from '../src/config/test-items-v2.js';
+import { TEST_ITEMS_V3, TEST_ITEM_V3_ORDER } from '../src/config/test-items-v3.js';
 import { VIOLATION_IDENTIFIERS } from '../src/domain/diagnostics/rule-violation-identifier.js';
 import { toCsv } from '../src/analysis/remediation-export.js';
 
@@ -28,12 +28,12 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const likert = mu => clamp(Math.round(normal(mu, 0.6)), 1, 5);
 
-  // The real form structure: positions 1-10 are the v1 items, 11-25 the v2 Level 3 items.
+  // The real form structure: positions 1-10 are the v1 items, 11-15 the v3 Level 2 items.
   const v1 = JSON.parse(readFileSync(new URL('../../docs/published-test-sets.json', import.meta.url), 'utf8'));
   const connectivesFor = kind => [...v1[kind].map(i => parseFormula(i.formula).type),
-    ...TEST_ITEM_V2_ORDER[kind].map(id => parseFormula(TEST_ITEMS_V2.find(t => t.id === id).formula).type)];
+    ...TEST_ITEM_V3_ORDER[kind].map(id => parseFormula(TEST_ITEMS_V3.find(t => t.id === id).formula).type)];
   const form = { pretest: connectivesFor('pretest'), posttest: connectivesFor('posttest') };
-  const difficulty = Array.from({ length: 25 }, (_, i) => normal(i < 10 ? -0.25 : 0.55, 0.5));
+  const difficulty = Array.from({ length: 15 }, (_, i) => normal(i < 10 ? -0.25 : 0.35, 0.5));
 
   const students = [], testItems = [], cta = [], violations = [], episodes = [];
   const raters = [`R-${hex(12)}`, `R-${hex(12)}`, `R-${hex(12)}`];
@@ -42,7 +42,7 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
     const theta = normal(0, 1), growth = normal(0.85, 0.35), thetaPost = theta + growth;
     const answer = (kind, th) => form[kind].map((connective, i) => {
       const correct = rand() < 1 / (1 + Math.exp(-(th - difficulty[i])));
-      testItems.push({ pseudonym, kind, testSetId: `${kind}-v2`, position: i + 1, connective, isCorrect: correct });
+      testItems.push({ pseudonym, kind, testSetId: `${kind}-v3`, position: i + 1, connective, isCorrect: correct });
       return correct;
     });
     const pre = answer('pretest', theta);
@@ -67,7 +67,7 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
     }
     const practiceAttempts = 45 + Math.floor(rand() * 70);
     students.push({ pseudonym, practiceAttempts, episodesOpened: opened.length, episodesResolved: episodes.filter(e => e.pseudonym === pseudonym && e.status === 'resolved').length,
-      pretestCorrect: pre.filter(Boolean).length, pretestTotal: 25, posttestCorrect: post ? post.filter(Boolean).length : '', posttestTotal: post ? 25 : '',
+      pretestCorrect: pre.filter(Boolean).length, pretestTotal: 15, posttestCorrect: post ? post.filter(Boolean).length : '', posttestTotal: post ? 15 : '',
       sessions: 1, sessionMinutes: Math.round((150 + normal(15, 12)) * 10) / 10, practiceSessions: 1, testsInOneSession: Boolean(post),
       distinctExercises: Math.round(practiceAttempts * (0.55 + rand() * 0.25)), testAccount });
   }

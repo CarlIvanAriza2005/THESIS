@@ -96,7 +96,7 @@ Title "Symbol sheet"; subtitle "The five logic operations"; columns Symbol / Nam
 | Propositions | Logic Lab is practice for propositional logic: statements that are either true or false, and how they combine. | pending |
 | Letters | Letters such as p, q and r stand for statements, for example p = "It is raining" and q = "The ground is wet". | pending |
 | Operations | Five logic operations join or change statements: (+ the operations table) | pending |
-| Session flow | How the session works: Pre-test: 25 questions that record where you start. No feedback during the test. / Practice: Questions with instant feedback and explanations of any mistakes. / Post-test: 25 questions that record where you finish. / Tasks: Three short written reasoning tasks. / Questionnaire: Tell us what you think of the system. | pending |
+| Session flow | How the session works: Pre-test: Questions that record where you start. No feedback during the test. / Practice: Questions with instant feedback and explanations of any mistakes. / Post-test: The same kind of questions again, to record where you finish. / Tasks: Three short written reasoning tasks. / Questionnaire: Tell us what you think of the system. | pending |
 
 ### Step notes (`STEP_NOTES`; already shown on the existing screens)
 

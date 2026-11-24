@@ -37,6 +37,10 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     assert.ok(results.prePost.pre.mean > 35 && results.prePost.pre.mean < 55, `pre ${results.prePost.pre.mean}`);
     assert.ok(results.prePost.post.mean > 55 && results.prePost.post.mean < 75, `post ${results.prePost.post.mean}`);
     assert.equal(results.perConnective.length, 5);
+    // Synthetic data uses the 15-item v3 forms: sizes come from the data, 3 items per connective.
+    assert.deepEqual([results.sample.forms.pretest.testSetId, results.sample.forms.pretest.items], ['pretest-v3', 15]);
+    assert.ok(results.perConnective.every(c => c.items === 3 && c.descriptiveOnly));
+    assert.deepEqual(results.reliability.map(r => r.k), [15, 15]);
     assert.equal(results.cta.basis.thirdRaterResolution, 2);
     assert.deepEqual(Object.keys(results.questionnaires.byForm).sort(), ['expert', 'student']);
     assert.equal(results.questionnaires.reliability.length, 2);

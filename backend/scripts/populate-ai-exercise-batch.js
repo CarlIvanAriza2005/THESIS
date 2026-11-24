@@ -16,8 +16,8 @@
 //
 // Decision C1 applies, as for templates: a candidate whose formula is identical or
 // logically equivalent to any formal test item is rejected, whatever its truth values or
-// variable names. Protected: the 50 v1 + v2 items from the source files (so unpublished v2
-// items count) plus reserved_test_items and test_sets in the database.
+// variable names. Protected: the 60 v1 + v2 + v3 items from the source files (so unpublished v2
+// and v3 items count) plus reserved_test_items and test_sets in the database.
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { createPool } from '../src/persistence/pool.js';
 import { storeExerciseCandidate } from '../src/persistence/store-exercise-candidate.js';

@@ -3,6 +3,7 @@ const f = (v, d = 2) => (v === null || v === undefined || Number.isNaN(v) ? 'n/a
 const fp = p => (p === null || p === undefined ? 'n/a' : p < 0.001 ? '< .001' : p.toFixed(3).replace(/^0/, ''));
 const yes = b => (b ? 'yes' : 'no');
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const formLabel = form => (form ? `${form.testSetId}, ${form.items} items` : 'none');
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`, ...rows.map(r => `| ${r.join(' | ')} |`), ''];
 const desc = d => (d?.n ? `${f(d.mean)} (${f(d.sd)})` : 'n/a');
 
@@ -27,10 +28,10 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
   const s = r.sample;
   out.push('## 4.1 Respondents and data completeness', '',
     ...table(['', 'n'], [['Accounts in the export', s.accountsInExport], ['Test accounts excluded', s.testAccountsExcluded], ['Participants analysed', s.analysed],
-      ['Took the 25-item pre-test', s.withPretest], ['Took the 25-item post-test', s.withPosttest], ['Pre-test and post-test (paired)', s.paired],
+      [`Took the pre-test (${formLabel(s.forms?.pretest)})`, s.withPretest], [`Took the post-test (${formLabel(s.forms?.posttest)})`, s.withPosttest], ['Pre-test and post-test (paired)', s.paired],
       ['CTA final score (research instrument)', s.withCTA], [`**Complete datasets** (pre-test, post-test, CTA; target ${s.targetCompleteDatasets})`, `**${s.completeDatasets}**`],
       ...(s.questionnaireStudentResponses !== null ? [['Student questionnaire responses', s.questionnaireStudentResponses]] : [])]));
-  if (s.otherForms) out.push(`${s.otherForms} test session(s) were not on a 25-item form and are not analysed.`, '');
+  if (s.otherForms) out.push(`${s.otherForms} test session(s) were on another test form and are not analysed.`, '');
   if (s.missing.length) out.push('**Attrition** (participants missing an instrument):', '', ...table(['Participant', 'Missing'], s.missing.map(m => [m.pseudonym, m.missing.join(', ')])));
   else out.push('No participant is missing an instrument.', '');
 
@@ -47,10 +48,11 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
     out.push('## 4.4 Normalized gain (Hake)', '', ...table(['Measure', 'g', 'Level'], [
       ['Class-average g (from mean pre % and mean post %)', f(pp.hake.classAverage, 3), pp.hake.classAverageLabel ?? 'n/a'],
       [`Mean of individual g (n = ${pp.hake.nIndividual}; ${pp.hake.excludedPre100} excluded with pre = 100%)`, f(pp.hake.meanIndividual, 3), pp.hake.meanIndividualLabel ?? 'n/a']]));
-    out.push('## 4.5 Mastery gain per connective (5 items each)', '', ...table(['Connective', 'Pre % M (SD)', 'Post % M (SD)', 'Gain M (SD)', 'SW p (gain)', 'Test', 'Result', 'Hake g'],
-      r.perConnective.map(c => [cap(c.connective), desc(c.pre), desc(c.post), desc(c.gain), fp(c.normality.gain.p), c.test, testLine(c), `${f(c.hake.classAverage, 3)} (${c.hake.classAverageLabel ?? 'n/a'})`])));
-    out.push('Per-connective scores move in steps of 20 points (five items), so ties are common and the Wilcoxon test usually uses the normal approximation.', '');
-  } else out.push('## 4.2 - 4.5 Pre-test and post-test', '', 'No participant has both 25-item forms.', '');
+    const k = r.perConnective[0]?.items;
+    out.push(`## 4.5 Mastery gain per connective (${k} items each; descriptive)`, '', ...table(['Connective', 'Items', 'Pre % M (SD)', 'Post % M (SD)', 'Gain M (SD)', 'Hake g'],
+      r.perConnective.map(c => [cap(c.connective), c.items, desc(c.pre), desc(c.post), desc(c.gain), `${f(c.hake.classAverage, 3)} (${c.hake.classAverageLabel ?? 'n/a'})`])));
+    out.push(`Descriptive only: with ${k} items per connective, scores move in steps of ${f(100 / k, 1)} points, too coarse for per-connective significance tests.`, '');
+  } else out.push('## 4.2 - 4.5 Pre-test and post-test', '', 'No participant has both test forms.', '');
 
   out.push('## 4.6 Reliability of the mastery test (KR-20)', '', ...table(['Form', 'n', 'Items', 'KR-20', 'Interpretation'],
     r.reliability.map(x => [cap(x.form), x.n, x.k, f(x.kr20, 3), x.interpretation ?? 'n/a'])),

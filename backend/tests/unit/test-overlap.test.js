@@ -9,8 +9,9 @@ import { TEST_ITEMS_V2 } from '../../src/config/test-items-v2.js';
 const items = sourceTestItems();
 const v2 = id => TEST_ITEMS_V2.find(t => t.id === id);
 
-test('the source files give 50 test items: 25 per v2 form, 10 v1 + 15 Level 3 each', () => {
-  assert.equal(items.length, 50);
+test('the source files give 60 test items: the 25-item v2 forms plus the ten new v3 tasks', () => {
+  const earlier = sourceTestItems({ includeV3: false });
+  assert.equal(earlier.length, 50);
   for (const setId of ['pretest-v2', 'posttest-v2']) {
     const form = items.filter(i => i.setId === setId);
     assert.equal(form.length, 25);
@@ -18,7 +19,13 @@ test('the source files give 50 test items: 25 per v2 form, 10 v1 + 15 Level 3 ea
     assert.equal(form.filter(i => i.source === 'config/test-items-v2.js').length, 15);
     assert.deepEqual(form.map(i => i.position), Array.from({ length: 25 }, (_, i) => i + 1));
   }
-  assert.equal(new Set(items.map(i => structureOf(parseFormula(i.formula)))).size, 25);
+  assert.equal(new Set(earlier.map(i => structureOf(parseFormula(i.formula)))).size, 25);
+  // v3 positions 1-10 are the same v1 items (already listed under v2), so only 11-15 are added.
+  assert.equal(items.length, 60);
+  for (const setId of ['pretest-v3', 'posttest-v3']) {
+    const added = items.filter(i => i.setId === setId);
+    assert.deepEqual(added.map(i => [i.source, i.position]), [11, 12, 13, 14, 15].map(p => ['config/test-items-v3.js', p]));
+  }
 });
 
 test('the shared check reproduces decision C1 for templates exactly', () => {

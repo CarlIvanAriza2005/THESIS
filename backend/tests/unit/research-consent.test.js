@@ -65,11 +65,14 @@ test('disabled consent never records acceptance and required service needs its r
 });
 
 test('the deployed consent file is published with no placeholders, and placeholders are refused', () => {
-  // consent-v1 was filled and published on 2026-11-24; loading fails if it regresses.
+  // consent-v1 was filled and published on 2026-11-24; consent-v2 (2026-11-25) changes only the
+  // procedures text for the 15-question tests. Loading fails if it regresses.
   const path = fileURLToPath(new URL('../../config/research-consent.json', import.meta.url));
   const { required, document } = loadResearchConsentConfig({ RESEARCH_CONSENT_MODE: 'required', RESEARCH_CONSENT_FILE: path });
   assert.equal(required, true);
-  assert.equal(document.version, 'consent-v1');
+  assert.equal(document.version, 'consent-v2');
+  assert.match(document.content.researchConsent.procedures, /15-question pre-test/);
+  assert.doesNotMatch(JSON.stringify(document.content), /25-question/);
   const input = researchConsentFixture();
   input.content.researchConsent.contact = 'Researcher: [FILL IN: name and email]';
   assert.throws(() => prepareResearchConsentDocument(input), /researchConsent\.contact still contains a \[FILL IN\] placeholder/);
