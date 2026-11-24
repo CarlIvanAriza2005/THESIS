@@ -159,3 +159,33 @@ test('AI output quality: per-criterion means, AOQS, fallback comparison, one rat
   assert.deepEqual(round.criteriaBelowThreshold, ['variety']);
   assert.equal(round.fallbackComparison.clarity.mean, 2);
 });
+
+test('effort screening: pilot timings set thresholds, flagged participants are reported, and pre/post is repeated without them', () => {
+  const base = fixture();
+  const time = (pseudonym, kind, ms) => Array.from({ length: 25 }, (_, i) => ({ pseudonym, kind, testSetId: `${kind}-v2`, position: i + 1, activeMs: ms(i + 1) }));
+  const students = [...base.students, { pseudonym: 'S-pilot', testAccount: false, pilotAccount: 'true' }];
+  const timings = [
+    { pseudonym: 'S-pilot', kind: 'posttest', testSetId: 'posttest-v2', position: 1, activeMs: 60000 },   // item 1 threshold: 6 s
+    ...time('S-p1', 'posttest', p => (p === 1 ? 5000 : p <= 3 ? 1000 : 10000)),   // 22 of 25 = 0.88 -> flagged
+    ...time('S-p3', 'pretest', () => 10000), ...time('S-p3', 'posttest', p => (p === 1 ? 6000 : 10000)),   // all at or above
+    ...time('S-t1', 'posttest', () => 100),                                       // a test account: ignored
+  ];
+  const testFlags = [{ pseudonym: 'S-p2', kind: 'pretest', testSetId: 'pretest-v2', items: 25, allSame: 'true', alternating: 'false' }];
+  const r = analyzeStudy({ ...base, students, timings, testFlags });
+  assert.equal(r.sample.pilotAccountsExcluded, 1);
+  assert.equal(r.sample.analysed, 4, 'the pilot account is not a participant');
+  assert.equal(r.effort.thresholds.find(t => t.kind === 'posttest' && t.position === 1).thresholdMs, 6000);
+  assert.equal(r.effort.thresholds.find(t => t.kind === 'posttest' && t.position === 2).thresholdMs, 2000);
+  const p1 = r.effort.perStudent.find(e => e.pseudonym === 'S-p1');
+  assert.deepEqual([p1.posttest.timedItems, p1.posttest.solutionBehaviour, p1.posttest.flagged], [25, 22, true]);
+  assert.deepEqual(p1.reasons, ['posttest RTE < 0.90']);
+  assert.deepEqual(r.effort.perStudent.find(e => e.pseudonym === 'S-p2').reasons, ['pretest all answers the same']);
+  assert.equal(r.effort.perStudent.find(e => e.pseudonym === 'S-p3').flagged, false);
+  assert.deepEqual(r.effort.flagged.sort(), ['S-p1', 'S-p2']);
+  // All participants: 3 paired (pre 40, 60, 20). Excluding flagged: S-p3 only.
+  assert.equal(r.prePost.n, 3);
+  assert.deepEqual([r.excludingFlagged.flagged, r.excludingFlagged.paired], [2, 1]);
+  close(r.excludingFlagged.prePost.pre.mean, 20);
+  close(r.excludingFlagged.prePost.post.mean, 44);
+  assert.equal(r.excludingFlagged.reliability[0].n, 2, 'KR-20 without flagged: S-p3 and S-p4 took the pre-test');
+});

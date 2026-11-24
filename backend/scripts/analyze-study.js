@@ -2,7 +2,9 @@
 //   node scripts/analyze-study.js --export DIR [--questionnaire FILE] [--questionnaire-map FILE]
 //        [--pilot FILE] [--ai-ratings FILE] [--out DIR] [--title TEXT] [--banner TEXT]
 // --export: a research export (scripts/export-remediation-metrics.js): students.csv,
-//   test-items.csv, cta.csv, violations.csv, episodes.csv. Test accounts are flagged there
+//   test-items.csv, cta.csv, violations.csv, episodes.csv, and (optional) timings.csv and
+//   test-flags.csv for the effort screening; pilot accounts (export --pilot-accounts) set the
+//   timing thresholds and are not analysed as participants. Test accounts are flagged there
 //   (export --test-accounts test-accounts.txt, plus every account whose email starts with
 //   "e2e-test-", the browser specs' accounts) and dropped here.
 // --questionnaire: respondent,form,A1..A30,B1..B60 (form = student or expert; 1-5, blank if not asked).
@@ -39,6 +41,8 @@ const inputs = {
   cta: csvIn(join(exportDir, 'cta.csv')),
   violations: csvIn(join(exportDir, 'violations.csv')),
   episodes: csvIn(join(exportDir, 'episodes.csv')),
+  timings: csvIn(join(exportDir, 'timings.csv')),
+  testFlags: csvIn(join(exportDir, 'test-flags.csv')),
   questionnaire: optional('--questionnaire'),
   questionnaireMap: optional('--questionnaire-map'),
   pilot: optional('--pilot'),
@@ -57,5 +61,6 @@ const out = resolve(valueOf('--out') ?? join(fileURLToPath(new URL('../../export
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'chapter4-report.md'), report);
 writeFileSync(join(out, 'chapter4-results.json'), JSON.stringify({ generatedAt: new Date().toISOString(), inputs: used, results }, null, 2) + '\n');
-console.log(`Analysed ${results.sample.analysed} participants (${results.sample.testAccountsExcluded} test accounts excluded); ` +
+console.log(`Analysed ${results.sample.analysed} participants (${results.sample.testAccountsExcluded} test accounts and ${results.sample.pilotAccountsExcluded} pilot accounts excluded; ` +
+  `${results.effort.flagged.length} flagged by the effort screening); ` +
   `${results.sample.completeDatasets} complete datasets. Wrote ${join(out, 'chapter4-report.md')} and chapter4-results.json.`);

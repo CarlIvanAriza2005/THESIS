@@ -8,6 +8,7 @@ import { parseFormula } from '../domain/logic/formula-parser.js';
 const PREFIX_CONNECTIVE = { NEG: 'negation', AND: 'conjunction', OR: 'disjunction', IMP: 'implication', IFF: 'biconditional' };
 import { REMEDIATION_EPISODE_VERSION, REMEDIATION_PROFILE_VERSION, MASTERY_RULE_VERSION, REMEDIATION_RESOLVE_STREAK,
   REMEDIATION_ESCALATE_RELAPSES } from '../config/policy-constants.js';
+import { answerPatterns } from './effort.js';
 
 export const CAVEATS = Object.freeze([
   'Episodes are derived retrospectively from stored practice attempts using remediation-v2 rules, whether or not the Study Plan was enabled or viewed. Study Plan exposure is not logged.',
@@ -23,13 +24,18 @@ export const CAVEATS = Object.freeze([
 // identities are, and only a testAccount flag leaves the database. Every account whose email
 // starts with TEST_EMAIL_PREFIX (the browser specs' throwaway accounts) is a test account too.
 export const TEST_EMAIL_PREFIX = 'e2e-test-';
-export async function collectRemediationExport(pool, { pseudonymKey, includeAllStudents = false, testAccounts = [] } = {}) {
+// pilotAccounts: emails or student IDs of the pilot (a file, matched here like testAccounts); their
+// timings give the Response Time Effort thresholds. Only a pilotAccount flag leaves the database.
+// Per-question timing (test_response_timings) is exported as rows; answer patterns are computed
+// here from the final answers, and only the flags leave (no answers are exported).
+export async function collectRemediationExport(pool, { pseudonymKey, includeAllStudents = false, testAccounts = [], pilotAccounts = [] } = {}) {
   const key = pseudonymKey ?? randomBytes(32).toString('hex');
   const hashed = (prefix, id) => `${prefix}-${createHmac('sha256', key).update(id).digest('hex').slice(0, 12)}`;
   const pseudonym = id => hashed('S', id);
   const testSet = new Set(testAccounts.map(a => a.trim().toLowerCase()).filter(Boolean));
-  const testItems = [], cta = [], violations = [];
-  let testAccountsMatched = 0, testAccountsByPrefix = 0;
+  const pilotSet = new Set(pilotAccounts.map(a => a.trim().toLowerCase()).filter(Boolean));
+  const testItems = [], cta = [], violations = [], timings = [], testFlags = [];
+  let testAccountsMatched = 0, testAccountsByPrefix = 0, pilotAccountsMatched = 0;
   const client = await pool.connect();
   try {
     await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
@@ -40,6 +46,7 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
     const cohort = includeAllStudents
       ? (await client.query('SELECT DISTINCT student_id AS id FROM attempts WHERE adaptive_result IS NOT NULL ORDER BY 1')).rows
       : (await client.query(`SELECT DISTINCT r.student_id AS id FROM research_acknowledgments r WHERE r.research_consent ORDER BY 1`)).rows;
+    const hasTimingTable = (await client.query(`SELECT to_regclass('test_response_timings') IS NOT NULL AS ok`)).rows[0].ok;
     const repos = createRepositories({ query: (sql, params) => client.query(sql, params), connect: async () => client });
     const students = [], episodes = [];
     for (const { id } of cohort) {
@@ -66,6 +73,8 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
       const testAccount = listed || byPrefix;
       if (listed) testAccountsMatched++;
       if (byPrefix) testAccountsByPrefix++;
+      const pilotAccount = pilotSet.has(id.toLowerCase()) || (email !== null && pilotSet.has(email.toLowerCase()));
+      if (pilotAccount) pilotAccountsMatched++;
       const distinctExercises = (await client.query(
         'SELECT count(DISTINCT exercise_id)::int AS n FROM attempts WHERE student_id = $1 AND adaptive_result IS NOT NULL', [id])).rows[0].n;
       // Item-level test results (no formulas or answers): connective is the item's root connective.
@@ -75,6 +84,20 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
         WHERE s.student_id = $1 AND s.submitted_at IS NOT NULL ORDER BY s.kind, s.test_set_id, r.position`, [id])).rows) {
         testItems.push({ pseudonym: p, kind: r.kind, testSetId: r.testSetId, position: r.position + 1,
           connective: parseFormula(r.formula).type, isCorrect: r.correct === true });
+      }
+      // Per-question timing (optional, browser-recorded; position 1-based like testItems).
+      if (hasTimingTable) for (const t of (await client.query(`SELECT s.kind, s.test_set_id AS "testSetId", t.position, t.active_ms AS "activeMs",
+          t.first_answer_ms AS "firstAnswerMs", t.answer_changes AS "answerChanges" FROM test_response_timings t
+          JOIN test_sessions s ON s.id = t.session_id WHERE s.student_id = $1 AND s.submitted_at IS NOT NULL
+          ORDER BY s.kind, s.test_set_id, t.position`, [id])).rows) {
+        timings.push({ pseudonym: p, kind: t.kind, testSetId: t.testSetId, position: t.position + 1, activeMs: t.activeMs,
+          firstAnswerMs: t.firstAnswerMs, answerChanges: t.answerChanges });
+      }
+      // Answer patterns per submitted test, from the final answers in item order; only the flags leave.
+      for (const s of (await client.query(`SELECT s.kind, s.test_set_id AS "testSetId",
+          array_agg(r.response->>'finalValue' ORDER BY r.position) AS answers FROM test_sessions s JOIN test_responses r ON r.session_id = s.id
+          WHERE s.student_id = $1 AND s.submitted_at IS NOT NULL GROUP BY s.id, s.kind, s.test_set_id ORDER BY s.kind, s.test_set_id`, [id])).rows) {
+        testFlags.push({ pseudonym: p, kind: s.kind, testSetId: s.testSetId, items: s.answers.length, ...answerPatterns(s.answers) });
       }
       // CTA: one row per rater per submission, in rating order. raw = sum of 12 criterion
       // scores (3 tasks x 4 criteria), only when that rater rated all three tasks.
@@ -98,12 +121,13 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
         episodesResolved: metrics.filter(m => m.status === 'resolved').length,
         pretestCorrect: score('pretest').correct, pretestTotal: score('pretest').total,
         posttestCorrect: score('posttest').correct, posttestTotal: score('posttest').total, ...sessionColumns(sessions),
-        distinctExercises, testAccount });
+        distinctExercises, testAccount, pilotAccount });
       for (const m of metrics) episodes.push({ pseudonym: p, ...m });
     }
     await client.query('ROLLBACK');
-    return { students, episodes, testItems, cta, violations, summary: {
+    return { students, episodes, testItems, cta, violations, timings, testFlags, summary: {
       testAccounts: { listed: testSet.size, matched: testAccountsMatched, emailPrefix: TEST_EMAIL_PREFIX, byEmailPrefix: testAccountsByPrefix },
+      pilotAccounts: { listed: pilotSet.size, matched: pilotAccountsMatched }, timingTable: hasTimingTable,
       generatedAt: new Date().toISOString(),
       cohort: includeAllStudents ? 'ALL STUDENTS (TESTING ONLY, NOT FOR RESEARCH USE)' : 'students with recorded research consent',
       pseudonyms: pseudonymKey ? 'keyed (EXPORT_PSEUDONYM_KEY): stable across exports with the same key' : 'random key: not linkable across exports',

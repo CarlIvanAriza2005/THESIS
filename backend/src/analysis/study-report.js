@@ -19,6 +19,40 @@ function testLine(c) {
     `p ${fp(w.p).startsWith('<') ? fp(w.p) : `= ${fp(w.p)}`}, r = ${f(w.rankBiserial, 2)}`;
 }
 
+// Pre/post results (4.2-4.6) for one group of participants; h(number, title) gives the heading.
+const mainHeading = (number, title) => `## ${number} ${title}`;
+function renderPrePost(out, { pp, perConnective, reliability }, h) {
+  const r = { perConnective, reliability };
+  if (pp) {
+    out.push(h('4.2', 'Normality (Shapiro-Wilk)'), '', ...table(['Variable', 'n', 'W', 'p', 'Normal (p >= .05)'],
+      [['Pre-test %', pp.normality.pre], ['Post-test %', pp.normality.post], ['Gain (post - pre)', pp.normality.gain]]
+        .map(([name, sw]) => [name, sw.n, f(sw.W, 3), fp(sw.p), yes(sw.normal)])));
+    out.push(h('4.3', 'Pre-test and post-test'), '', ...table(['Measure', 'n', 'Mean %', 'SD', 'Median'],
+      [['Pre-test', pp.pre], ['Post-test', pp.post], ['Gain (points)', pp.gain]].map(([name, d]) => [name, d.n, f(d.mean), f(d.sd), f(d.median)])));
+    out.push(`**Test:** ${pp.test}, chosen because the gains were ${pp.normality.gain.normal ? '' : 'not '}normally distributed. ${testLine(pp)}.`, '',
+      `Mean gain ${f(pp.gain.mean)} points, 95% CI [${f(pp.ci95MeanGain?.[0])}, ${f(pp.ci95MeanGain?.[1])}].`, '');
+    out.push(h('4.4', 'Normalized gain (Hake)'), '', ...table(['Measure', 'g', 'Level'], [
+      ['Class-average g (from mean pre % and mean post %)', f(pp.hake.classAverage, 3), pp.hake.classAverageLabel ?? 'n/a'],
+      [`Mean of individual g (n = ${pp.hake.nIndividual}; ${pp.hake.excludedPre100} excluded with pre = 100%)`, f(pp.hake.meanIndividual, 3), pp.hake.meanIndividualLabel ?? 'n/a']]));
+    const k = r.perConnective[0]?.items;
+    out.push(h('4.5', `Mastery gain per connective (${k} items each; descriptive)`), '', ...table(['Connective', 'Items', 'Pre % M (SD)', 'Post % M (SD)', 'Gain M (SD)', 'Hake g'],
+      r.perConnective.map(c => [cap(c.connective), c.items, desc(c.pre), desc(c.post), desc(c.gain), `${f(c.hake.classAverage, 3)} (${c.hake.classAverageLabel ?? 'n/a'})`])));
+    out.push(`Descriptive only: with ${k} items per connective, scores move in steps of ${f(100 / k, 1)} points, too coarse for per-connective significance tests.`, '');
+  } else out.push(h('4.2 - 4.5', 'Pre-test and post-test'), '', 'No participant has both test forms.', '');
+
+  out.push(h('4.6', 'Reliability of the mastery test (KR-20)'), '', ...table(['Form', 'n', 'Items', 'KR-20', 'Interpretation'],
+    r.reliability.map(x => [cap(x.form), x.n, x.k, f(x.kr20, 3), x.interpretation ?? 'n/a'])),
+  'KR-20 uses the population variance of total scores, so it equals Cronbach\'s alpha on the same 0/1 data. 0.70 acceptable, 0.80 good.', '');
+
+}
+function renderObjective5(out, o, h) {
+  out.push(h('4.8', 'Mastery gain and critical thinking transfer (Objective 5)'), '');
+  if (o) out.push(...table(['Variable', 'W', 'p', 'Normal'], [['Gain (points)', o.normality.gain], ['CTA %', o.normality.cta]].map(([n, sw]) => [n, f(sw.W, 3), fp(sw.p), yes(sw.normal)])),
+    `**${o.method}** = ${f(o.coefficient, 3)}, p ${fp(o.p).startsWith('<') ? fp(o.p) : `= ${fp(o.p)}`}, n = ${o.n}.${o.method === 'Spearman rho' ? ' Spearman is used because at least one variable is not normally distributed.' : ''}`, '');
+  else out.push('Fewer than three participants have both a gain and a CTA score.', '');
+
+}
+
 export function renderStudyReport(r, { title = 'Chapter 4 results', banner = null, inputs = [] } = {}) {
   const out = [`# ${title}`, ''];
   if (banner) out.push(`> **${banner}**`, '');
@@ -27,7 +61,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
   // 4.1 Sample
   const s = r.sample;
   out.push('## 4.1 Respondents and data completeness', '',
-    ...table(['', 'n'], [['Accounts in the export', s.accountsInExport], ['Test accounts excluded', s.testAccountsExcluded], ['Participants analysed', s.analysed],
+    ...table(['', 'n'], [['Accounts in the export', s.accountsInExport], ['Test accounts excluded', s.testAccountsExcluded], ...(s.pilotAccountsExcluded ? [['Pilot accounts excluded (timing reference only)', s.pilotAccountsExcluded]] : []), ['Participants analysed', s.analysed],
       [`Took the pre-test (${formLabel(s.forms?.pretest)})`, s.withPretest], [`Took the post-test (${formLabel(s.forms?.posttest)})`, s.withPosttest], ['Pre-test and post-test (paired)', s.paired],
       ['CTA final score (research instrument)', s.withCTA], [`**Complete datasets** (pre-test, post-test, CTA; target ${s.targetCompleteDatasets})`, `**${s.completeDatasets}**`],
       ...(s.questionnaireStudentResponses !== null ? [['Student questionnaire responses', s.questionnaireStudentResponses]] : [])]));
@@ -35,28 +69,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
   if (s.missing.length) out.push('**Attrition** (participants missing an instrument):', '', ...table(['Participant', 'Missing'], s.missing.map(m => [m.pseudonym, m.missing.join(', ')])));
   else out.push('No participant is missing an instrument.', '');
 
-  // 4.2 - 4.4 Pre/post
-  const pp = r.prePost;
-  if (pp) {
-    out.push('## 4.2 Normality (Shapiro-Wilk)', '', ...table(['Variable', 'n', 'W', 'p', 'Normal (p >= .05)'],
-      [['Pre-test %', pp.normality.pre], ['Post-test %', pp.normality.post], ['Gain (post - pre)', pp.normality.gain]]
-        .map(([name, sw]) => [name, sw.n, f(sw.W, 3), fp(sw.p), yes(sw.normal)])));
-    out.push('## 4.3 Pre-test and post-test', '', ...table(['Measure', 'n', 'Mean %', 'SD', 'Median'],
-      [['Pre-test', pp.pre], ['Post-test', pp.post], ['Gain (points)', pp.gain]].map(([name, d]) => [name, d.n, f(d.mean), f(d.sd), f(d.median)])));
-    out.push(`**Test:** ${pp.test}, chosen because the gains were ${pp.normality.gain.normal ? '' : 'not '}normally distributed. ${testLine(pp)}.`, '',
-      `Mean gain ${f(pp.gain.mean)} points, 95% CI [${f(pp.ci95MeanGain?.[0])}, ${f(pp.ci95MeanGain?.[1])}].`, '');
-    out.push('## 4.4 Normalized gain (Hake)', '', ...table(['Measure', 'g', 'Level'], [
-      ['Class-average g (from mean pre % and mean post %)', f(pp.hake.classAverage, 3), pp.hake.classAverageLabel ?? 'n/a'],
-      [`Mean of individual g (n = ${pp.hake.nIndividual}; ${pp.hake.excludedPre100} excluded with pre = 100%)`, f(pp.hake.meanIndividual, 3), pp.hake.meanIndividualLabel ?? 'n/a']]));
-    const k = r.perConnective[0]?.items;
-    out.push(`## 4.5 Mastery gain per connective (${k} items each; descriptive)`, '', ...table(['Connective', 'Items', 'Pre % M (SD)', 'Post % M (SD)', 'Gain M (SD)', 'Hake g'],
-      r.perConnective.map(c => [cap(c.connective), c.items, desc(c.pre), desc(c.post), desc(c.gain), `${f(c.hake.classAverage, 3)} (${c.hake.classAverageLabel ?? 'n/a'})`])));
-    out.push(`Descriptive only: with ${k} items per connective, scores move in steps of ${f(100 / k, 1)} points, too coarse for per-connective significance tests.`, '');
-  } else out.push('## 4.2 - 4.5 Pre-test and post-test', '', 'No participant has both test forms.', '');
-
-  out.push('## 4.6 Reliability of the mastery test (KR-20)', '', ...table(['Form', 'n', 'Items', 'KR-20', 'Interpretation'],
-    r.reliability.map(x => [cap(x.form), x.n, x.k, f(x.kr20, 3), x.interpretation ?? 'n/a'])),
-  'KR-20 uses the population variance of total scores, so it equals Cronbach\'s alpha on the same 0/1 data. 0.70 acceptable, 0.80 good.', '');
+  renderPrePost(out, { pp: r.prePost, perConnective: r.perConnective, reliability: r.reliability }, mainHeading);
 
   // 4.7 CTA
   const c = r.cta;
@@ -69,12 +82,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
     ['Submissions', c.icc.n], ['ICC(2,1) two-way random, absolute agreement, single measures', `${f(c.icc.icc2_1, 3)} (${c.icc.meetsThreshold ? 'meets' : 'below'} 0.75)`],
     ['ICC(2,k) average measures', f(c.icc.icc2_k, 3)]]));
 
-  // 4.8 Objective 5
-  const o = r.objective5;
-  out.push('## 4.8 Mastery gain and critical thinking transfer (Objective 5)', '');
-  if (o) out.push(...table(['Variable', 'W', 'p', 'Normal'], [['Gain (points)', o.normality.gain], ['CTA %', o.normality.cta]].map(([n, sw]) => [n, f(sw.W, 3), fp(sw.p), yes(sw.normal)])),
-    `**${o.method}** = ${f(o.coefficient, 3)}, p ${fp(o.p).startsWith('<') ? fp(o.p) : `= ${fp(o.p)}`}, n = ${o.n}.${o.method === 'Spearman rho' ? ' Spearman is used because at least one variable is not normally distributed.' : ''}`, '');
-  else out.push('Fewer than three participants have both a gain and a CTA score.', '');
+  renderObjective5(out, r.objective5, mainHeading);
 
   // 4.9 Questionnaires
   const q = r.questionnaires;
@@ -113,6 +121,25 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
     }
   }
 
+  // 4.12 Effort screening, then every pre/post result again excluding flagged participants (after 4.11).
+  const effortSection = () => {
+    const ef = r.effort, x = r.excludingFlagged;
+    out.push('## 4.12 Test-taking effort and answer patterns', '',
+      `Response Time Effort (Wise & Kong, 2005): an item's threshold is 10% of its mean pilot response time (NT10), at least ${ef.floorMs / 1000} s; items without pilot times use ${ef.floorMs / 1000} s. RTE is the share of a participant's timed items answered at or above the threshold; RTE < ${ef.flagBelow.toFixed(2)} is flagged. A test whose answers are all the same or strictly alternating is flagged too. Response time = active time with the question on screen.`, '',
+      ...table(['', 'n'], [['Pilot accounts (timing reference)', ef.pilotAccounts], ['Pilot timing rows', ef.pilotTimingRows],
+        ['Participants with timing', ef.timedParticipants], ['Items with an NT10 threshold (rest at the floor)', ef.thresholds.filter(t => t.source === 'NT10').length],
+        ['**Flagged participants**', `**${ef.flagged.length}**`]]));
+    const flagged = ef.perStudent.filter(e => e.flagged);
+    if (flagged.length) out.push(...table(['Participant', 'Pre-test RTE', 'Post-test RTE', 'Reasons'],
+      flagged.map(e => [e.pseudonym, f(e.pretest?.rte, 2), f(e.posttest?.rte, 2), e.reasons.join('; ')])));
+    else out.push('No participant is flagged.', '');
+    out.push(`### Pre/post results excluding flagged participants (${x.flagged} excluded; ${x.paired} paired)`, '',
+      'The same analyses as 4.2-4.6 and 4.8, without the flagged participants. Compare with the results for all participants above.', '');
+    const sub = (number, title) => `#### ${number}x ${title} (excluding flagged participants)`;
+    renderPrePost(out, { pp: x.prePost, perConnective: x.perConnective, reliability: x.reliability }, sub);
+    renderObjective5(out, x.objective5, sub);
+  };
+
   // 4.11 Error log
   const e = r.errorLog;
   out.push('## 4.11 Diagnostic error log and practice', '', `Total recorded misconception occurrences: ${e.totalViolations}.`, '',
@@ -124,6 +151,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
   if (e.episodes.length) out.push('Remediation episodes (remediation-v2):', '', ...table(['Misconception', 'Opened', 'Resolved', 'Needs support', 'Resolution rate', 'Median attempts to resolve'],
     e.episodes.map(m => [`\`${m.violationIdentifier}\``, m.opened, m.resolved, m.needsSupport, f(m.resolutionRate * 100, 1) + '%', f(m.medianAttemptsToResolve, 1)])));
 
+  effortSection();
   out.push('## Method notes', '',
     '- Shapiro-Wilk: Royston (1995) AS R94, ported from R\'s `swilk.c`. p >= .05 is treated as normal.',
     '- Pre/post: if the gains are normal, a two-tailed paired t-test with Cohen\'s d = mean gain / SD of gains (0.20 small, 0.50 medium, 0.80 large). Otherwise a Wilcoxon signed-rank test as in R: zero differences dropped, exact distribution when n < 50 with no ties and no zeros, otherwise the normal approximation with tie and continuity correction. The effect size is the matched-pairs rank-biserial r = (T+ - T-)/(T+ + T-).',

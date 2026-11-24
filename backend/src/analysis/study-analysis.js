@@ -5,6 +5,7 @@ import { interpretMean, round2, ACCEPTABILITY_THRESHOLD } from './rating-rubric.
 import { ctaPercentage, ctaBand } from '../domain/cta/rubric.js';
 import { RESEARCH_REVIEW_STATUSES } from '../domain/cta/review-status.js';
 import { VIOLATION_IDENTIFIERS } from '../domain/diagnostics/rule-violation-identifier.js';
+import { itemThresholds, responseTimeEffort, itemKey, RTE_FLOOR_MS, NT_FRACTION, RTE_FLAG_BELOW } from './effort.js';
 
 export const CONNECTIVES = Object.freeze(['negation', 'conjunction', 'disjunction', 'implication', 'biconditional']);
 export const CTA_BANDS = Object.freeze(['High Transfer', 'Moderate', 'Partial', 'Minimal']);
@@ -183,48 +184,83 @@ function aiQuality(rows) {
 }
 
 export function analyzeStudy({ students = [], testItems = [], cta = [], violations = [], episodes = [],
-  questionnaire = null, questionnaireMap = null, pilot = null, aiRatings = null } = {}) {
-  // Rule 11: exclusions.
+  questionnaire = null, questionnaireMap = null, pilot = null, aiRatings = null, timings = [], testFlags = [] } = {}) {
+  // Rule 11: exclusions. Test accounts and pilot accounts (timing reference only) are not participants.
   const testAccounts = students.filter(s => bool(s.testAccount)).map(s => s.pseudonym);
-  const included = new Set(students.filter(s => !bool(s.testAccount)).map(s => s.pseudonym));
+  const pilotAccounts = students.filter(s => bool(s.pilotAccount) && !bool(s.testAccount)).map(s => s.pseudonym);
+  const included = new Set(students.filter(s => !bool(s.testAccount) && !bool(s.pilotAccount)).map(s => s.pseudonym));
   const f = forms(testItems, included);
   const ctaResult = ctaScores(cta, included);
 
-  // Rules 2-4: pre/post on the study forms, as percentages of each form's own item count.
-  const paired = [...included].filter(p => f.pretest.has(p) && f.posttest.has(p)).sort();
-  const score = (form, p) => { const items = form.get(p).items; return pct(S.sum(items.map(i => i.correct)), items.length); };
-  const prePct = paired.map(p => score(f.pretest, p)), postPct = paired.map(p => score(f.posttest, p));
-  const overall = paired.length ? { ...pairedComparison(prePct, postPct), hake: hakeGain(prePct, postPct) } : null;
-  // Per operation: descriptive only (a few items each, e.g. 3), so no normality or significance tests.
-  const perConnective = paired.length ? CONNECTIVES.map(c => {
-    const sub = (form, p) => { const items = form.get(p).items.filter(i => i.connective === c); return items.length ? pct(S.sum(items.map(i => i.correct)), items.length) : null; };
-    const pre = paired.map(p => sub(f.pretest, p)), post = paired.map(p => sub(f.posttest, p));
-    return { connective: c, items: f.info.pretest?.perOperation[c] ?? 0, descriptiveOnly: true,
-      pre: S.describe(pre), post: S.describe(post), gain: S.describe(post.map((v, i) => v - pre[i])), hake: hakeGain(pre, post) };
-  }) : [];
-
-  // Rule 5: KR-20 per form, on every analysed student who took that form.
-  const reliability = ['pretest', 'posttest'].map(kind => {
-    const rows = [...f[kind].values()].map(s => s.items.map(i => i.correct));
-    const value = rows.length >= 2 ? S.kr20(rows) : null;
-    return { form: kind, testSetId: f.info[kind]?.testSetId ?? null, n: rows.length, k: f.info[kind]?.items ?? null, kr20: value, interpretation: S.reliabilityLabel(value) };
+  // Test-taking effort: Response Time Effort and answer patterns (effort.js). Pilot accounts'
+  // timings set each item's threshold; a participant is flagged when RTE < 0.90 on a study form or
+  // the answers on it are all the same or strictly alternating.
+  const pilotTimings = timings.filter(t => pilotAccounts.includes(t.pseudonym));
+  const studyItemKeys = ['pretest', 'posttest'].flatMap(kind => f.info[kind]
+    ? Array.from({ length: f.info[kind].items }, (_, i) => itemKey({ kind, testSetId: f.info[kind].testSetId, position: i + 1 })) : []);
+  const thresholds = itemThresholds(pilotTimings, studyItemKeys);
+  const effortPerStudent = [...included].sort().map(p => {
+    const entry = { pseudonym: p, flagged: false, reasons: [] };
+    for (const kind of ['pretest', 'posttest']) {
+      const setId = f.info[kind]?.testSetId;
+      if (!setId || !f[kind].has(p)) { entry[kind] = null; continue; }
+      const rte = responseTimeEffort(timings.filter(t => t.pseudonym === p && t.kind === kind && t.testSetId === setId), thresholds);
+      const pattern = testFlags.find(t => t.pseudonym === p && t.kind === kind && t.testSetId === setId);
+      entry[kind] = { ...rte, allSame: bool(pattern?.allSame), alternating: bool(pattern?.alternating) };
+      if (rte.flagged) entry.reasons.push(`${kind} RTE < ${RTE_FLAG_BELOW.toFixed(2)}`);
+      if (entry[kind].allSame) entry.reasons.push(`${kind} all answers the same`);
+      if (entry[kind].alternating) entry.reasons.push(`${kind} answers strictly alternating`);
+    }
+    entry.flagged = entry.reasons.length > 0;
+    return entry;
   });
+  const flaggedSet = new Set(effortPerStudent.filter(e => e.flagged).map(e => e.pseudonym));
+  const effort = { method: 'Response Time Effort (Wise & Kong, 2005); NT10 thresholds from pilot timings', floorMs: RTE_FLOOR_MS,
+    fraction: NT_FRACTION, flagBelow: RTE_FLAG_BELOW, pilotAccounts: pilotAccounts.length, pilotTimingRows: pilotTimings.length,
+    timedParticipants: effortPerStudent.filter(e => (e.pretest?.timedItems ?? 0) + (e.posttest?.timedItems ?? 0) > 0).length,
+    thresholds: [...thresholds.entries()].map(([key, t]) => { const [kind, testSetId, position] = key.split('|'); return { kind, testSetId, position: Number(position), ...t }; })
+      .sort((a, b) => a.kind.localeCompare(b.kind) || a.position - b.position),
+    perStudent: effortPerStudent, flagged: [...flaggedSet] };
+
+  // Rules 2-5 and 7, for a subset of participants (keep): pre/post, Hake, per connective, KR-20, Objective 5.
+  const score = (form, p) => { const items = form.get(p).items; return pct(S.sum(items.map(i => i.correct)), items.length); };
+  function prePostResults(keep) {
+    const paired = [...included].filter(p => keep(p) && f.pretest.has(p) && f.posttest.has(p)).sort();
+    const prePct = paired.map(p => score(f.pretest, p)), postPct = paired.map(p => score(f.posttest, p));
+    const prePost = paired.length ? { ...pairedComparison(prePct, postPct), hake: hakeGain(prePct, postPct) } : null;
+    // Per operation: descriptive only (a few items each, e.g. 3), so no normality or significance tests.
+    const perConnective = paired.length ? CONNECTIVES.map(c => {
+      const sub = (form, p) => { const items = form.get(p).items.filter(i => i.connective === c); return items.length ? pct(S.sum(items.map(i => i.correct)), items.length) : null; };
+      const pre = paired.map(p => sub(f.pretest, p)), post = paired.map(p => sub(f.posttest, p));
+      return { connective: c, items: f.info.pretest?.perOperation[c] ?? 0, descriptiveOnly: true,
+        pre: S.describe(pre), post: S.describe(post), gain: S.describe(post.map((v, i) => v - pre[i])), hake: hakeGain(pre, post) };
+    }) : [];
+    // Rule 5: KR-20 per form, on every kept participant who took that form.
+    const reliability = ['pretest', 'posttest'].map(kind => {
+      const rows = [...f[kind].entries()].filter(([p]) => keep(p)).map(([, s]) => s.items.map(i => i.correct));
+      const value = rows.length >= 2 ? S.kr20(rows) : null;
+      return { form: kind, testSetId: f.info[kind]?.testSetId ?? null, n: rows.length, k: f.info[kind]?.items ?? null, kr20: value, interpretation: S.reliabilityLabel(value) };
+    });
+    // Rule 7: Objective 5, mastery gain (percentage points) and CTA%.
+    const both = paired.filter(p => ctaResult.perStudent.has(p));
+    let objective5 = null;
+    if (both.length >= 3) {
+      const gain = both.map(p => score(f.posttest, p) - score(f.pretest, p)), ctaP = both.map(p => ctaResult.perStudent.get(p).percentage);
+      const ng = normality(gain), nc = normality(ctaP), usePearson = ng.normal && nc.normal;
+      const pr = S.pearson(gain, ctaP), sp = S.spearman(gain, ctaP);
+      objective5 = { n: both.length, normality: { gain: ng, cta: nc }, method: usePearson ? 'Pearson r' : 'Spearman rho',
+        coefficient: usePearson ? pr.r : sp.rho, p: usePearson ? pr.p : sp.p, pearson: pr, spearman: sp };
+    }
+    return { paired, prePost, perConnective, reliability, objective5 };
+  }
+  const all = prePostResults(() => true);
+  const clean = prePostResults(p => !flaggedSet.has(p));
+  const { paired, prePost: overall, perConnective, reliability, objective5 } = all;
 
   // Rule 6: CTA.
   const ctaStudents = [...ctaResult.perStudent.entries()].filter(([p]) => included.has(p));
   const ctaPct = ctaStudents.map(([, v]) => v.percentage);
   const bands = Object.fromEntries(CTA_BANDS.map(b => [b, ctaStudents.filter(([, v]) => v.band === b).length]));
-
-  // Rule 7: Objective 5, mastery gain (percentage points) and CTA%.
-  const both = paired.filter(p => ctaResult.perStudent.has(p));
-  let objective5 = null;
-  if (both.length >= 3) {
-    const gain = both.map(p => score(f.posttest, p) - score(f.pretest, p)), ctaP = both.map(p => ctaResult.perStudent.get(p).percentage);
-    const ng = normality(gain), nc = normality(ctaP), usePearson = ng.normal && nc.normal;
-    const pr = S.pearson(gain, ctaP), sp = S.spearman(gain, ctaP);
-    objective5 = { n: both.length, normality: { gain: ng, cta: nc }, method: usePearson ? 'Pearson r' : 'Spearman rho',
-      coefficient: usePearson ? pr.r : sp.rho, p: usePearson ? pr.p : sp.p, pearson: pr, spearman: sp };
-  }
 
   // Rule 10: error log, time on task, episodes.
   const myViolations = violations.filter(v => included.has(v.pseudonym));
@@ -256,13 +292,15 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
 
   return {
     sample: {
-      accountsInExport: students.length, testAccountsExcluded: testAccounts.length, analysed: included.size,
+      accountsInExport: students.length, testAccountsExcluded: testAccounts.length, pilotAccountsExcluded: pilotAccounts.length, analysed: included.size,
       withPretest: [...included].filter(p => f.pretest.has(p)).length, withPosttest: [...included].filter(p => f.posttest.has(p)).length,
       paired: paired.length, withCTA: ctaStudents.length, completeDatasets: complete, targetCompleteDatasets: 30,
       forms: f.info, otherForms: f.otherForms.length, missing: attrition.filter(a => a.missing.length),
       questionnaireStudentResponses: questionnaire ? questionnaire.filter(r => (r.form ?? '').toLowerCase() === 'student').length : null,
     },
-    prePost: overall, perConnective, reliability,
+    prePost: overall, perConnective, reliability, effort,
+    excludingFlagged: { flagged: flaggedSet.size, paired: clean.paired.length, prePost: clean.prePost, perConnective: clean.perConnective,
+      reliability: clean.reliability, objective5: clean.objective5 },
     cta: { n: ctaStudents.length, percentage: S.describe(ctaPct), bands, basis: ctaResult.basis, icc: ctaResult.icc },
     objective5,
     questionnaires: questionnaires(questionnaire, questionnaireMap, pilot),

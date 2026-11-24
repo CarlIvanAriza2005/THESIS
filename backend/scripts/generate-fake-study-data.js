@@ -7,6 +7,9 @@
 // complete datasets. The test forms reuse the real 15-item v3 structure (connective per
 // position, 3 per connective); scores come from a Rasch model with pre about 45% and post about 65%.
 // The questionnaire map is invented for the demo; the real one comes from the instrument.
+// Effort screening: 5 extra pilot accounts give timing thresholds; participants 7 and 12 rapid-
+// guess five post-test items (RTE 0.67) and participant 20 gives the same post-test answer
+// throughout, so three participants are flagged.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -35,7 +38,14 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
   const form = { pretest: connectivesFor('pretest'), posttest: connectivesFor('posttest') };
   const difficulty = Array.from({ length: 15 }, (_, i) => normal(i < 10 ? -0.25 : 0.35, 0.5));
 
-  const students = [], testItems = [], cta = [], violations = [], episodes = [];
+  const students = [], testItems = [], cta = [], violations = [], episodes = [], timings = [], testFlags = [];
+  const itemTime = (mean, sd) => Math.round(Math.exp(normal(Math.log(mean), sd)));
+  const timeTest = (pseudonym, kind, rapid = () => false, mean = 25000) => {
+    for (let i = 0; i < 15; i++) {
+      const activeMs = rapid(i) ? 700 + Math.floor(rand() * 600) : itemTime(mean, 0.45);
+      timings.push({ pseudonym, kind, testSetId: `${kind}-v3`, position: i + 1, activeMs, firstAnswerMs: Math.round(activeMs * (0.4 + rand() * 0.4)), answerChanges: rand() < 0.15 ? 1 : 0 });
+    }
+  };
   const raters = [`R-${hex(12)}`, `R-${hex(12)}`, `R-${hex(12)}`];
   for (let n = 1; n <= 35; n++) {
     const pseudonym = `S-${hex(12)}`, testAccount = n > 33;
@@ -47,6 +57,12 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
     });
     const pre = answer('pretest', theta);
     const post = n === 31 ? null : answer('posttest', thetaPost);       // participant 31 left before the post-test
+    timeTest(pseudonym, 'pretest');
+    testFlags.push({ pseudonym, kind: 'pretest', testSetId: 'pretest-v3', items: 15, allSame: false, alternating: false });
+    if (post) {
+      timeTest(pseudonym, 'posttest', i => (n === 7 || n === 12) && i < 5);
+      testFlags.push({ pseudonym, kind: 'posttest', testSetId: 'posttest-v3', items: 15, allSame: n === 20, alternating: false });
+    }
     if (n !== 33 && post) {                                             // participant 33 never reached the CTA
       const truePct = clamp(42 + 8 * thetaPost + 22 * growth + normal(0, 7), 0, 100), rawTrue = 12 + 36 * truePct / 100;
       const submission = `C-${hex(12)}`;
@@ -69,7 +85,14 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
     students.push({ pseudonym, practiceAttempts, episodesOpened: opened.length, episodesResolved: episodes.filter(e => e.pseudonym === pseudonym && e.status === 'resolved').length,
       pretestCorrect: pre.filter(Boolean).length, pretestTotal: 15, posttestCorrect: post ? post.filter(Boolean).length : '', posttestTotal: post ? 15 : '',
       sessions: 1, sessionMinutes: Math.round((150 + normal(15, 12)) * 10) / 10, practiceSessions: 1, testsInOneSession: Boolean(post),
-      distinctExercises: Math.round(practiceAttempts * (0.55 + rand() * 0.25)), testAccount });
+      distinctExercises: Math.round(practiceAttempts * (0.55 + rand() * 0.25)), testAccount, pilotAccount: false });
+  }
+  // Pilot accounts: timing reference only (not participants).
+  for (let k = 0; k < 5; k++) {
+    const pseudonym = `S-${hex(12)}`;
+    for (const kind of ['pretest', 'posttest']) timeTest(pseudonym, kind, () => false, 30000);
+    students.push({ pseudonym, practiceAttempts: 0, episodesOpened: 0, episodesResolved: 0, pretestCorrect: '', pretestTotal: '', posttestCorrect: '', posttestTotal: '',
+      sessions: 1, sessionMinutes: '', practiceSessions: 0, testsInOneSession: '', distinctExercises: 0, testAccount: false, pilotAccount: true });
   }
 
   // Questionnaires: 30 student responses (A1-A30) and 5 expert responses (B1-B60).
@@ -99,13 +122,13 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
     ...Array.from({ length: 30 }, (_, i) => aiRow('pre-deployment', `X${i + 1}`, 'exercise', 'ai', 4.3)),
     ...Array.from({ length: 30 }, (_, i) => aiRow('audit', `L${i + 1}`, i < 20 ? 'explanation' : 'exercise', 'ai', 4.35)),
   ];
-  return { students, testItems, cta, violations, episodes, questionnaire, questionnaireMap, pilot, aiRatings };
+  return { students, testItems, cta, violations, episodes, timings, testFlags, questionnaire, questionnaireMap, pilot, aiRatings };
 }
 
 const data = generateFakeStudy(seed);
 mkdirSync(out, { recursive: true });
 const files = { 'students.csv': data.students, 'test-items.csv': data.testItems, 'cta.csv': data.cta, 'violations.csv': data.violations,
-  'episodes.csv': data.episodes, 'questionnaire.csv': data.questionnaire, 'synthetic-questionnaire-map.csv': data.questionnaireMap,
+  'episodes.csv': data.episodes, 'timings.csv': data.timings, 'test-flags.csv': data.testFlags, 'questionnaire.csv': data.questionnaire, 'synthetic-questionnaire-map.csv': data.questionnaireMap,
   'pilot.csv': data.pilot, 'ai-ratings.csv': data.aiRatings };
 for (const [file, rows] of Object.entries(files)) writeFileSync(join(out, file), toCsv(rows));
 writeFileSync(join(out, 'README.txt'), 'SYNTHETIC DATA generated by scripts/generate-fake-study-data.js. Not research data.\n');

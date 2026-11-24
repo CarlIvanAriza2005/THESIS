@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-24T17:55:59.988Z",
+  "generatedAt": "2026-11-24T19:38:58.551Z",
   "inputs": [
     "export",
     "questionnaire",
@@ -9,8 +9,9 @@
   ],
   "results": {
     "sample": {
-      "accountsInExport": 35,
+      "accountsInExport": 40,
       "testAccountsExcluded": 2,
+      "pilotAccountsExcluded": 5,
       "analysed": 33,
       "withPretest": 33,
       "withPosttest": 32,
@@ -45,22 +46,22 @@
       "otherForms": 0,
       "missing": [
         {
-          "pseudonym": "S-1447d41fe55f",
+          "pseudonym": "S-370b07b24bdf",
           "missing": [
             "post-test",
             "CTA"
           ]
         },
         {
-          "pseudonym": "S-562c3b1aea82",
+          "pseudonym": "S-97e5b6f6c3a3",
           "missing": [
-            "CTA rating incomplete"
+            "CTA"
           ]
         },
         {
-          "pseudonym": "S-c4c087202482",
+          "pseudonym": "S-ce7a721c7ade",
           "missing": [
-            "CTA"
+            "CTA rating incomplete"
           ]
         }
       ],
@@ -70,45 +71,45 @@
       "n": 32,
       "pre": {
         "n": 32,
-        "mean": 45.416666666666664,
-        "sd": 20.280293947096656,
-        "median": 46.666666666666664,
-        "min": 6.666666666666667,
-        "max": 86.66666666666667
-      },
-      "post": {
-        "n": 32,
-        "mean": 61.25000000000001,
-        "sd": 24.152294576982396,
-        "median": 63.33333333333333,
+        "mean": 50.624999999999986,
+        "sd": 20.23938280895579,
+        "median": 53.333333333333336,
         "min": 13.333333333333334,
         "max": 100
       },
+      "post": {
+        "n": 32,
+        "mean": 63.95833333333332,
+        "sd": 21.675969880282086,
+        "median": 66.66666666666666,
+        "min": 13.333333333333334,
+        "max": 93.33333333333333
+      },
       "gain": {
         "n": 32,
-        "mean": 15.83333333333333,
-        "sd": 17.90056165395046,
-        "median": 13.333333333333336,
+        "mean": 13.333333333333336,
+        "sd": 14.664711502135328,
+        "median": 13.333333333333329,
         "min": -19.999999999999993,
-        "max": 60
+        "max": 40
       },
       "normality": {
         "pre": {
           "n": 32,
-          "W": 0.9718455130941825,
-          "p": 0.5518340970428957,
+          "W": 0.9769236003669034,
+          "p": 0.7065048379616103,
           "normal": true
         },
         "post": {
           "n": 32,
-          "W": 0.9574036354952074,
-          "p": 0.23291185921700397,
+          "W": 0.9436804248533068,
+          "p": 0.09525727664631767,
           "normal": true
         },
         "gain": {
           "n": 32,
-          "W": 0.9726742427867985,
-          "p": 0.5762545295735573,
+          "W": 0.9745263877301441,
+          "p": 0.6323286933549509,
           "normal": true
         }
       },
@@ -116,40 +117,40 @@
       "tTest": {
         "n": 32,
         "df": 31,
-        "meanDiff": 15.83333333333333,
-        "sdDiff": 17.90056165395046,
-        "t": 5.003578138037337,
-        "p": 0.00002125872782927763,
+        "meanDiff": 13.333333333333336,
+        "sdDiff": 14.664711502135328,
+        "t": 5.14328040586291,
+        "p": 0.000014242445486228915,
         "ci95": [
-          9.379492632990747,
-          22.287174033675914
+          8.046141021667731,
+          18.620525644998942
         ],
-        "cohensD": 0.88451600790074,
+        "cohensD": 0.9092121131323906,
         "dLabel": "large"
       },
       "wilcoxon": {
         "n": 29,
         "zeros": 3,
-        "Tplus": 395,
-        "Tminus": 40,
-        "V": 395,
-        "T": 40,
-        "rankBiserial": 0.8160919540229885,
+        "Tplus": 391.5,
+        "Tminus": 43.5,
+        "V": 391.5,
+        "T": 43.5,
+        "rankBiserial": 0.8,
         "method": "normal approximation (tie and continuity correction)",
-        "z": 3.8296574980235585,
-        "p": 0.0001283217337569212
+        "z": 3.7557983912563553,
+        "p": 0.00017278975230712644
       },
       "ci95MeanGain": [
-        9.379492632990747,
-        22.287174033675914
+        8.046141021667731,
+        18.620525644998942
       ],
       "hake": {
-        "classAverage": 0.29007633587786275,
+        "classAverage": 0.270042194092827,
         "classAverageLabel": "low",
-        "meanIndividual": 0.31974969474969467,
-        "meanIndividualLabel": "medium",
-        "nIndividual": 32,
-        "excludedPre100": 0
+        "meanIndividual": 0.29323105210201983,
+        "meanIndividualLabel": "low",
+        "nIndividual": 31,
+        "excludedPre100": 1
       }
     },
     "perConnective": [
@@ -159,35 +160,35 @@
         "descriptiveOnly": true,
         "pre": {
           "n": 32,
-          "mean": 54.16666666666667,
-          "sd": 34.65136138563875,
+          "mean": 57.291666666666664,
+          "sd": 30.80098564731132,
           "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "post": {
           "n": 32,
-          "mean": 59.374999999999986,
-          "sd": 33.58440391580485,
+          "mean": 69.79166666666666,
+          "sd": 33.18177912574642,
           "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "gain": {
           "n": 32,
-          "mean": 5.208333333333332,
-          "sd": 37.01145323073515,
+          "mean": 12.500000000000004,
+          "sd": 42.1211769587116,
           "median": 0,
           "min": -66.66666666666667,
           "max": 100
         },
         "hake": {
-          "classAverage": 0.11363636363636323,
+          "classAverage": 0.2926829268292681,
           "classAverageLabel": "low",
-          "meanIndividual": 0.14583333333333334,
-          "meanIndividualLabel": "low",
-          "nIndividual": 24,
-          "excludedPre100": 8
+          "meanIndividual": 0.3066666666666667,
+          "meanIndividualLabel": "medium",
+          "nIndividual": 25,
+          "excludedPre100": 7
         }
       },
       {
@@ -196,35 +197,35 @@
         "descriptiveOnly": true,
         "pre": {
           "n": 32,
-          "mean": 46.875,
-          "sd": 26.585056572723524,
-          "median": 33.33333333333333,
+          "mean": 53.12500000000001,
+          "sd": 31.519891881625966,
+          "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "post": {
           "n": 32,
-          "mean": 61.45833333333332,
-          "sd": 33.98225870671395,
+          "mean": 63.541666666666664,
+          "sd": 33.18177912574642,
           "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "gain": {
           "n": 32,
-          "mean": 14.583333333333336,
-          "sd": 40.549540477974716,
-          "median": 16.666666666666664,
+          "mean": 10.416666666666666,
+          "sd": 37.327860581973354,
+          "median": 0,
           "min": -66.66666666666667,
-          "max": 100
+          "max": 66.66666666666667
         },
         "hake": {
-          "classAverage": 0.27450980392156843,
+          "classAverage": 0.22222222222222204,
           "classAverageLabel": "low",
-          "meanIndividual": 0.23888888888888887,
+          "meanIndividual": 0.19135802469135807,
           "meanIndividualLabel": "low",
-          "nIndividual": 30,
-          "excludedPre100": 2
+          "nIndividual": 27,
+          "excludedPre100": 5
         }
       },
       {
@@ -233,35 +234,35 @@
         "descriptiveOnly": true,
         "pre": {
           "n": 32,
-          "mean": 39.58333333333333,
-          "sd": 29.859287682928738,
+          "mean": 50,
+          "sd": 34.9089958725762,
           "median": 33.33333333333333,
           "min": 0,
           "max": 100
         },
         "post": {
           "n": 32,
-          "mean": 61.45833333333333,
-          "sd": 37.01145323073516,
+          "mean": 65.625,
+          "sd": 31.090542996211614,
           "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "gain": {
           "n": 32,
-          "mean": 21.875,
-          "sd": 36.524038335650765,
-          "median": 16.666666666666664,
-          "min": -33.33333333333333,
+          "mean": 15.624999999999998,
+          "sd": 36.89020326284736,
+          "median": 33.33333333333333,
+          "min": -66.66666666666667,
           "max": 100
         },
         "hake": {
-          "classAverage": 0.3620689655172413,
+          "classAverage": 0.3125,
           "classAverageLabel": "medium",
-          "meanIndividual": 0.33888888888888885,
+          "meanIndividual": 0.3133333333333333,
           "meanIndividualLabel": "medium",
-          "nIndividual": 30,
-          "excludedPre100": 2
+          "nIndividual": 25,
+          "excludedPre100": 7
         }
       },
       {
@@ -270,32 +271,32 @@
         "descriptiveOnly": true,
         "pre": {
           "n": 32,
-          "mean": 47.91666666666667,
-          "sd": 28.000896043010307,
+          "mean": 48.958333333333336,
+          "sd": 29.310322108070615,
           "median": 33.33333333333333,
           "min": 0,
           "max": 100
         },
         "post": {
           "n": 32,
-          "mean": 60.41666666666667,
-          "sd": 27.353388918096776,
+          "mean": 51.04166666666666,
+          "sd": 30.508680238457924,
           "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "gain": {
           "n": 32,
-          "mean": 12.5,
-          "sd": 29.022300164012425,
+          "mean": 2.0833333333333335,
+          "sd": 37.80491329885641,
           "median": 0,
-          "min": -66.66666666666666,
-          "max": 66.66666666666667
+          "min": -100,
+          "max": 100
         },
         "hake": {
-          "classAverage": 0.24000000000000002,
+          "classAverage": 0.04081632653061201,
           "classAverageLabel": "low",
-          "meanIndividual": 0.20238095238095238,
+          "meanIndividual": 0.04166666666666674,
           "meanIndividualLabel": "low",
           "nIndividual": 28,
           "excludedPre100": 4
@@ -307,35 +308,35 @@
         "descriptiveOnly": true,
         "pre": {
           "n": 32,
-          "mean": 38.54166666666667,
-          "sd": 30.65518134621251,
+          "mean": 43.75,
+          "sd": 37.327860581973354,
           "median": 33.33333333333333,
           "min": 0,
           "max": 100
         },
         "post": {
           "n": 32,
-          "mean": 63.541666666666664,
-          "sd": 33.181779125746424,
+          "mean": 69.79166666666667,
+          "sd": 30.946102990886924,
           "median": 66.66666666666666,
           "min": 0,
           "max": 100
         },
         "gain": {
           "n": 32,
-          "mean": 25.000000000000004,
-          "sd": 35.921060405354986,
+          "mean": 26.041666666666668,
+          "sd": 31.377428364234824,
           "median": 33.33333333333333,
-          "min": -33.33333333333333,
+          "min": -33.33333333333334,
           "max": 100
         },
         "hake": {
-          "classAverage": 0.40677966101694907,
+          "classAverage": 0.462962962962963,
           "classAverageLabel": "medium",
-          "meanIndividual": 0.36666666666666664,
+          "meanIndividual": 0.54,
           "meanIndividualLabel": "medium",
-          "nIndividual": 30,
-          "excludedPre100": 2
+          "nIndividual": 25,
+          "excludedPre100": 7
         }
       }
     ],
@@ -345,7 +346,7 @@
         "testSetId": "pretest-v3",
         "n": 33,
         "k": 15,
-        "kr20": 0.6538565996740902,
+        "kr20": 0.6682643366135051,
         "interpretation": "below 0.70"
       },
       {
@@ -353,25 +354,1334 @@
         "testSetId": "posttest-v3",
         "n": 32,
         "k": 15,
-        "kr20": 0.7827518104015799,
+        "kr20": 0.7354002915173888,
         "interpretation": "acceptable"
       }
     ],
+    "effort": {
+      "method": "Response Time Effort (Wise & Kong, 2005); NT10 thresholds from pilot timings",
+      "floorMs": 2000,
+      "fraction": 0.1,
+      "flagBelow": 0.9,
+      "pilotAccounts": 5,
+      "pilotTimingRows": 150,
+      "timedParticipants": 33,
+      "thresholds": [
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 1,
+          "thresholdMs": 2863.5,
+          "pilotN": 5,
+          "pilotMeanMs": 28635,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 2,
+          "thresholdMs": 2729.08,
+          "pilotN": 5,
+          "pilotMeanMs": 27290.8,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 3,
+          "thresholdMs": 3026.6200000000003,
+          "pilotN": 5,
+          "pilotMeanMs": 30266.2,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 4,
+          "thresholdMs": 2000,
+          "pilotN": 5,
+          "pilotMeanMs": 19432.8,
+          "source": "floor"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 5,
+          "thresholdMs": 2417.86,
+          "pilotN": 5,
+          "pilotMeanMs": 24178.6,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 6,
+          "thresholdMs": 4618.0199999999995,
+          "pilotN": 5,
+          "pilotMeanMs": 46180.2,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 7,
+          "thresholdMs": 5175.400000000001,
+          "pilotN": 5,
+          "pilotMeanMs": 51754,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 8,
+          "thresholdMs": 3791.0800000000004,
+          "pilotN": 5,
+          "pilotMeanMs": 37910.8,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 9,
+          "thresholdMs": 2034.0400000000002,
+          "pilotN": 5,
+          "pilotMeanMs": 20340.4,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 10,
+          "thresholdMs": 4605.32,
+          "pilotN": 5,
+          "pilotMeanMs": 46053.2,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 11,
+          "thresholdMs": 2790.1200000000003,
+          "pilotN": 5,
+          "pilotMeanMs": 27901.2,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 12,
+          "thresholdMs": 3823.1000000000004,
+          "pilotN": 5,
+          "pilotMeanMs": 38231,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 13,
+          "thresholdMs": 3864.56,
+          "pilotN": 5,
+          "pilotMeanMs": 38645.6,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 14,
+          "thresholdMs": 3169.1400000000003,
+          "pilotN": 5,
+          "pilotMeanMs": 31691.4,
+          "source": "NT10"
+        },
+        {
+          "kind": "posttest",
+          "testSetId": "posttest-v3",
+          "position": 15,
+          "thresholdMs": 3152.1200000000003,
+          "pilotN": 5,
+          "pilotMeanMs": 31521.2,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 1,
+          "thresholdMs": 2575.0200000000004,
+          "pilotN": 5,
+          "pilotMeanMs": 25750.2,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 2,
+          "thresholdMs": 2821.6000000000004,
+          "pilotN": 5,
+          "pilotMeanMs": 28216,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 3,
+          "thresholdMs": 2731.6000000000004,
+          "pilotN": 5,
+          "pilotMeanMs": 27316,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 4,
+          "thresholdMs": 3558.72,
+          "pilotN": 5,
+          "pilotMeanMs": 35587.2,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 5,
+          "thresholdMs": 3135.6800000000003,
+          "pilotN": 5,
+          "pilotMeanMs": 31356.8,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 6,
+          "thresholdMs": 3720.92,
+          "pilotN": 5,
+          "pilotMeanMs": 37209.2,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 7,
+          "thresholdMs": 2957.4,
+          "pilotN": 5,
+          "pilotMeanMs": 29574,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 8,
+          "thresholdMs": 4064.7800000000007,
+          "pilotN": 5,
+          "pilotMeanMs": 40647.8,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 9,
+          "thresholdMs": 3095.6200000000003,
+          "pilotN": 5,
+          "pilotMeanMs": 30956.2,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 10,
+          "thresholdMs": 3221.3,
+          "pilotN": 5,
+          "pilotMeanMs": 32213,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 11,
+          "thresholdMs": 2826.6400000000003,
+          "pilotN": 5,
+          "pilotMeanMs": 28266.4,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 12,
+          "thresholdMs": 2926.0400000000004,
+          "pilotN": 5,
+          "pilotMeanMs": 29260.4,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 13,
+          "thresholdMs": 2895.56,
+          "pilotN": 5,
+          "pilotMeanMs": 28955.6,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 14,
+          "thresholdMs": 3838.0400000000004,
+          "pilotN": 5,
+          "pilotMeanMs": 38380.4,
+          "source": "NT10"
+        },
+        {
+          "kind": "pretest",
+          "testSetId": "pretest-v3",
+          "position": 15,
+          "thresholdMs": 3270.32,
+          "pilotN": 5,
+          "pilotMeanMs": 32703.2,
+          "source": "NT10"
+        }
+      ],
+      "perStudent": [
+        {
+          "pseudonym": "S-0d74e6152fdb",
+          "flagged": true,
+          "reasons": [
+            "posttest RTE < 0.90"
+          ],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 10,
+            "rte": 0.6666666666666666,
+            "flagged": true,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-10dc76027a6a",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-13e3459d3d12",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-1761ba138cd7",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-1e976313c6c1",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-215a373749a6",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-2d800e77a27e",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-370b07b24bdf",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": null
+        },
+        {
+          "pseudonym": "S-3a26dd775ca2",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-42f2aa03a789",
+          "flagged": true,
+          "reasons": [
+            "posttest RTE < 0.90"
+          ],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 10,
+            "rte": 0.6666666666666666,
+            "flagged": true,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-43a299dd01fd",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-50e7463e7691",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-532162436ac3",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-65f0ac187063",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-6954a689d367",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-8247a378c0bc",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-97e5b6f6c3a3",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-9d18b7e4b8ac",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-9d4995e7d3bd",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-a870b9d82092",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-a8978209c77f",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-ad03ce44b2bd",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-aea2afa8ff1e",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-b424b0df88f6",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-c68a63e04ff4",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-c8597f4cd74a",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-ce7a721c7ade",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-e13df2d53e25",
+          "flagged": true,
+          "reasons": [
+            "posttest all answers the same"
+          ],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": true,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-f4101b104ecc",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-f606cf649c5c",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-f832ecfbba07",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-f9f40e832d01",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        },
+        {
+          "pseudonym": "S-fd21a5e1eed5",
+          "flagged": false,
+          "reasons": [],
+          "pretest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          },
+          "posttest": {
+            "timedItems": 15,
+            "solutionBehaviour": 15,
+            "rte": 1,
+            "flagged": false,
+            "allSame": false,
+            "alternating": false
+          }
+        }
+      ],
+      "flagged": [
+        "S-0d74e6152fdb",
+        "S-42f2aa03a789",
+        "S-e13df2d53e25"
+      ]
+    },
+    "excludingFlagged": {
+      "flagged": 3,
+      "paired": 29,
+      "prePost": {
+        "n": 29,
+        "pre": {
+          "n": 29,
+          "mean": 50.34482758620689,
+          "sd": 20.74686489198298,
+          "median": 53.333333333333336,
+          "min": 13.333333333333334,
+          "max": 100
+        },
+        "post": {
+          "n": 29,
+          "mean": 63.678160919540225,
+          "sd": 21.275681541807728,
+          "median": 66.66666666666666,
+          "min": 13.333333333333334,
+          "max": 93.33333333333333
+        },
+        "gain": {
+          "n": 29,
+          "mean": 13.333333333333336,
+          "sd": 14.029447488244035,
+          "median": 13.333333333333329,
+          "min": -19.999999999999993,
+          "max": 40
+        },
+        "normality": {
+          "pre": {
+            "n": 29,
+            "W": 0.9742461887198517,
+            "p": 0.6790664433651457,
+            "normal": true
+          },
+          "post": {
+            "n": 29,
+            "W": 0.9464600399823668,
+            "p": 0.14801801167178164,
+            "normal": true
+          },
+          "gain": {
+            "n": 29,
+            "W": 0.9714965407095127,
+            "p": 0.6009383653630234,
+            "normal": true
+          }
+        },
+        "test": "paired t-test",
+        "tTest": {
+          "n": 29,
+          "df": 28,
+          "meanDiff": 13.333333333333336,
+          "sdDiff": 14.029447488244035,
+          "t": 5.117963304586774,
+          "p": 0.00002008838676286514,
+          "ci95": [
+            7.996816910978525,
+            18.669849755688148
+          ],
+          "cohensD": 0.950381926622983,
+          "dLabel": "large"
+        },
+        "wilcoxon": {
+          "n": 26,
+          "zeros": 3,
+          "Tplus": 321.5,
+          "Tminus": 29.5,
+          "V": 321.5,
+          "T": 29.5,
+          "rankBiserial": 0.8319088319088319,
+          "method": "normal approximation (tie and continuity correction)",
+          "z": 3.7006312032760444,
+          "p": 0.00021506384729411362
+        },
+        "ci95MeanGain": [
+          7.996816910978525,
+          18.669849755688148
+        ],
+        "hake": {
+          "classAverage": 0.26851851851851855,
+          "classAverageLabel": "low",
+          "meanIndividual": 0.2869502521288236,
+          "meanIndividualLabel": "low",
+          "nIndividual": 28,
+          "excludedPre100": 1
+        }
+      },
+      "perConnective": [
+        {
+          "connective": "negation",
+          "items": 3,
+          "descriptiveOnly": true,
+          "pre": {
+            "n": 29,
+            "mean": 57.4712643678161,
+            "sd": 29.40757882573639,
+            "median": 66.66666666666666,
+            "min": 0,
+            "max": 100
+          },
+          "post": {
+            "n": 29,
+            "mean": 68.9655172413793,
+            "sd": 33.2511301666845,
+            "median": 66.66666666666666,
+            "min": 0,
+            "max": 100
+          },
+          "gain": {
+            "n": 29,
+            "mean": 11.49425287356322,
+            "sd": 40.114777854287695,
+            "median": 0,
+            "min": -66.66666666666667,
+            "max": 100
+          },
+          "hake": {
+            "classAverage": 0.27027027027027,
+            "classAverageLabel": "low",
+            "meanIndividual": 0.33333333333333337,
+            "meanIndividualLabel": "medium",
+            "nIndividual": 23,
+            "excludedPre100": 6
+          }
+        },
+        {
+          "connective": "conjunction",
+          "items": 3,
+          "descriptiveOnly": true,
+          "pre": {
+            "n": 29,
+            "mean": 54.02298850574713,
+            "sd": 32.62800567368357,
+            "median": 66.66666666666666,
+            "min": 0,
+            "max": 100
+          },
+          "post": {
+            "n": 29,
+            "mean": 60.91954022988505,
+            "sd": 33.41533427725102,
+            "median": 66.66666666666666,
+            "min": 0,
+            "max": 100
+          },
+          "gain": {
+            "n": 29,
+            "mean": 6.896551724137931,
+            "sd": 37.13906763541038,
+            "median": 0,
+            "min": -66.66666666666667,
+            "max": 66.66666666666667
+          },
+          "hake": {
+            "classAverage": 0.1499999999999998,
+            "classAverageLabel": "low",
+            "meanIndividual": 0.11111111111111117,
+            "meanIndividualLabel": "low",
+            "nIndividual": 24,
+            "excludedPre100": 5
+          }
+        },
+        {
+          "connective": "disjunction",
+          "items": 3,
+          "descriptiveOnly": true,
+          "pre": {
+            "n": 29,
+            "mean": 50.57471264367816,
+            "sd": 35.209903070301586,
+            "median": 33.33333333333333,
+            "min": 0,
+            "max": 100
+          },
+          "post": {
+            "n": 29,
+            "mean": 64.36781609195401,
+            "sd": 30.77186212486395,
+            "median": 66.66666666666666,
+            "min": 0,
+            "max": 100
+          },
+          "gain": {
+            "n": 29,
+            "mean": 13.79310344827586,
+            "sd": 38.33565353155332,
+            "median": 33.33333333333333,
+            "min": -66.66666666666667,
+            "max": 100
+          },
+          "hake": {
+            "classAverage": 0.27906976744186024,
+            "classAverageLabel": "low",
+            "meanIndividual": 0.25,
+            "meanIndividualLabel": "low",
+            "nIndividual": 22,
+            "excludedPre100": 7
+          }
+        },
+        {
+          "connective": "implication",
+          "items": 3,
+          "descriptiveOnly": true,
+          "pre": {
+            "n": 29,
+            "mean": 47.1264367816092,
+            "sd": 28.891204488055916,
+            "median": 33.33333333333333,
+            "min": 0,
+            "max": 100
+          },
+          "post": {
+            "n": 29,
+            "mean": 52.87356321839079,
+            "sd": 30.233537274618424,
+            "median": 66.66666666666666,
+            "min": 0,
+            "max": 100
+          },
+          "gain": {
+            "n": 29,
+            "mean": 5.74712643678161,
+            "sd": 34.582504886510264,
+            "median": 0,
+            "min": -66.66666666666666,
+            "max": 100
+          },
+          "hake": {
+            "classAverage": 0.10869565217391272,
+            "classAverageLabel": "low",
+            "meanIndividual": 0.04487179487179495,
+            "meanIndividualLabel": "low",
+            "nIndividual": 26,
+            "excludedPre100": 3
+          }
+        },
+        {
+          "connective": "biconditional",
+          "items": 3,
+          "descriptiveOnly": true,
+          "pre": {
+            "n": 29,
+            "mean": 42.5287356321839,
+            "sd": 37.68768032059621,
+            "median": 33.33333333333333,
+            "min": 0,
+            "max": 100
+          },
+          "post": {
+            "n": 29,
+            "mean": 71.26436781609195,
+            "sd": 30.50388725037661,
+            "median": 66.66666666666666,
+            "min": 0,
+            "max": 100
+          },
+          "gain": {
+            "n": 29,
+            "mean": 28.73563218390805,
+            "sd": 31.778172017105838,
+            "median": 33.33333333333333,
+            "min": -33.33333333333334,
+            "max": 100
+          },
+          "hake": {
+            "classAverage": 0.49999999999999994,
+            "classAverageLabel": "medium",
+            "meanIndividual": 0.5869565217391305,
+            "meanIndividualLabel": "medium",
+            "nIndividual": 23,
+            "excludedPre100": 6
+          }
+        }
+      ],
+      "reliability": [
+        {
+          "form": "pretest",
+          "testSetId": "pretest-v3",
+          "n": 30,
+          "k": 15,
+          "kr20": 0.6882849293563581,
+          "interpretation": "below 0.70"
+        },
+        {
+          "form": "posttest",
+          "testSetId": "posttest-v3",
+          "n": 29,
+          "k": 15,
+          "kr20": 0.7187769908447055,
+          "interpretation": "acceptable"
+        }
+      ],
+      "objective5": {
+        "n": 27,
+        "normality": {
+          "gain": {
+            "n": 27,
+            "W": 0.9683933019226065,
+            "p": 0.5599608590584599,
+            "normal": true
+          },
+          "cta": {
+            "n": 27,
+            "W": 0.9817437731612618,
+            "p": 0.8994328385535839,
+            "normal": true
+          }
+        },
+        "method": "Pearson r",
+        "coefficient": 0.46390690546973357,
+        "p": 0.014792839911526738,
+        "pearson": {
+          "n": 27,
+          "r": 0.46390690546973357,
+          "t": 2.618327730500131,
+          "df": 25,
+          "p": 0.014792839911526738
+        },
+        "spearman": {
+          "n": 27,
+          "rho": 0.3970299283510793,
+          "t": 2.162930259263157,
+          "df": 25,
+          "p": 0.040309502324058395
+        }
+      }
+    },
     "cta": {
       "n": 30,
       "percentage": {
         "n": 30,
-        "mean": 64.35185185185185,
-        "sd": 17.71650920619642,
-        "median": 64.58333333333334,
-        "min": 18.055555555555554,
-        "max": 97.22222222222221
+        "mean": 68.7037037037037,
+        "sd": 16.113643170913726,
+        "median": 67.36111111111111,
+        "min": 36.11111111111111,
+        "max": 98.61111111111111
       },
       "bands": {
-        "High Transfer": 4,
-        "Moderate": 5,
+        "High Transfer": 6,
+        "Moderate": 6,
         "Partial": 13,
-        "Minimal": 8
+        "Minimal": 5
       },
       "basis": {
         "meanOfTwoRaters": 28,
@@ -382,12 +1692,12 @@
       "icc": {
         "n": 30,
         "k": 2,
-        "msr": 82.26206896551724,
-        "msc": 0.5999999999999746,
-        "mse": 0.9448275862069289,
-        "icc2_1": 0.9775597623324576,
-        "icc2_k": 0.9886525615584557,
-        "icc3_1": 0.9772896808951506,
+        "msr": 66.88563218390804,
+        "msc": 0.15000000000000427,
+        "mse": 1.4603448275862145,
+        "icc2_1": 0.9584912014818555,
+        "icc2_k": 0.9788057263230299,
+        "icc3_1": 0.9572661071963134,
         "meetsThreshold": true,
         "threshold": 0.75
       }
@@ -397,33 +1707,33 @@
       "normality": {
         "gain": {
           "n": 30,
-          "W": 0.9738114792073053,
-          "p": 0.6477706736383073,
+          "W": 0.9701646660629099,
+          "p": 0.5436907194386471,
           "normal": true
         },
         "cta": {
           "n": 30,
-          "W": 0.9536455520654332,
-          "p": 0.21146515035783625,
+          "W": 0.9805836308509405,
+          "p": 0.8408550824164389,
           "normal": true
         }
       },
       "method": "Pearson r",
-      "coefficient": 0.43354701573703663,
-      "p": 0.016691660142931393,
+      "coefficient": 0.44272074930059435,
+      "p": 0.01428709353544011,
       "pearson": {
         "n": 30,
-        "r": 0.43354701573703663,
-        "t": 2.5458177594512836,
+        "r": 0.44272074930059435,
+        "t": 2.6126504993394146,
         "df": 28,
-        "p": 0.016691660142931393
+        "p": 0.01428709353544011
       },
       "spearman": {
         "n": 30,
-        "rho": 0.4609123741857498,
-        "t": 2.748246085909082,
+        "rho": 0.38471863873527373,
+        "t": 2.2054874684839727,
         "df": 28,
-        "p": 0.010365967608965338
+        "p": 0.03579785608582068
       }
     },
     "questionnaires": {
@@ -435,7 +1745,7 @@
               "item": "A1",
               "n": 30,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.13,
+              "mean": 4.1,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -443,7 +1753,7 @@
               "item": "A2",
               "n": 30,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.33,
+              "mean": 4.43,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -451,7 +1761,7 @@
               "item": "A3",
               "n": 30,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.47,
+              "mean": 4.23,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -459,7 +1769,7 @@
               "item": "A4",
               "n": 30,
               "subcharacteristic": "Functional completeness",
-              "mean": 3.73,
+              "mean": 3.7,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -467,7 +1777,7 @@
               "item": "A5",
               "n": 30,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.37,
+              "mean": 4.3,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -475,7 +1785,7 @@
               "item": "A6",
               "n": 30,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.47,
+              "mean": 4.23,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -483,39 +1793,39 @@
               "item": "A7",
               "n": 30,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.3,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.17,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A8",
               "n": 30,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.1,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A9",
               "n": 30,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.43,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.17,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A10",
               "n": 30,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.3,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A11",
               "n": 30,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 3.63,
+              "mean": 3.57,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -523,9 +1833,9 @@
               "item": "A12",
               "n": 30,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.27,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A13",
@@ -539,7 +1849,7 @@
               "item": "A14",
               "n": 30,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.2,
+              "mean": 4.1,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -547,12 +1857,20 @@
               "item": "A15",
               "n": 30,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.37,
+              "mean": 4.13,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
+            },
+            {
+              "item": "A16",
+              "n": 30,
+              "subcharacteristic": "Learnability",
+              "mean": 4.23,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
-              "item": "A16",
+              "item": "A17",
               "n": 30,
               "subcharacteristic": "Learnability",
               "mean": 4.17,
@@ -560,18 +1878,10 @@
               "qualitative": "Acceptable"
             },
             {
-              "item": "A17",
-              "n": 30,
-              "subcharacteristic": "Learnability",
-              "mean": 4.27,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
-            },
-            {
               "item": "A18",
               "n": 30,
               "subcharacteristic": "Learnability",
-              "mean": 3.97,
+              "mean": 3.8,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -579,31 +1889,31 @@
               "item": "A19",
               "n": 30,
               "subcharacteristic": "Learnability",
-              "mean": 4.13,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.27,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A20",
               "n": 30,
               "subcharacteristic": "Learnability",
-              "mean": 4.03,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.27,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "A21",
               "n": 30,
               "subcharacteristic": "Operability",
-              "mean": 4.3,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.03,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A22",
               "n": 30,
               "subcharacteristic": "Operability",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -611,7 +1921,7 @@
               "item": "A23",
               "n": 30,
               "subcharacteristic": "Operability",
-              "mean": 4.13,
+              "mean": 4.1,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -619,15 +1929,15 @@
               "item": "A24",
               "n": 30,
               "subcharacteristic": "Operability",
-              "mean": 4.43,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A25",
               "n": 30,
               "subcharacteristic": "Operability",
-              "mean": 3.87,
+              "mean": 3.5,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -643,33 +1953,33 @@
               "item": "A27",
               "n": 30,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.3,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.17,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A28",
               "n": 30,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.3,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.17,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A29",
               "n": 30,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.3,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "A30",
               "n": 30,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.47,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.17,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             }
           ],
           "subcharacteristics": [
@@ -684,9 +1994,9 @@
                 "A5"
               ],
               "nResponses": 150,
-              "mean": 4.21,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.15,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "subcharacteristic": "Functional correctness",
@@ -699,7 +2009,7 @@
                 "A10"
               ],
               "nResponses": 150,
-              "mean": 4.32,
+              "mean": 4.22,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -714,7 +2024,7 @@
                 "A15"
               ],
               "nResponses": 150,
-              "mean": 4.12,
+              "mean": 4.03,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -729,7 +2039,7 @@
                 "A20"
               ],
               "nResponses": 150,
-              "mean": 4.11,
+              "mean": 4.15,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -744,7 +2054,7 @@
                 "A25"
               ],
               "nResponses": 150,
-              "mean": 4.19,
+              "mean": 3.97,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -759,9 +2069,9 @@
                 "A30"
               ],
               "nResponses": 150,
-              "mean": 4.29,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.16,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             }
           ],
           "dimensions": [
@@ -785,9 +2095,9 @@
                 "A15"
               ],
               "nResponses": 450,
-              "mean": 4.22,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.13,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "dimension": "Usability",
@@ -809,7 +2119,7 @@
                 "A30"
               ],
               "nResponses": 450,
-              "mean": 4.2,
+              "mean": 4.09,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             }
@@ -823,7 +2133,7 @@
               "item": "B1",
               "n": 5,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.6,
+              "mean": 5,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -831,15 +2141,15 @@
               "item": "B2",
               "n": 5,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.8,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B3",
               "n": 5,
               "subcharacteristic": "Functional completeness",
-              "mean": 4,
+              "mean": 4.2,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -847,7 +2157,7 @@
               "item": "B4",
               "n": 5,
               "subcharacteristic": "Functional completeness",
-              "mean": 3.6,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -863,7 +2173,7 @@
               "item": "B6",
               "n": 5,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.6,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -871,7 +2181,7 @@
               "item": "B7",
               "n": 5,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.8,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -879,20 +2189,12 @@
               "item": "B8",
               "n": 5,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.4,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B9",
-              "n": 5,
-              "subcharacteristic": "Functional correctness",
-              "mean": 4.8,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
-            },
-            {
-              "item": "B10",
               "n": 5,
               "subcharacteristic": "Functional correctness",
               "mean": 4.2,
@@ -900,10 +2202,18 @@
               "qualitative": "Acceptable"
             },
             {
+              "item": "B10",
+              "n": 5,
+              "subcharacteristic": "Functional correctness",
+              "mean": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
+            },
+            {
               "item": "B11",
               "n": 5,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.2,
+              "mean": 3.6,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -911,7 +2221,7 @@
               "item": "B12",
               "n": 5,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.8,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -919,20 +2229,12 @@
               "item": "B13",
               "n": 5,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 3.8,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B14",
-              "n": 5,
-              "subcharacteristic": "Functional appropriateness",
-              "mean": 4,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
-            },
-            {
-              "item": "B15",
               "n": 5,
               "subcharacteristic": "Functional appropriateness",
               "mean": 4.4,
@@ -940,12 +2242,20 @@
               "qualitative": "Highly Acceptable"
             },
             {
+              "item": "B15",
+              "n": 5,
+              "subcharacteristic": "Functional appropriateness",
+              "mean": 4.6,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
+            },
+            {
               "item": "B16",
               "n": 5,
               "subcharacteristic": "Time behaviour",
-              "mean": 4.8,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B17",
@@ -975,7 +2285,7 @@
               "item": "B20",
               "n": 5,
               "subcharacteristic": "Time behaviour",
-              "mean": 4.4,
+              "mean": 5,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -983,9 +2293,9 @@
               "item": "B21",
               "n": 5,
               "subcharacteristic": "Resource utilization",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B22",
@@ -999,9 +2309,9 @@
               "item": "B23",
               "n": 5,
               "subcharacteristic": "Resource utilization",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B24",
@@ -1015,7 +2325,7 @@
               "item": "B25",
               "n": 5,
               "subcharacteristic": "Resource utilization",
-              "mean": 4,
+              "mean": 3.8,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1023,7 +2333,7 @@
               "item": "B26",
               "n": 5,
               "subcharacteristic": "Learnability",
-              "mean": 4.8,
+              "mean": 4.6,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1039,7 +2349,7 @@
               "item": "B28",
               "n": 5,
               "subcharacteristic": "Learnability",
-              "mean": 4.8,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1047,31 +2357,31 @@
               "item": "B29",
               "n": 5,
               "subcharacteristic": "Learnability",
-              "mean": 4.4,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B30",
               "n": 5,
               "subcharacteristic": "Learnability",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.4,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B31",
               "n": 5,
               "subcharacteristic": "Operability",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.6,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B32",
               "n": 5,
               "subcharacteristic": "Operability",
-              "mean": 4,
+              "mean": 3.8,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1079,20 +2389,12 @@
               "item": "B33",
               "n": 5,
               "subcharacteristic": "Operability",
-              "mean": 4,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
-            },
-            {
-              "item": "B34",
-              "n": 5,
-              "subcharacteristic": "Operability",
-              "mean": 4.8,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
-              "item": "B35",
+              "item": "B34",
               "n": 5,
               "subcharacteristic": "Operability",
               "mean": 4.4,
@@ -1100,12 +2402,20 @@
               "qualitative": "Highly Acceptable"
             },
             {
+              "item": "B35",
+              "n": 5,
+              "subcharacteristic": "Operability",
+              "mean": 4,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
+            },
+            {
               "item": "B36",
               "n": 5,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.6,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B37",
@@ -1119,15 +2429,15 @@
               "item": "B38",
               "n": 5,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.8,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B39",
               "n": 5,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4,
+              "mean": 3.8,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1135,7 +2445,7 @@
               "item": "B40",
               "n": 5,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4,
+              "mean": 3.8,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1143,15 +2453,15 @@
               "item": "B41",
               "n": 5,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.4,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B42",
               "n": 5,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.6,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1159,15 +2469,15 @@
               "item": "B43",
               "n": 5,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.6,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B44",
               "n": 5,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.6,
+              "mean": 4.8,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1175,9 +2485,9 @@
               "item": "B45",
               "n": 5,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.8,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B46",
@@ -1191,12 +2501,20 @@
               "item": "B47",
               "n": 5,
               "subcharacteristic": "Integrity",
-              "mean": 4.4,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 3.4,
+              "verbal": "Moderately Agree",
+              "qualitative": "Moderately Acceptable"
             },
             {
               "item": "B48",
+              "n": 5,
+              "subcharacteristic": "Integrity",
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
+            },
+            {
+              "item": "B49",
               "n": 5,
               "subcharacteristic": "Integrity",
               "mean": 4.6,
@@ -1204,7 +2522,7 @@
               "qualitative": "Highly Acceptable"
             },
             {
-              "item": "B49",
+              "item": "B50",
               "n": 5,
               "subcharacteristic": "Integrity",
               "mean": 4.4,
@@ -1212,18 +2530,10 @@
               "qualitative": "Highly Acceptable"
             },
             {
-              "item": "B50",
-              "n": 5,
-              "subcharacteristic": "Integrity",
-              "mean": 3.8,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
-            },
-            {
               "item": "B51",
               "n": 5,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1239,7 +2549,7 @@
               "item": "B53",
               "n": 5,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4,
+              "mean": 3.6,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -1255,7 +2565,7 @@
               "item": "B55",
               "n": 5,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4.8,
+              "mean": 4.6,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1263,7 +2573,7 @@
               "item": "B56",
               "n": 5,
               "subcharacteristic": "AI exercise correctness and variety",
-              "mean": 4.6,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1287,15 +2597,15 @@
               "item": "B59",
               "n": 5,
               "subcharacteristic": "AI exercise correctness and variety",
-              "mean": 4.6,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B60",
               "n": 5,
               "subcharacteristic": "AI exercise correctness and variety",
-              "mean": 4,
+              "mean": 3.8,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             }
@@ -1312,7 +2622,7 @@
                 "B5"
               ],
               "nResponses": 25,
-              "mean": 4.28,
+              "mean": 4.36,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1327,7 +2637,7 @@
                 "B10"
               ],
               "nResponses": 25,
-              "mean": 4.56,
+              "mean": 4.32,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1342,7 +2652,7 @@
                 "B15"
               ],
               "nResponses": 25,
-              "mean": 4.24,
+              "mean": 4.28,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1372,7 +2682,7 @@
                 "B25"
               ],
               "nResponses": 25,
-              "mean": 4.36,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1387,7 +2697,7 @@
                 "B30"
               ],
               "nResponses": 25,
-              "mean": 4.56,
+              "mean": 4.44,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1402,7 +2712,7 @@
                 "B35"
               ],
               "nResponses": 25,
-              "mean": 4.28,
+              "mean": 4.24,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1417,7 +2727,7 @@
                 "B40"
               ],
               "nResponses": 25,
-              "mean": 4.32,
+              "mean": 4.28,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1432,7 +2742,7 @@
                 "B45"
               ],
               "nResponses": 25,
-              "mean": 4.6,
+              "mean": 4.28,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1447,9 +2757,9 @@
                 "B50"
               ],
               "nResponses": 25,
-              "mean": 4.24,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.12,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "subcharacteristic": "AI feedback accuracy",
@@ -1462,7 +2772,7 @@
                 "B55"
               ],
               "nResponses": 25,
-              "mean": 4.4,
+              "mean": 4.24,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1477,7 +2787,7 @@
                 "B60"
               ],
               "nResponses": 25,
-              "mean": 4.48,
+              "mean": 4.32,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             }
@@ -1503,7 +2813,7 @@
                 "B15"
               ],
               "nResponses": 75,
-              "mean": 4.36,
+              "mean": 4.32,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1522,7 +2832,7 @@
                 "B25"
               ],
               "nResponses": 50,
-              "mean": 4.34,
+              "mean": 4.36,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1546,7 +2856,7 @@
                 "B40"
               ],
               "nResponses": 75,
-              "mean": 4.39,
+              "mean": 4.32,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -1565,9 +2875,9 @@
                 "B50"
               ],
               "nResponses": 50,
-              "mean": 4.42,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable"
+              "mean": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "dimension": "AI Feature Quality",
@@ -1584,7 +2894,7 @@
                 "B60"
               ],
               "nResponses": 50,
-              "mean": 4.44,
+              "mean": 4.28,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             }
@@ -1599,7 +2909,7 @@
           "items": 15,
           "respondents": 10,
           "excludedIncomplete": 0,
-          "alpha": 0.9385635744829393,
+          "alpha": 0.88671875,
           "interpretation": "good"
         },
         {
@@ -1608,7 +2918,7 @@
           "items": 15,
           "respondents": 10,
           "excludedIncomplete": 0,
-          "alpha": 0.9364169134791103,
+          "alpha": 0.8508863399374348,
           "interpretation": "good"
         }
       ],
@@ -1626,32 +2936,32 @@
           "criteria": {
             "clarity": {
               "n": 60,
-              "mean": 4.366666666666666,
-              "rounded": 4.37,
+              "mean": 4.266666666666667,
+              "rounded": 4.27,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "accuracy": {
               "n": 60,
-              "mean": 4.466666666666667,
-              "rounded": 4.47,
+              "mean": 4.5,
+              "rounded": 4.5,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "relevance": {
               "n": 60,
-              "mean": 4.433333333333334,
-              "rounded": 4.43,
+              "mean": 4.366666666666666,
+              "rounded": 4.37,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "variety": {
               "n": 30,
-              "mean": 4,
-              "rounded": 4,
+              "mean": 4.066666666666666,
+              "rounded": 4.07,
               "verbal": "Agree",
               "qualitative": "Acceptable",
               "meetsThreshold": true
@@ -1659,8 +2969,8 @@
           },
           "aoqs": {
             "n": 210,
-            "mean": 4.3619047619047615,
-            "rounded": 4.36,
+            "mean": 4.333333333333333,
+            "rounded": 4.33,
             "verbal": "Strongly Agree",
             "qualitative": "Highly Acceptable",
             "meetsThreshold": true
@@ -1670,10 +2980,10 @@
           "fallbackComparison": {
             "clarity": {
               "n": 10,
-              "mean": 4.3,
-              "rounded": 4.3,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable",
+              "mean": 4.2,
+              "rounded": 4.2,
+              "verbal": "Agree",
+              "qualitative": "Acceptable",
               "meetsThreshold": true
             },
             "accuracy": {
@@ -1686,8 +2996,8 @@
             },
             "relevance": {
               "n": 10,
-              "mean": 4.4,
-              "rounded": 4.4,
+              "mean": 4.5,
+              "rounded": 4.5,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
@@ -1705,24 +3015,24 @@
           "criteria": {
             "clarity": {
               "n": 30,
-              "mean": 4.333333333333333,
-              "rounded": 4.33,
+              "mean": 4.466666666666667,
+              "rounded": 4.47,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "accuracy": {
               "n": 30,
-              "mean": 4.433333333333334,
-              "rounded": 4.43,
+              "mean": 4.3,
+              "rounded": 4.3,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "relevance": {
               "n": 30,
-              "mean": 4.5,
-              "rounded": 4.5,
+              "mean": 4.533333333333333,
+              "rounded": 4.53,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
@@ -1738,8 +3048,8 @@
           },
           "aoqs": {
             "n": 100,
-            "mean": 4.37,
-            "rounded": 4.37,
+            "mean": 4.38,
+            "rounded": 4.38,
             "verbal": "Strongly Agree",
             "qualitative": "Highly Acceptable",
             "meetsThreshold": true
@@ -1754,200 +3064,200 @@
       "problems": []
     },
     "errorLog": {
-      "totalViolations": 978,
+      "totalViolations": 951,
       "perMisconception": [
         {
           "violationIdentifier": "NEG_TRUE_NOT_INVERTED",
           "connective": "negation",
-          "frequency": 81,
-          "percentage": 8.282208588957054
+          "frequency": 61,
+          "percentage": 6.414300736067298
         },
         {
           "violationIdentifier": "NEG_FALSE_NOT_INVERTED",
           "connective": "negation",
-          "frequency": 65,
-          "percentage": 6.646216768916155
+          "frequency": 59,
+          "percentage": 6.203995793901157
         },
         {
           "violationIdentifier": "AND_ALL_TRUE_REJECTED",
           "connective": "conjunction",
-          "frequency": 53,
-          "percentage": 5.419222903885481
+          "frequency": 72,
+          "percentage": 7.570977917981073
         },
         {
           "violationIdentifier": "AND_FALSE_OPERAND_ACCEPTED",
           "connective": "conjunction",
-          "frequency": 80,
-          "percentage": 8.1799591002045
+          "frequency": 70,
+          "percentage": 7.360672975814932
         },
         {
           "violationIdentifier": "OR_TRUE_OPERAND_REJECTED",
           "connective": "disjunction",
-          "frequency": 64,
-          "percentage": 6.5439672801636
+          "frequency": 77,
+          "percentage": 8.096740273396424
         },
         {
           "violationIdentifier": "OR_ALL_FALSE_ACCEPTED",
           "connective": "disjunction",
-          "frequency": 76,
-          "percentage": 7.770961145194274
+          "frequency": 69,
+          "percentage": 7.255520504731862
         },
         {
           "violationIdentifier": "IMP_TRUE_CASE_REJECTED",
           "connective": "implication",
-          "frequency": 131,
-          "percentage": 13.394683026584866
+          "frequency": 133,
+          "percentage": 13.985278654048368
         },
         {
           "violationIdentifier": "IMP_COUNTEREXAMPLE_ACCEPTED",
           "connective": "implication",
-          "frequency": 150,
-          "percentage": 15.337423312883436
+          "frequency": 123,
+          "percentage": 12.933753943217665
         },
         {
           "violationIdentifier": "IFF_MATCH_REJECTED",
           "connective": "biconditional",
-          "frequency": 139,
-          "percentage": 14.212678936605316
+          "frequency": 144,
+          "percentage": 15.141955835962145
         },
         {
           "violationIdentifier": "IFF_MISMATCH_ACCEPTED",
           "connective": "biconditional",
-          "frequency": 139,
-          "percentage": 14.212678936605316
+          "frequency": 143,
+          "percentage": 15.036803364879075
         }
       ],
       "perConnective": [
         {
           "connective": "negation",
-          "frequency": 146,
-          "percentage": 14.92842535787321
+          "frequency": 120,
+          "percentage": 12.618296529968454
         },
         {
           "connective": "conjunction",
-          "frequency": 133,
-          "percentage": 13.599182004089979
+          "frequency": 142,
+          "percentage": 14.931650893796004
         },
         {
           "connective": "disjunction",
-          "frequency": 140,
-          "percentage": 14.314928425357873
+          "frequency": 146,
+          "percentage": 15.352260778128285
         },
         {
           "connective": "implication",
-          "frequency": 281,
-          "percentage": 28.732106339468306
+          "frequency": 256,
+          "percentage": 26.919032597266035
         },
         {
           "connective": "biconditional",
-          "frequency": 278,
-          "percentage": 28.425357873210633
+          "frequency": 287,
+          "percentage": 30.17875920084122
         }
       ],
       "timeOnTaskMinutes": {
         "n": 33,
-        "mean": 162.44545454545457,
-        "sd": 15.556411276968147,
-        "median": 163.1,
-        "min": 110.7,
-        "max": 189.6
+        "mean": 165.7787878787879,
+        "sd": 9.797600394221458,
+        "median": 166.1,
+        "min": 145.6,
+        "max": 190.8
       },
       "practiceAttempts": {
         "n": 33,
-        "mean": 80.93939393939394,
-        "sd": 19.209274117498875,
-        "median": 79,
-        "min": 52,
+        "mean": 78.03030303030303,
+        "sd": 21.268352146565164,
+        "median": 82,
+        "min": 45,
         "max": 114
       },
       "distinctExercises": {
         "n": 33,
-        "mean": 55.45454545454545,
-        "sd": 13.597083577671421,
+        "mean": 56.36363636363637,
+        "sd": 17.881236991987894,
         "median": 55,
-        "min": 31,
-        "max": 82
+        "min": 27,
+        "max": 88
       },
       "episodes": [
         {
           "violationIdentifier": "NEG_TRUE_NOT_INVERTED",
-          "opened": 9,
-          "resolved": 6,
-          "needsSupport": 2,
-          "resolutionRate": 0.6666666666666666,
-          "medianAttemptsToResolve": 7.5
+          "opened": 3,
+          "resolved": 3,
+          "needsSupport": 0,
+          "resolutionRate": 1,
+          "medianAttemptsToResolve": 4
         },
         {
           "violationIdentifier": "NEG_FALSE_NOT_INVERTED",
           "opened": 5,
-          "resolved": 3,
+          "resolved": 4,
           "needsSupport": 1,
-          "resolutionRate": 0.6,
-          "medianAttemptsToResolve": 4
+          "resolutionRate": 0.8,
+          "medianAttemptsToResolve": 3.5
         },
         {
           "violationIdentifier": "AND_ALL_TRUE_REJECTED",
-          "opened": 4,
-          "resolved": 3,
-          "needsSupport": 1,
-          "resolutionRate": 0.75,
+          "opened": 6,
+          "resolved": 5,
+          "needsSupport": 0,
+          "resolutionRate": 0.8333333333333334,
           "medianAttemptsToResolve": 6
         },
         {
           "violationIdentifier": "AND_FALSE_OPERAND_ACCEPTED",
-          "opened": 6,
-          "resolved": 4,
-          "needsSupport": 1,
+          "opened": 3,
+          "resolved": 2,
+          "needsSupport": 0,
           "resolutionRate": 0.6666666666666666,
           "medianAttemptsToResolve": 6
         },
         {
           "violationIdentifier": "OR_TRUE_OPERAND_REJECTED",
-          "opened": 4,
-          "resolved": 4,
-          "needsSupport": 0,
-          "resolutionRate": 1,
-          "medianAttemptsToResolve": 4.5
+          "opened": 8,
+          "resolved": 5,
+          "needsSupport": 1,
+          "resolutionRate": 0.625,
+          "medianAttemptsToResolve": 6
         },
         {
           "violationIdentifier": "OR_ALL_FALSE_ACCEPTED",
-          "opened": 7,
-          "resolved": 5,
-          "needsSupport": 1,
-          "resolutionRate": 0.7142857142857143,
-          "medianAttemptsToResolve": 7
+          "opened": 3,
+          "resolved": 2,
+          "needsSupport": 0,
+          "resolutionRate": 0.6666666666666666,
+          "medianAttemptsToResolve": 5.5
         },
         {
           "violationIdentifier": "IMP_TRUE_CASE_REJECTED",
-          "opened": 19,
-          "resolved": 13,
-          "needsSupport": 2,
-          "resolutionRate": 0.6842105263157895,
-          "medianAttemptsToResolve": 5
+          "opened": 22,
+          "resolved": 15,
+          "needsSupport": 5,
+          "resolutionRate": 0.6818181818181818,
+          "medianAttemptsToResolve": 6
         },
         {
           "violationIdentifier": "IMP_COUNTEREXAMPLE_ACCEPTED",
-          "opened": 18,
-          "resolved": 10,
-          "needsSupport": 4,
-          "resolutionRate": 0.5555555555555556,
-          "medianAttemptsToResolve": 5
+          "opened": 17,
+          "resolved": 12,
+          "needsSupport": 2,
+          "resolutionRate": 0.7058823529411765,
+          "medianAttemptsToResolve": 6.5
         },
         {
           "violationIdentifier": "IFF_MATCH_REJECTED",
-          "opened": 12,
-          "resolved": 8,
-          "needsSupport": 0,
-          "resolutionRate": 0.6666666666666666,
-          "medianAttemptsToResolve": 7.5
+          "opened": 13,
+          "resolved": 9,
+          "needsSupport": 1,
+          "resolutionRate": 0.6923076923076923,
+          "medianAttemptsToResolve": 7
         },
         {
           "violationIdentifier": "IFF_MISMATCH_ACCEPTED",
-          "opened": 8,
-          "resolved": 4,
-          "needsSupport": 2,
-          "resolutionRate": 0.5,
-          "medianAttemptsToResolve": 5.5
+          "opened": 11,
+          "resolved": 10,
+          "needsSupport": 1,
+          "resolutionRate": 0.9090909090909091,
+          "medianAttemptsToResolve": 6.5
         }
       ]
     }

@@ -30,8 +30,14 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
       '--questionnaire-map', join(dir, 'synthetic-questionnaire-map.csv'), '--pilot', join(dir, 'pilot.csv'),
       '--ai-ratings', join(dir, 'ai-ratings.csv'), '--out', out, '--banner', 'SYNTHETIC DATA']);
     const { results } = JSON.parse(readFileSync(join(out, 'chapter4-results.json'), 'utf8'));
-    assert.equal(results.sample.accountsInExport, 35);
+    assert.equal(results.sample.accountsInExport, 40);   // 35 + 5 pilot accounts (timing reference only)
     assert.equal(results.sample.testAccountsExcluded, 2);
+    assert.equal(results.sample.pilotAccountsExcluded, 5);
+    // Effort screening: two rapid-guessers (RTE 0.67) and one all-same pattern; pre/post repeated without them.
+    assert.equal(results.effort.flagged.length, 3);
+    assert.equal(results.effort.pilotTimingRows, 150);
+    assert.equal(results.excludingFlagged.paired, 29);
+    assert.ok(results.excludingFlagged.prePost && results.excludingFlagged.objective5);
     assert.equal(results.sample.completeDatasets, 30);
     assert.deepEqual(results.sample.missing.map(m => m.missing.join(', ')).sort(), ['CTA', 'CTA rating incomplete', 'post-test, CTA']);
     assert.ok(results.prePost.pre.mean > 35 && results.prePost.pre.mean < 55, `pre ${results.prePost.pre.mean}`);
@@ -47,7 +53,7 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     assert.deepEqual(results.aiOutputQuality.byRound.map(r => r.round), ['pre-deployment', 'audit']);
     const report = readFileSync(join(out, 'chapter4-report.md'), 'utf8');
     assert.match(report, /^# Chapter 4 results\n\n> \*\*SYNTHETIC DATA\*\*/);
-    for (const heading of ['4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7', '4.8', '4.9', '4.10', '4.11']) assert.match(report, new RegExp(`^## ${heading.replace('.', '\\.')} `, 'm'));
+    for (const heading of ['4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7', '4.8', '4.9', '4.10', '4.11', '4.12']) assert.match(report, new RegExp(`^## ${heading.replace('.', '\\.')} `, 'm'));
     assert.doesNotMatch(report, /NaN|undefined|null/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
