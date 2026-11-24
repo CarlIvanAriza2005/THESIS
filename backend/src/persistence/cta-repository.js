@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {ApplicationError} from '../application/errors.js';
 import {taskTotal,summarizeCTA} from '../domain/cta/rubric.js';
+import {RESEARCH_REVIEW_STATUSES} from '../domain/cta/review-status.js';
 const fail=(status,code,message)=>{throw new ApplicationError(status,code,message);};
 const uuid=id=>typeof id==='string'&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
@@ -20,7 +21,7 @@ export function createCTARepository(pool){
    await eligible(pool,posttestId,studentId);
    const submitted=(await pool.query('SELECT id,submitted_at FROM cta_submissions WHERE posttest_session_id=$1 AND student_id=$2',[posttestId,studentId])).rows[0];
    if(submitted)return {status:'submitted',submissionId:submitted.id,submittedAt:submitted.submitted_at};
-   const instruments=(await pool.query(`SELECT id,tasks,rubric_version AS "rubricVersion",review_status AS "reviewStatus",pilot_enabled AS "pilotEnabled" FROM cta_instruments WHERE review_status='expert-approved' OR pilot_enabled ORDER BY created_at,id`)).rows;
+   const instruments=(await pool.query(`SELECT id,tasks,rubric_version AS "rubricVersion",review_status AS "reviewStatus",pilot_enabled AS "pilotEnabled" FROM cta_instruments WHERE review_status=ANY($1) OR pilot_enabled ORDER BY created_at,id`,[RESEARCH_REVIEW_STATUSES])).rows;
    return {status:instruments.length?'available':'content-pending',instruments};
   },
   async submit(studentId,body){
@@ -28,7 +29,9 @@ export function createCTARepository(pool){
    return transaction(async c=>{
     await c.query('SELECT id FROM students WHERE id=$1 FOR UPDATE',[studentId]);await eligible(c,body.posttestSessionId,studentId);
     if((await c.query('SELECT id FROM test_sessions WHERE student_id=$1 AND submitted_at IS NULL',[studentId])).rows.length)fail(409,'TEST_ACTIVE','Finish your active test first.');
-    const instrument=(await c.query("SELECT review_status FROM cta_instruments WHERE id=$1 AND (review_status='expert-approved' OR pilot_enabled)",[body.instrumentId])).rows[0];
+    // Adviser- or expert-approved instruments are research instruments; pending ones only when pilot-enabled.
+    // The submission records the instrument's status, so research and pilot data stay distinguishable.
+    const instrument=(await c.query("SELECT review_status FROM cta_instruments WHERE id=$1 AND (review_status=ANY($2) OR pilot_enabled)",[body.instrumentId,RESEARCH_REVIEW_STATUSES])).rows[0];
     if(!instrument)fail(404,'CONTENT_PENDING','Available CTA instrument not found.');
     const id=randomUUID();const saved=(await c.query('INSERT INTO cta_submissions(id,student_id,posttest_session_id,instrument_id,instrument_review_status) VALUES($1,$2,$3,$4,$5) RETURNING submitted_at',[id,studentId,body.posttestSessionId,body.instrumentId,instrument.review_status])).rows[0];
     for(const r of body.responses)await c.query('INSERT INTO cta_responses(id,submission_id,task_type,response_text) VALUES($1,$2,$3,$4)',[randomUUID(),id,r.taskType,r.text]);

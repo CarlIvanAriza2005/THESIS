@@ -40,8 +40,8 @@ Required instrument JSON fields:
 - `tasks`: exactly three ordered `{taskType: 1|2|3, prompt: string}` entries.
 - `rubricVersion`: reviewed rubric identifier.
 - `rubricDescriptors`: logicalAccuracy, reasoningExplanation, connectiveApplication, transferToCodeContext; each an ordered array of four nonempty descriptors for scores 1 through 4.
-- `reviewStatus`: must be `expert-approved` for the research publication CLI; pending content uses the explicit pilot setup.
-- `reviewReference`: reference to the actual review evidence (the adviser's content review). The tool records this reference; it cannot verify that the human review actually occurred. **Status vocabulary gap:** `scripts/publish-cta-instrument.js` publishes for research only with `reviewStatus: expert-approved`. That label would misdescribe an adviser review, so an adviser-approved status must be added before the CTA is published for research (see `backend/decisions-and-tasks.md`, finding 17).
+- `reviewStatus`: must be `adviser-approved` (the adopted design: the thesis adviser reviews the tasks) or `expert-approved` (kept valid for compatibility) for the research publication CLI. Both are treated identically for research use, and the status is stored on the instrument and on every submission. Pending content (`pending-expert-review`) uses the explicit pilot setup; students see the neutral notice "Pilot task content: pending review" and its submissions are pilot data.
+- `reviewReference`: reference to the actual review evidence (the adviser's content review). The tool records this reference; it cannot verify that the human review actually occurred. The `adviser-approved` status (migration 013) records an adviser review truthfully; no instrument is relabelled by the migration.
 
 Publish new versions under new IDs. Existing versions cannot be overwritten by the tool. Instrument contents must remain immutable after use. If multiple instruments are published the UI allows selection: administrators must tell participants which instrument to use; per-student instrument assignment is not implemented.
 

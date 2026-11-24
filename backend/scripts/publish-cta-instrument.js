@@ -1,7 +1,12 @@
+// Publishes a reviewed CTA instrument for research use.
+//   node --env-file=.env scripts/publish-cta-instrument.js <instrument.json>
+// The JSON must carry reviewStatus "adviser-approved" (the adopted design: the thesis adviser
+// reviews the tasks) or "expert-approved" (kept for compatibility), plus a reviewReference to
+// the actual review evidence. Pending content uses scripts/setup-cta-pilot.js instead.
+// Existing instruments are never overwritten.
 import {readFile} from 'node:fs/promises';
 import {createPool} from '../src/persistence/pool.js';
-import {validateInstrument} from '../src/domain/cta/instrument.js';
+import {publishCTAInstrument} from '../src/persistence/cta-publication.js';
 const raw=JSON.parse(await readFile(process.argv[2],'utf8'));
-if(raw.reviewStatus!=='expert-approved')throw new Error('Publishing for research requires explicit expert-approved status and actual review evidence. Use the pilot setup for pending content.');
-const input=validateInstrument(raw);
-const pool=createPool();try{await pool.query("INSERT INTO cta_instruments(id,tasks,rubric_version,rubric_descriptors,review_reference,review_status) VALUES($1,$2,$3,$4,$5,'expert-approved')",[input.id,JSON.stringify(input.tasks),input.rubricVersion,JSON.stringify(input.rubricDescriptors),input.reviewReference]);console.log('Reviewed CTA instrument published. Existing versions cannot be overwritten.');}finally{await pool.end();}
+const pool=createPool();
+try{const {id,reviewStatus}=await publishCTAInstrument(pool,raw);console.log(`Reviewed CTA instrument ${id} published (${reviewStatus}). Existing versions cannot be overwritten.`);}finally{await pool.end();}
