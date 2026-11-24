@@ -9,7 +9,7 @@ import { CTA_CRITERIA } from '../../src/domain/cta/rubric.js';
 import { RESEARCH_REVIEW_STATUSES, PILOT_REVIEW_STATUS, isResearchReviewStatus } from '../../src/domain/cta/review-status.js';
 
 let db, pool, cta;
-const student = randomUUID(), rater = randomUUID(), post = randomUUID();
+const student = randomUUID(), post = randomUUID();
 const instrument = (id, reviewStatus, extra = {}) => ({ id, reviewStatus, rubricVersion: 'fixture-rubric',
   tasks: [1, 2, 3].map(taskType => ({ taskType, prompt: `TEST FIXTURE ONLY type ${taskType}` })),
   rubricDescriptors: Object.fromEntries(CTA_CRITERIA.map(k => [k, ['d1', 'd2', 'd3', 'd4']])),
@@ -22,8 +22,7 @@ before(async () => {
     async connect() { return { query: pool.query, release() {} }; } };
   await migrate(pool);
   cta = createCTARepository(pool);
-  for (const id of [student, rater]) await pool.query('INSERT INTO students (id) VALUES ($1)', [id]);
-  await pool.query('INSERT INTO researcher_accounts (account_id) VALUES ($1)', [rater]);
+  await pool.query('INSERT INTO students (id) VALUES ($1)', [student]);
   const items = [{ exerciseId: randomUUID(), formula: '¬p', variableAssignment: { p: true }, version: 'fixture' }];
   for (const kind of ['pretest', 'posttest']) await pool.query('INSERT INTO test_sets (id, kind, items) VALUES ($1, $2, $3)', [kind, kind, JSON.stringify(items)]);
   await pool.query(`INSERT INTO test_sessions (id, student_id, test_set_id, kind, items, submitted_at) VALUES ($1, $2, 'pretest', 'pretest', $3, now())`,

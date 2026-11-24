@@ -151,7 +151,7 @@ Removed from the active flow:
 - the researcher scoring page `/research/cta` and its frontend route;
 - the `/research/*` CTA API routes and the open-response `POST /submissions`.
 
-The legacy scripts `grant-researcher.js`, `publish-cta-instrument.js` and `setup-cta-pilot.js` remain but are not needed. An open-response instrument published with them is never offered to students. No researcher accounts are needed.
+The legacy scripts `grant-researcher.js`, `publish-cta-instrument.js` and `setup-cta-pilot.js` were deleted on 2026-11-25. Nothing else used the researcher role: test-set publishing, the exports and the frontend never checked it. No researcher accounts are needed. Open-response instruments still in the database are never offered to students.
 
 ## Verification
 
