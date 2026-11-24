@@ -29,13 +29,15 @@ export function nextAction({ activeSessionId, testKinds, submittedKinds, studyPl
   return { action: 'view-progress', to: '/progress' };
 }
 
-export function createDashboardService({ students, testRepository, progressReader, studyPlanService }) {
+export function createDashboardService({ students, testRepository, progressReader, studyPlanService, ctaRepository = null }) {
   const focusService = createPretestFocusService({ testRepository });
   return {
     async summary(studentId) {
       const [profile, activeSessionId, sets, submittedKinds, progress, plan] = await Promise.all([
         students.findProfile(studentId), testRepository.active(studentId), testRepository.list(studentId), testRepository.submittedKinds(studentId),
         progressReader.findForStudent(studentId), studyPlanService.plan(studentId)]);
+      // Step tracker: whether CTA tasks were submitted (the questionnaire is outside the system).
+      const tasksSubmitted = ctaRepository ? await ctaRepository.hasSubmission(studentId) : false;
       const openEpisodes = plan.status === 'available' ? plan.episodes.filter(e => e.status !== 'resolved') : [];
       const needsAttention = [
         ...openEpisodes.map(e => ({ kind: 'study-plan', connective: e.connective, violationIdentifier: e.violationIdentifier, to: '/study-plan' })),
@@ -45,7 +47,7 @@ export function createDashboardService({ students, testRepository, progressReade
       ];
       // "Where to focus" from the pre-test, shown until the post-test is submitted and never during a test.
       const showFocus = submittedKinds.includes('pretest') && !submittedKinds.includes('posttest') && !activeSessionId;
-      return { fullName: profile?.fullName ?? null, practiceOpen: submittedKinds.includes('pretest'),
+      return { fullName: profile?.fullName ?? null, practiceOpen: submittedKinds.includes('pretest'), tasksSubmitted,
         focus: showFocus ? (await focusService.focus(studentId)).areas : null,
         nextAction: nextAction({ activeSessionId, testKinds: sets.map(s => s.kind), submittedKinds, studyPlanOpen: openEpisodes.length, progress }),
         summary: { mastered: progress.filter(r => r.masteryStatus === 'mastered').length, total: CONNECTIVES.length,

@@ -73,7 +73,7 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
   // Profile and dashboard stay available during an active test (before that guard).
   if (students && testRepository && progressReader) app.use('/api/v1', createAccountRouter({
     profileService: createProfileService({ students }),
-    dashboardService: createDashboardService({ students, testRepository, progressReader, studyPlanService }) }));
+    dashboardService: createDashboardService({ students, testRepository, progressReader, studyPlanService, ctaRepository }) }));
   if(testRepository) {
     app.use('/api/v1/tests',createTestRouter(testRepository));
     app.use('/api/v1',async(req,_res,next)=>{

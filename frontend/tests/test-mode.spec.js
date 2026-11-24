@@ -25,6 +25,10 @@ test('test screen sends one complete submission and never requests teaching feed
   await expect(page.getByRole('button',{name:'Start or view test'})).toBeVisible();
   await expect(page.getByText(/feedback will not be shown until you finish/)).toHaveCount(0);
   await page.getByRole('button',{name:'Start or view test'}).click();
+  // The same short guide comes first; the test starts only after "I've read this".
+  await expect(page.getByTestId('pre-test-guide')).toBeVisible();
+  await expect(page.getByText(/feedback will not be shown until you finish/)).toHaveCount(0);
+  await page.getByRole('button',{name:"I've read this"}).click();
   await expect(page.getByRole('heading',{name:'Test in progress'})).toBeVisible();
   await expect(page.getByText(/feedback will not be shown until you finish/)).toBeVisible();
   await page.locator('input[name="0:/right"][value="true"]').check();

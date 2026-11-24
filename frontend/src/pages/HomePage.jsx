@@ -4,6 +4,7 @@ import {assessmentApi} from '../api/client.js';
 import PracticeShell from '../components/PracticeShell.jsx';
 import PracticeLocked from '../components/PracticeLocked.jsx';
 import FocusAreas from '../components/FocusAreas.jsx';
+import JourneyTracker,{GuideCard} from '../components/JourneyTracker.jsx';
 import {DASHBOARD,NEXT_ACTIONS} from '../content/learning-content.js';
 
 // Home dashboard. The main action is chosen by server-side rules (/dashboard);
@@ -26,7 +27,9 @@ export default function HomePage(){
         <Link data-testid="main-action" className="primary max-w-xs" to={data.nextAction.to}>{NEXT_ACTIONS[data.nextAction.action]??data.nextAction.action} <span aria-hidden="true">&#8594;</span></Link>
         {data.practiceOpen===false&&<PracticeLocked action={false}/>}
       </section>
+      <JourneyTracker summary={s} tasksSubmitted={data.tasksSubmitted}/>
       <FocusAreas areas={data.focus}/>
+      <GuideCard/>
       <section className="mt-6 grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-3xl font-semibold">{s.mastered}/{s.total}</p><p className="text-sm text-stone-500">{DASHBOARD.gotItCount}</p></div>
         <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-3xl font-semibold">{data.needsAttention.length}</p><p className="text-sm text-stone-500">Topics to review</p></div>

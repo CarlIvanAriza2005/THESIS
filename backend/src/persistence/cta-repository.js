@@ -17,6 +17,8 @@ export function createCTARepository(pool){
  const scoreRow=r=>({logicalAccuracy:r.logical_accuracy,reasoningExplanation:r.reasoning_explanation,connectiveApplication:r.connective_application,transferToCodeContext:r.transfer_to_code_context});
  return {
   researcher,
+  // Whether this student has submitted CTA tasks (dashboard step tracker). A yes/no only.
+  async hasSubmission(studentId){return (await pool.query('SELECT 1 FROM cta_submissions WHERE student_id=$1 LIMIT 1',[studentId])).rows.length>0;},
   async studentView(studentId,posttestId){
    await eligible(pool,posttestId,studentId);
    const submitted=(await pool.query('SELECT id,submitted_at FROM cta_submissions WHERE posttest_session_id=$1 AND student_id=$2',[posttestId,studentId])).rows[0];

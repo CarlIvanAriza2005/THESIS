@@ -156,3 +156,28 @@ Display text only: the data, API codes (`mastered`, `negation`, `difficultyLevel
 | Connectives such as not, and, or, if-then, and if-and-only-if combine propositions into larger ones. / the connectives you practice here / Practice the five connectives with instant feedback and explanations. | Logic operations such as not, and, or, if … then, and if and only if combine propositions into larger ones. / the logic operations you practice here / Practice the five logic operations (¬ ∧ ∨ → ↔) with instant feedback and explanations. | landing page | pending |
 
 Decided by the author (2026-11-25): American spelling everywhere ("Keep practicing"); → and ↔ have no code forms on the symbol sheet; the English reading (with "or both") is practice-only and never appears on test screens. The Study Plan screen's own episode titles and the researcher-only CTA scoring page were not changed (the Study Plan is off by default). Server error messages shown on the Tests page are unchanged. The landing page's Section 1 rule example ("if it rains …") changes in the next prompt.
+
+## Pages (added 2026-11-25)
+
+The guide, symbol sheet, lesson cards, landing "What is this?" section and dashboard step tracker are now on screen (`docs/beginner-pages.md`). New labels:
+
+| Key | Text | Shown on | Review |
+|---|---|---|---|
+| `TESTS.title` | Pre-test and post-test | Tests page heading | pending |
+| `TESTS.kind` | Pre-test / Post-test | Tests page, test results (replaces the raw set IDs) | pending |
+| `TESTS.questions` | {count} questions (count from the published set) | Tests page | pending |
+| `TESTS.start` | Start or view test | Tests page | pending |
+| `TESTS.resume` | Resume unfinished test | Tests page | pending |
+| `TESTS.noneYet` | No tests have been published yet. | Tests page | pending |
+| `TESTS.guideIntro` | Before you start, read this short guide. It is the same before both tests. | Tests page, before either test | pending |
+| `TESTS.guideConfirm` | I've read this | Tests page (starts the test) | pending |
+| `TESTS.guideBack` | Back to tests | Tests page | pending |
+| `GUIDE_PAGE.eyebrow` / `confirm` / `symbolSheetLink` / `learnLink` | GUIDE / I've read this / Printable symbol sheet / Read the guide | guide page, Learn page | pending |
+| `SYMBOL_SHEET_PAGE.print` / `back` / `noCode` | Print this sheet / Back / none | symbol sheet | pending |
+| `LESSONS.*` | Lesson: {operation} / Lessons / One short lesson for each logic operation: what it means, an example, its truth table and how it looks in code. / What it means / Everyday example / Truth table / In code / A common mistake / T / F | lesson cards (practice only) | pending |
+| `JOURNEY.title` and steps | Your session: Consent, Pre-test, Practice, Post-test, Tasks, Questionnaire (You are here / Done for screen readers) | dashboard | pending |
+| `GUIDE_CARD` | New to logic? / Read the guide: what the symbols mean, how to read them, and how to answer the questions. / Read the guide | dashboard | pending |
+| `LANDING_READING` (replaces the Section 1 rule sentence) | For example, "If it rains, then the ground is wet" is read "if p, then q", with p = "It rains" and q = "The ground is wet". | landing page | pending |
+| `HOME_ABOUT.flow` (no question counts: the public page cannot read the published set) | Pre-test: Questions that record where you start. No feedback during the test. / Post-test: The same kind of questions again, to record where you finish. | landing page | pending |
+
+Removed from the landing page (before the pre-test): "'If it rains, the ground is wet' is an implication: it is false only when it rains and the ground stays dry."

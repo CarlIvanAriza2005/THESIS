@@ -3,7 +3,8 @@ import {useAuth} from '../context/AuthContext.jsx';
 import Formula from '../components/Formula.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import {SITE} from '../config/site.js';
-import {LANDING} from '../content/learning-content.js';
+import {LANDING,LANDING_READING,HOME_ABOUT} from '../content/learning-content.js';
+import {OperationsTable} from '../components/GuideContent.jsx';
 
 // Public landing page. Describes the system as it is: rule-based adaptive
 // practice for the five logical connectives, with AI-assisted explanations.
@@ -27,10 +28,18 @@ export default function LandingPage(){
         <p className="mt-5 max-w-2xl leading-7 text-stone-600">A rule-based adaptive practice system with AI-assisted explanations. It checks every answer with fixed logic rules, spots the specific mistake, and gives you practice aimed at it.</p>
         <Link to="/register" className="primary mt-6 max-w-xs">Start learning <span aria-hidden="true">&#8594;</span></Link>
       </section>
+      <Section id="about" eyebrow={HOME_ABOUT.title.toUpperCase()} title={HOME_ABOUT.title}>
+        <p>{HOME_ABOUT.propositions}</p>
+        <p>{HOME_ABOUT.letters}</p>
+        <p>{HOME_ABOUT.operationsIntro}</p>
+        <OperationsTable/>
+        <h3 className="mt-6 font-semibold">{HOME_ABOUT.flowTitle}</h3>
+        <ol className="mt-2 list-decimal space-y-1 pl-6" data-testid="session-flow">{HOME_ABOUT.flow.map(f=><li key={f.step}><strong>{f.step}:</strong> {f.text}</li>)}</ol>
+      </Section>
       <Section id="what" eyebrow="1 · WHAT IS PROPOSITIONAL LOGIC?" title="Statements that are true or false, and how they combine."
         visual={<Formula tex={String.raw`p \rightarrow q`}/>}>
         <p>{LANDING.propositionIntro}</p>
-        <p>"If it rains, the ground is wet" is an implication: it is false only when it rains and the ground stays dry.</p>
+        <p>{LANDING_READING}</p>
       </Section>
       <Section id="computing" eyebrow="2 · WHY IT MATTERS IN COMPUTER STUDIES" title="The logic behind every condition you write."
         visual={<code className="text-base">if (a &amp;&amp; !b)</code>}>

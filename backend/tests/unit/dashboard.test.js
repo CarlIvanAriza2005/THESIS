@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nextAction } from '../../src/application/services/dashboard.service.js';
+import { nextAction, createDashboardService } from '../../src/application/services/dashboard.service.js';
 
 const CONNECTIVES = ['negation', 'conjunction', 'disjunction', 'implication', 'biconditional'];
 const row = (connectiveType, { hasAttempts = false, mastered = false, level = 2 } = {}) =>
@@ -33,4 +33,21 @@ test('the post-test is suggested only once all five connectives are mastered', (
   assert.equal(nextAction({ ...base, testKinds: [] }).action, 'take-pretest');
   assert.equal(nextAction({ ...base, testKinds: [], submittedKinds: ['pretest'] }).action, 'start-practice');
   assert.equal(nextAction({ ...base, testKinds: [], submittedKinds: ['pretest'], progress: allMastered }).action, 'view-progress');
+});
+
+test('the dashboard reports whether CTA tasks were submitted, for the step tracker', async () => {
+  const deps = submitted => createDashboardService({
+    students: { async findProfile() { return { fullName: 'Pat Cruz' }; } },
+    testRepository: { async active() { return null; }, async list() { return []; }, async submittedKinds() { return ['pretest', 'posttest']; },
+      async pretestFocusResponses() { return null; } },
+    progressReader: { async findForStudent() { return fresh; } },
+    studyPlanService: { async plan() { return { status: 'disabled' }; } },
+    ctaRepository: { async hasSubmission(id) { assert.equal(id, 's1'); return submitted; } },
+  });
+  assert.equal((await deps(true).summary('s1')).tasksSubmitted, true);
+  assert.equal((await deps(false).summary('s1')).tasksSubmitted, false);
+  const withoutCta = createDashboardService({ students: { async findProfile() { return null; } },
+    testRepository: { async active() { return null; }, async list() { return []; }, async submittedKinds() { return []; } },
+    progressReader: { async findForStudent() { return fresh; } }, studyPlanService: { async plan() { return { status: 'disabled' }; } } });
+  assert.equal((await withoutCta.summary('s1')).tasksSubmitted, false);
 });

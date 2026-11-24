@@ -229,3 +229,63 @@ export const LANDING = Object.freeze({
   computing: 'Program conditions, Boolean expressions, digital circuits, and database queries all follow the same rules as the logic operations you practice here.',
   stepPractice: 'Practice the five logic operations (¬ ∧ ∨ → ↔) with instant feedback and explanations.',
 });
+
+// ---------------------------------------------------------------------------------------
+// Pages (2026-11-25): Tests page, guide page, symbol-sheet route, lesson cards, step tracker.
+// The question count always comes from the published set, never from this file.
+export const TESTS = Object.freeze({
+  title: 'Pre-test and post-test',
+  kind: Object.freeze({ pretest: 'Pre-test', posttest: 'Post-test' }),
+  questions: count => `${count} questions`,
+  start: 'Start or view test',
+  resume: 'Resume unfinished test',
+  noneYet: 'No tests have been published yet.',
+  guideIntro: 'Before you start, read this short guide. It is the same before both tests.',
+  guideConfirm: "I've read this",
+  guideBack: 'Back to tests',
+});
+export const GUIDE_PAGE = Object.freeze({
+  eyebrow: 'GUIDE',
+  confirm: "I've read this",
+  symbolSheetLink: 'Printable symbol sheet',
+  learnLink: 'Read the guide',
+});
+export const SYMBOL_SHEET_PAGE = Object.freeze({
+  print: 'Print this sheet',
+  back: 'Back',
+  noCode: 'none',
+});
+// Labels around the server's lesson cards (the card text itself comes from GET /exercises/lessons).
+export const LESSONS = Object.freeze({
+  title: operation => `Lesson: ${operationLabel(operation)}`,
+  allTitle: 'Lessons',
+  allIntro: 'One short lesson for each logic operation: what it means, an example, its truth table and how it looks in code.',
+  meaning: 'What it means',
+  example: 'Everyday example',
+  table: 'Truth table',
+  code: 'In code',
+  mistake: 'A common mistake',
+  valueT: 'T',
+  valueF: 'F',
+});
+// Dashboard step tracker. The current step is worked out from existing data.
+export const JOURNEY = Object.freeze({
+  title: 'Your session',
+  steps: Object.freeze([
+    { key: 'consent', label: 'Consent' },
+    { key: 'pretest', label: 'Pre-test' },
+    { key: 'practice', label: 'Practice' },
+    { key: 'posttest', label: 'Post-test' },
+    { key: 'tasks', label: 'Tasks' },
+    { key: 'questionnaire', label: 'Questionnaire' },
+  ]),
+  current: 'You are here',
+  done: 'Done',
+});
+export const GUIDE_CARD = Object.freeze({
+  title: 'New to logic?',
+  text: 'Read the guide: what the symbols mean, how to read them, and how to answer the questions.',
+  action: 'Read the guide',
+});
+// Landing page Section 1: the "if it rains" example as a reading only, with no truth rule.
+export const LANDING_READING = 'For example, "If it rains, then the ground is wet" is read "if p, then q", with p = "It rains" and q = "The ground is wet".';
