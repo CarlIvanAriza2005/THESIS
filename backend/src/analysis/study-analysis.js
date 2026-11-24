@@ -1,0 +1,262 @@
+// Chapter 4 analysis (manuscript 3.8.3). Pure: takes parsed inputs, returns every number.
+// No database, no file I/O; scripts/analyze-study.js reads the files and writes the report.
+import * as S from './stats.js';
+import { interpretMean, round2, ACCEPTABILITY_THRESHOLD } from './rating-rubric.js';
+import { ctaPercentage, ctaBand } from '../domain/cta/rubric.js';
+import { RESEARCH_REVIEW_STATUSES } from '../domain/cta/review-status.js';
+import { VIOLATION_IDENTIFIERS } from '../domain/diagnostics/rule-violation-identifier.js';
+
+export const CONNECTIVES = Object.freeze(['negation', 'conjunction', 'disjunction', 'implication', 'biconditional']);
+export const FORM_ITEMS = 25;
+export const CTA_BANDS = Object.freeze(['High Transfer', 'Moderate', 'Partial', 'Minimal']);
+export const AI_CRITERIA = Object.freeze(['clarity', 'accuracy', 'relevance', 'variety']);
+const PREFIX_CONNECTIVE = { NEG: 'negation', AND: 'conjunction', OR: 'disjunction', IMP: 'implication', IFF: 'biconditional' };
+
+const bool = v => v === true || v === 'true';
+const num = v => (v === '' || v === null || v === undefined || v === 'NA' ? null : Number(v));
+const pct = (correct, total) => correct / total * 100;
+function normality(xs) {
+  if (xs.length < 3) return { n: xs.length, W: null, p: null, normal: false, note: 'fewer than 3 values' };
+  const r = S.shapiroWilk(xs);
+  return { n: xs.length, W: r.W, p: r.p, normal: S.isNormal(r), ...(r.note ? { note: r.note } : {}) };
+}
+
+// Rule 2/4: paired comparison; the test follows the normality of the gains.
+export function pairedComparison(pre, post) {
+  const gains = post.map((v, i) => v - pre[i]);
+  const norm = { pre: normality(pre), post: normality(post), gain: normality(gains) };
+  const t = gains.length >= 2 ? S.pairedT(pre, post) : null;
+  const w = S.wilcoxonSignedRank(pre, post);
+  return {
+    n: gains.length, pre: S.describe(pre), post: S.describe(post), gain: S.describe(gains), normality: norm,
+    test: norm.gain.normal ? 'paired t-test' : 'Wilcoxon signed-rank',
+    tTest: t && { ...t, dLabel: S.cohensDLabel(t.cohensD) }, wilcoxon: w,
+    ci95MeanGain: t?.ci95 ?? null,
+  };
+}
+// Rule 3: Hake's normalized gain.
+export function hakeGain(prePct, postPct) {
+  const classG = S.hake(S.mean(prePct), S.mean(postPct));
+  const individual = prePct.map((p, i) => S.hake(p, postPct[i])).filter(g => g !== null);
+  const meanIndividual = individual.length ? S.mean(individual) : null;
+  return { classAverage: classG, classAverageLabel: S.hakeLabel(classG), meanIndividual,
+    meanIndividualLabel: S.hakeLabel(meanIndividual), nIndividual: individual.length, excludedPre100: prePct.length - individual.length };
+}
+
+// Rule 11 support: pick each student's 25-item form per kind (v2), noting anything else.
+function forms(testItems, included) {
+  const sets = new Map();
+  for (const r of testItems) {
+    if (!included.has(r.pseudonym)) continue;
+    const key = `${r.pseudonym}|${r.kind}|${r.testSetId}`;
+    if (!sets.has(key)) sets.set(key, { pseudonym: r.pseudonym, kind: r.kind, testSetId: r.testSetId, items: [] });
+    sets.get(key).items.push({ position: Number(r.position), connective: r.connective, correct: bool(r.isCorrect) ? 1 : 0 });
+  }
+  const out = { pretest: new Map(), posttest: new Map() }, otherForms = [];
+  for (const s of sets.values()) {
+    s.items.sort((a, b) => a.position - b.position);
+    if (s.items.length !== FORM_ITEMS || !out[s.kind]) { otherForms.push({ pseudonym: s.pseudonym, kind: s.kind, testSetId: s.testSetId, items: s.items.length }); continue; }
+    const prev = out[s.kind].get(s.pseudonym);
+    if (!prev || (/-v2$/.test(s.testSetId) && !/-v2$/.test(prev.testSetId))) out[s.kind].set(s.pseudonym, s);
+  }
+  return { ...out, otherForms };
+}
+
+// Rule 6: CTA final score per submission and inter-rater reliability.
+function ctaScores(rows, included) {
+  const bySub = new Map();
+  for (const r of rows) {
+    if (!included.has(r.pseudonym) || !r.submission) continue;
+    if (!bySub.has(r.submission)) bySub.set(r.submission, { pseudonym: r.pseudonym, reviewStatus: r.reviewStatus, instrumentId: r.instrumentId, raters: [] });
+    if (r.raterOrder !== '' && r.raterOrder !== null && r.raterOrder !== undefined) bySub.get(r.submission).raters.push({ order: Number(r.raterOrder), raw: num(r.raw) });
+  }
+  const perStudent = new Map(), unrated = new Set(), iccPairs = [], basis = { meanOfTwoRaters: 0, thirdRaterResolution: 0, incomplete: 0, pilotExcluded: 0 };
+  for (const [submission, s] of bySub) {
+    if (!RESEARCH_REVIEW_STATUSES.includes(s.reviewStatus)) { basis.pilotExcluded++; continue; }
+    const primary = s.raters.filter(r => r.order <= 2 && r.raw !== null).sort((a, b) => a.order - b.order);
+    const third = s.raters.find(r => r.order === 3 && r.raw !== null);
+    if (primary.length === 2) iccPairs.push([primary[0].raw, primary[1].raw]);
+    const final = third ? third.raw : primary.length === 2 ? (primary[0].raw + primary[1].raw) / 2 : null;
+    if (final === null) { basis.incomplete++; unrated.add(s.pseudonym); continue; }
+    basis[third ? 'thirdRaterResolution' : 'meanOfTwoRaters']++;
+    if (!perStudent.has(s.pseudonym)) {
+      const percentage = ctaPercentage(final);
+      perStudent.set(s.pseudonym, { submission, raw: final, percentage, band: ctaBand(percentage) });
+    }
+  }
+  const icc = iccPairs.length >= 2 ? S.icc(iccPairs) : null;
+  return { perStudent, unrated, basis, icc: icc && { ...icc, meetsThreshold: icc.icc2_1 >= 0.75, threshold: 0.75 } };
+}
+
+// Rule 8: questionnaire weighted means, mapped to Table 3-9.
+const label = m => (m === null ? null : { mean: round2(m), ...interpretMean(m) });
+function questionnaires(rows, map, pilot) {
+  if (!rows?.length) return null;
+  const itemCols = Object.keys(rows[0]).filter(c => /^[AB]\d+$/i.test(c));
+  const mapByItem = new Map((map ?? []).map(m => [m.item.toUpperCase(), m]));
+  const problems = [];
+  const byForm = {};
+  for (const form of [...new Set(rows.map(r => (r.form ?? '').toLowerCase()))].filter(Boolean)) {
+    const mine = rows.filter(r => (r.form ?? '').toLowerCase() === form);
+    const items = itemCols.map(c => {
+      const values = mine.map(r => num(r[c])).filter(v => v !== null);
+      for (const v of values) if (!Number.isInteger(v) || v < 1 || v > 5) problems.push(`${form} ${c}: value ${v} outside 1-5`);
+      return { item: c.toUpperCase(), values };
+    }).filter(i => i.values.length);
+    const group = key => {
+      const groups = new Map();
+      for (const i of items) {
+        const m = mapByItem.get(i.item);
+        if (!m) continue;
+        const g = m[key];
+        if (!groups.has(g)) groups.set(g, { [key]: g, dimension: m.dimension, items: [], values: [] });
+        groups.get(g).items.push(i.item); groups.get(g).values.push(...i.values);
+      }
+      return [...groups.values()].map(g => ({ ...g, nResponses: g.values.length, values: undefined, ...label(S.mean(g.values)) }));
+    };
+    byForm[form] = {
+      respondents: mine.length,
+      items: items.map(i => ({ item: i.item, n: i.values.length, subcharacteristic: mapByItem.get(i.item)?.subcharacteristic ?? null, ...label(S.mean(i.values)) })),
+      subcharacteristics: map ? group('subcharacteristic') : null,
+      dimensions: map ? group('dimension') : null,
+      unmappedItems: map ? items.map(i => i.item).filter(i => !mapByItem.has(i)) : null,
+    };
+  }
+  // Alpha per questionnaire (A = student, B = expert) and dimension, over the items the pilot
+  // actually answered; the two questionnaires share dimension names but not items.
+  let reliability = null;
+  if (pilot?.length && map?.length) {
+    const answered = new Set(Object.keys(pilot[0]).filter(c => /^[AB]\d+$/i.test(c) && pilot.some(r => num(r[c]) !== null)).map(c => c.toUpperCase()));
+    const column = item => Object.keys(pilot[0]).find(c => c.toUpperCase() === item);
+    const groups = new Map();
+    for (const m of map) {
+      const item = m.item.toUpperCase();
+      if (!answered.has(item)) continue;
+      const form = item.startsWith('A') ? 'student' : 'expert', key = `${form}\u0000${m.dimension}`;
+      if (!groups.has(key)) groups.set(key, { form, dimension: m.dimension, items: [] });
+      groups.get(key).items.push(column(item));
+    }
+    reliability = [...groups.values()].map(({ form, dimension, items }) => {
+      const complete = pilot.map(r => items.map(c => num(r[c]))).filter(v => v.every(x => x !== null));
+      const alpha = items.length >= 2 && complete.length >= 2 ? S.cronbachAlpha(complete) : null;
+      return { form, dimension, items: items.length, respondents: complete.length, excludedIncomplete: pilot.length - complete.length,
+        alpha, interpretation: alpha === null ? 'not computable' : S.reliabilityLabel(alpha) };
+    });
+  }
+  return { byForm, reliability, mapProvided: Boolean(map?.length), problems };
+}
+
+// Rule 9: AI Output Quality per round (one rater; no agreement statistic).
+function aiQuality(rows) {
+  if (!rows?.length) return null;
+  const rounds = [...new Set(rows.map(r => r.round))];
+  const problems = [];
+  const summarize = list => Object.fromEntries(AI_CRITERIA.map(c => {
+    const values = list.map(r => num(r[c])).filter(v => v !== null);
+    for (const v of values) if (!Number.isInteger(v) || v < 1 || v > 5) problems.push(`value ${v} outside 1-5 (${c})`);
+    const m = values.length ? S.mean(values) : null;
+    return [c, { n: values.length, mean: m, ...(m === null ? {} : { rounded: round2(m), ...interpretMean(m), meetsThreshold: m >= ACCEPTABILITY_THRESHOLD }) }];
+  }));
+  const byRound = rounds.map(round => {
+    const mine = rows.filter(r => r.round === round), ai = mine.filter(r => (r.source ?? 'ai') === 'ai'), fallback = mine.filter(r => r.source === 'fallback');
+    const criteria = summarize(ai);
+    const all = ai.flatMap(r => AI_CRITERIA.map(c => num(r[c])).filter(v => v !== null));
+    const aoqs = all.length ? S.mean(all) : null;
+    const failing = Object.entries(criteria).filter(([, d]) => d.n && !d.meetsThreshold).map(([c]) => c);
+    return { round, aiOutputs: ai.length, fallbackItems: fallback.length, criteria,
+      aoqs: aoqs === null ? null : { n: all.length, mean: aoqs, rounded: round2(aoqs), ...interpretMean(aoqs), meetsThreshold: aoqs >= ACCEPTABILITY_THRESHOLD },
+      accepted: aoqs !== null && aoqs >= ACCEPTABILITY_THRESHOLD && failing.length === 0, criteriaBelowThreshold: failing,
+      fallbackComparison: fallback.length ? summarize(fallback) : null };
+  });
+  return { raters: 1, agreement: 'One rater (the thesis adviser): no kappa.', byRound, problems };
+}
+
+export function analyzeStudy({ students = [], testItems = [], cta = [], violations = [], episodes = [],
+  questionnaire = null, questionnaireMap = null, pilot = null, aiRatings = null } = {}) {
+  // Rule 11: exclusions.
+  const testAccounts = students.filter(s => bool(s.testAccount)).map(s => s.pseudonym);
+  const included = new Set(students.filter(s => !bool(s.testAccount)).map(s => s.pseudonym));
+  const f = forms(testItems, included);
+  const ctaResult = ctaScores(cta, included);
+
+  // Rules 2-4: pre/post on the 25-item forms, as percentages.
+  const paired = [...included].filter(p => f.pretest.has(p) && f.posttest.has(p)).sort();
+  const score = (form, p) => pct(S.sum(form.get(p).items.map(i => i.correct)), FORM_ITEMS);
+  const prePct = paired.map(p => score(f.pretest, p)), postPct = paired.map(p => score(f.posttest, p));
+  const overall = paired.length ? { ...pairedComparison(prePct, postPct), hake: hakeGain(prePct, postPct) } : null;
+  const perConnective = paired.length ? CONNECTIVES.map(c => {
+    const sub = (form, p) => { const items = form.get(p).items.filter(i => i.connective === c); return { k: items.length, pct: items.length ? pct(S.sum(items.map(i => i.correct)), items.length) : null }; };
+    const pre = paired.map(p => sub(f.pretest, p)), post = paired.map(p => sub(f.posttest, p));
+    return { connective: c, items: pre[0].k, ...pairedComparison(pre.map(x => x.pct), post.map(x => x.pct)),
+      hake: hakeGain(pre.map(x => x.pct), post.map(x => x.pct)) };
+  }) : [];
+
+  // Rule 5: KR-20 per form, on every analysed student who took that form.
+  const reliability = ['pretest', 'posttest'].map(kind => {
+    const rows = [...f[kind].values()].map(s => s.items.map(i => i.correct));
+    const value = rows.length >= 2 ? S.kr20(rows) : null;
+    return { form: kind, n: rows.length, k: FORM_ITEMS, kr20: value, interpretation: S.reliabilityLabel(value) };
+  });
+
+  // Rule 6: CTA.
+  const ctaStudents = [...ctaResult.perStudent.entries()].filter(([p]) => included.has(p));
+  const ctaPct = ctaStudents.map(([, v]) => v.percentage);
+  const bands = Object.fromEntries(CTA_BANDS.map(b => [b, ctaStudents.filter(([, v]) => v.band === b).length]));
+
+  // Rule 7: Objective 5, mastery gain (percentage points) and CTA%.
+  const both = paired.filter(p => ctaResult.perStudent.has(p));
+  let objective5 = null;
+  if (both.length >= 3) {
+    const gain = both.map(p => score(f.posttest, p) - score(f.pretest, p)), ctaP = both.map(p => ctaResult.perStudent.get(p).percentage);
+    const ng = normality(gain), nc = normality(ctaP), usePearson = ng.normal && nc.normal;
+    const pr = S.pearson(gain, ctaP), sp = S.spearman(gain, ctaP);
+    objective5 = { n: both.length, normality: { gain: ng, cta: nc }, method: usePearson ? 'Pearson r' : 'Spearman rho',
+      coefficient: usePearson ? pr.r : sp.rho, p: usePearson ? pr.p : sp.p, pearson: pr, spearman: sp };
+  }
+
+  // Rule 10: error log, time on task, episodes.
+  const myViolations = violations.filter(v => included.has(v.pseudonym));
+  const totalViolations = S.sum(myViolations.map(v => Number(v.count)));
+  const perMisconception = VIOLATION_IDENTIFIERS.map(id => {
+    const n = S.sum(myViolations.filter(v => v.violationIdentifier === id).map(v => Number(v.count)));
+    return { violationIdentifier: id, connective: PREFIX_CONNECTIVE[id.split('_')[0]], frequency: n, percentage: totalViolations ? n / totalViolations * 100 : null };
+  });
+  const perConnectiveErrors = CONNECTIVES.map(c => {
+    const n = S.sum(perMisconception.filter(m => m.connective === c).map(m => m.frequency));
+    return { connective: c, frequency: n, percentage: totalViolations ? n / totalViolations * 100 : null };
+  });
+  const analysedStudents = students.filter(s => included.has(s.pseudonym));
+  const numbers = key => analysedStudents.map(s => num(s[key])).filter(v => v !== null);
+  const myEpisodes = episodes.filter(e => included.has(e.pseudonym));
+  const episodeMeasures = VIOLATION_IDENTIFIERS.map(id => {
+    const mine = myEpisodes.filter(e => e.violationIdentifier === id), resolved = mine.filter(e => e.status === 'resolved');
+    return { violationIdentifier: id, opened: mine.length, resolved: resolved.length, needsSupport: mine.filter(e => e.status === 'needs-support').length,
+      resolutionRate: mine.length ? resolved.length / mine.length : null,
+      medianAttemptsToResolve: S.median(resolved.map(e => num(e.attemptsToResolve)).filter(v => v !== null)) };
+  }).filter(m => m.opened);
+
+  // Rule 11: attrition.
+  const attrition = [...included].sort().map(p => {
+    const missing = [!f.pretest.has(p) && 'pre-test', !f.posttest.has(p) && 'post-test', !ctaResult.perStudent.has(p) && (ctaResult.unrated.has(p) ? 'CTA rating incomplete' : 'CTA')].filter(Boolean);
+    return { pseudonym: p, missing };
+  });
+  const complete = attrition.filter(a => !a.missing.length).length;
+
+  return {
+    sample: {
+      accountsInExport: students.length, testAccountsExcluded: testAccounts.length, analysed: included.size,
+      withPretest: [...included].filter(p => f.pretest.has(p)).length, withPosttest: [...included].filter(p => f.posttest.has(p)).length,
+      paired: paired.length, withCTA: ctaStudents.length, completeDatasets: complete, targetCompleteDatasets: 30,
+      otherForms: f.otherForms.length, missing: attrition.filter(a => a.missing.length),
+      questionnaireStudentResponses: questionnaire ? questionnaire.filter(r => (r.form ?? '').toLowerCase() === 'student').length : null,
+    },
+    prePost: overall, perConnective, reliability,
+    cta: { n: ctaStudents.length, percentage: S.describe(ctaPct), bands, basis: ctaResult.basis, icc: ctaResult.icc },
+    objective5,
+    questionnaires: questionnaires(questionnaire, questionnaireMap, pilot),
+    aiOutputQuality: aiQuality(aiRatings),
+    errorLog: { totalViolations, perMisconception, perConnective: perConnectiveErrors,
+      timeOnTaskMinutes: S.describe(numbers('sessionMinutes')), practiceAttempts: S.describe(numbers('practiceAttempts')),
+      distinctExercises: S.describe(numbers('distinctExercises')), episodes: episodeMeasures },
+  };
+}

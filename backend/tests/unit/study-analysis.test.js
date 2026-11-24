@@ -1,0 +1,156 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyzeStudy, CONNECTIVES } from '../../src/analysis/study-analysis.js';
+import { parseCsv } from '../../src/analysis/csv.js';
+import { toCsv } from '../../src/analysis/remediation-export.js';
+import { PILOT_REVIEW_STATUS } from '../../src/domain/cta/review-status.js';
+
+const close = (actual, expected, digits = 4) =>
+  assert.ok(Math.abs(actual - expected) < 10 ** -digits, `${actual} != ${expected}`);
+
+// A 25-item form: five items per connective; `correct` gives how many of each five are right.
+function form(pseudonym, kind, correct, testSetId = `${kind}-v2`) {
+  return CONNECTIVES.flatMap((connective, c) => Array.from({ length: 5 }, (_, i) => ({
+    pseudonym, kind, testSetId, position: c * 5 + i + 1, connective, isCorrect: i < correct[c] })));
+}
+const rating = (pseudonym, submission, raterOrder, raw, reviewStatus = 'adviser-approved') =>
+  ({ pseudonym, submission, instrumentId: 'cta-x', reviewStatus, rater: `R-${raterOrder}`, raterOrder, tasksRated: raw === '' ? 2 : 3, raw });
+
+function fixture() {
+  const students = [
+    { pseudonym: 'S-p1', testAccount: false, sessionMinutes: 150, practiceAttempts: 60, distinctExercises: 40 },
+    { pseudonym: 'S-p2', testAccount: 'false', sessionMinutes: 170, practiceAttempts: 80, distinctExercises: 50 },
+    { pseudonym: 'S-p3', testAccount: '', sessionMinutes: 160, practiceAttempts: 70, distinctExercises: 45 },
+    { pseudonym: 'S-p4', testAccount: false, sessionMinutes: 140, practiceAttempts: 50, distinctExercises: 30 },
+    { pseudonym: 'S-t1', testAccount: 'true', sessionMinutes: 5, practiceAttempts: 999, distinctExercises: 999 },
+  ];
+  const testItems = [
+    ...form('S-p1', 'pretest', [2, 2, 2, 2, 2]), ...form('S-p1', 'posttest', [3, 3, 3, 3, 3]),
+    ...form('S-p2', 'pretest', [3, 3, 3, 3, 3]), ...form('S-p2', 'posttest', [4, 4, 4, 4, 4]),
+    ...form('S-p2', 'pretest', [2, 2, 0, 0, 0], 'pretest-v1').slice(0, 10),       // an older 10-item form
+    ...form('S-p3', 'pretest', [1, 1, 1, 1, 1]), ...form('S-p3', 'posttest', [2, 2, 2, 2, 3]),
+    ...form('S-p4', 'pretest', [2, 2, 2, 2, 2]),                                   // left before the post-test
+    ...form('S-t1', 'pretest', [5, 5, 5, 5, 5]), ...form('S-t1', 'posttest', [5, 5, 5, 5, 5]),
+  ];
+  const cta = [
+    rating('S-p1', 'C-1', 1, 30), rating('S-p1', 'C-1', 2, 34),                      // mean 32
+    rating('S-p2', 'C-2', 1, 40), rating('S-p2', 'C-2', 2, 20), rating('S-p2', 'C-2', 3, 36),   // third rater resolves: 36
+    rating('S-p3', 'C-3', 1, 48), rating('S-p3', 'C-3', 2, 46),                      // mean 47
+    rating('S-p3', 'C-3p', 1, 12, PILOT_REVIEW_STATUS), rating('S-p3', 'C-3p', 2, 12, PILOT_REVIEW_STATUS),
+    rating('S-p4', 'C-4', 1, 40), rating('S-p4', 'C-4', 2, ''),                      // second rating unfinished
+    { pseudonym: 'S-p4', submission: 'C-5', instrumentId: 'cta-x', reviewStatus: 'adviser-approved', rater: '', raterOrder: '', tasksRated: '', raw: '' },
+    rating('S-t1', 'C-t', 1, 48), rating('S-t1', 'C-t', 2, 48),
+  ];
+  const violations = [
+    { pseudonym: 'S-p1', violationIdentifier: 'IMP_COUNTEREXAMPLE_ACCEPTED', connective: 'implication', count: 3 },
+    { pseudonym: 'S-p1', violationIdentifier: 'NEG_TRUE_NOT_INVERTED', connective: 'negation', count: 4 },
+    { pseudonym: 'S-p2', violationIdentifier: 'IMP_COUNTEREXAMPLE_ACCEPTED', connective: 'implication', count: 1 },
+    { pseudonym: 'S-t1', violationIdentifier: 'IFF_MATCH_REJECTED', connective: 'biconditional', count: 10 },
+  ];
+  const episodes = [
+    { pseudonym: 'S-p1', violationIdentifier: 'IMP_COUNTEREXAMPLE_ACCEPTED', status: 'resolved', attemptsToResolve: 4 },
+    { pseudonym: 'S-p2', violationIdentifier: 'IMP_COUNTEREXAMPLE_ACCEPTED', status: 'needs-support', attemptsToResolve: '' },
+    { pseudonym: 'S-t1', violationIdentifier: 'IMP_COUNTEREXAMPLE_ACCEPTED', status: 'resolved', attemptsToResolve: 1 },
+  ];
+  return { students, testItems, cta, violations, episodes };
+}
+
+test('exclusions, form selection and attrition', () => {
+  const { sample, reliability } = analyzeStudy(fixture());
+  assert.equal(sample.accountsInExport, 5);
+  assert.equal(sample.testAccountsExcluded, 1);
+  assert.equal(sample.analysed, 4);
+  assert.equal(sample.withPretest, 4);
+  assert.equal(sample.withPosttest, 3);
+  assert.equal(sample.paired, 3);
+  assert.equal(sample.withCTA, 3);
+  assert.equal(sample.completeDatasets, 3);
+  assert.equal(sample.otherForms, 1, 'the 10-item form is set aside, not scored');
+  assert.deepEqual(sample.missing, [{ pseudonym: 'S-p4', missing: ['post-test', 'CTA rating incomplete'] }]);
+  assert.deepEqual(reliability.map(r => [r.form, r.n]), [['pretest', 4], ['posttest', 3]]);
+});
+
+test('pre/post scores, Hake gain and per-connective scores', () => {
+  const { prePost, perConnective } = analyzeStudy(fixture());
+  // pre 40, 60, 20; post 60, 80, 44 (the test account's 100/100 is excluded).
+  close(prePost.pre.mean, 40);
+  close(prePost.post.mean, 184 / 3);
+  close(prePost.gain.mean, 64 / 3);
+  close(prePost.hake.classAverage, (184 / 3 - 40) / 60);
+  close(prePost.hake.meanIndividual, (1 / 3 + 0.5 + 0.3) / 3);
+  assert.equal(prePost.hake.excludedPre100, 0);
+  const bicond = perConnective.find(c => c.connective === 'biconditional');
+  assert.equal(bicond.items, 5);
+  close(bicond.pre.mean, 40);
+  close(bicond.post.mean, 200 / 3);
+  // Gains 20, 20, 24: three values, two tied, so Shapiro-Wilk rejects and Wilcoxon is used.
+  assert.equal(prePost.test, 'Wilcoxon signed-rank');
+});
+
+test('CTA: mean of two raters, third-rater resolution, pilot and incomplete submissions', () => {
+  const { cta } = analyzeStudy(fixture());
+  assert.equal(cta.n, 3);
+  assert.deepEqual(cta.basis, { meanOfTwoRaters: 2, thirdRaterResolution: 1, incomplete: 2, pilotExcluded: 1 });
+  // Finals 32, 36, 47 -> (raw - 12) / 36 x 100.
+  close(cta.percentage.mean, ((20 + 24 + 35) / 36 * 100) / 3);
+  assert.deepEqual(cta.bands, { 'High Transfer': 1, Moderate: 0, Partial: 2, Minimal: 0 });
+  assert.equal(cta.icc.n, 3, 'ICC uses submissions with both primary ratings');
+});
+
+test('error log counts only analysed participants', () => {
+  const { errorLog } = analyzeStudy(fixture());
+  assert.equal(errorLog.totalViolations, 8);
+  const imp = errorLog.perMisconception.find(m => m.violationIdentifier === 'IMP_COUNTEREXAMPLE_ACCEPTED');
+  assert.equal(imp.frequency, 4);
+  close(imp.percentage, 50);
+  assert.deepEqual(errorLog.perConnective.map(c => c.frequency), [4, 0, 0, 4, 0]);
+  close(errorLog.timeOnTaskMinutes.mean, 155);
+  close(errorLog.practiceAttempts.mean, 65);
+  assert.deepEqual(errorLog.episodes.map(e => [e.violationIdentifier, e.opened, e.resolved, e.needsSupport, e.medianAttemptsToResolve]),
+    [['IMP_COUNTEREXAMPLE_ACCEPTED', 2, 1, 1, 4]]);
+});
+
+test('questionnaires: weighted means per item, sub-characteristic and dimension; pilot alpha per form', () => {
+  const questionnaire = parseCsv(toCsv([
+    { respondent: 's1', form: 'student', A1: 5, A2: 4 },
+    { respondent: 's2', form: 'student', A1: 4, A2: 4 },
+    { respondent: 'e1', form: 'expert', B1: 3, B2: 4 },
+  ]));
+  const questionnaireMap = [
+    { item: 'A1', subcharacteristic: 'Sub one', dimension: 'Dim' },
+    { item: 'A2', subcharacteristic: 'Sub two', dimension: 'Dim' },
+    { item: 'B1', subcharacteristic: 'Sub one', dimension: 'Dim' },
+  ];
+  const pilot = parseCsv(toCsv([{ A1: 5, A2: 4 }, { A1: 4, A2: 4 }, { A1: 3, A2: 3 }, { A1: 4, A2: '' }]));
+  const { questionnaires: q } = analyzeStudy({ ...fixture(), questionnaire, questionnaireMap, pilot });
+  const student = q.byForm.student, expert = q.byForm.expert;
+  assert.equal(student.respondents, 2);
+  assert.deepEqual(student.items.map(i => [i.item, i.n, i.mean, i.verbal]), [['A1', 2, 4.5, 'Strongly Agree'], ['A2', 2, 4, 'Agree']]);
+  assert.deepEqual(student.dimensions.map(d => [d.dimension, d.nResponses, d.mean, d.qualitative]), [['Dim', 4, 4.25, 'Highly Acceptable']]);
+  assert.deepEqual(expert.items.map(i => [i.item, i.mean]), [['B1', 3], ['B2', 4]]);
+  assert.deepEqual(expert.unmappedItems, ['B2']);
+  assert.deepEqual(expert.dimensions.map(d => [d.dimension, d.mean, d.verbal]), [['Dim', 3, 'Moderately Agree']]);
+  assert.equal(q.reliability.length, 1);
+  const [alpha] = q.reliability;
+  assert.deepEqual([alpha.form, alpha.dimension, alpha.items, alpha.respondents, alpha.excludedIncomplete], ['student', 'Dim', 2, 3, 1]);
+  close(alpha.alpha, 6 / 7);
+});
+
+test('AI output quality: per-criterion means, AOQS, fallback comparison, one rater', () => {
+  const aiRatings = [
+    { round: 'r1', item: 'F1', kind: 'explanation', source: 'ai', clarity: '4', accuracy: '5', relevance: '4', variety: 'NA' },
+    { round: 'r1', item: 'X1', kind: 'exercise', source: 'ai', clarity: '4', accuracy: '5', relevance: '4', variety: '3' },
+    { round: 'r1', item: 'F2', kind: 'explanation', source: 'fallback', clarity: '2', accuracy: '2', relevance: '2', variety: 'NA' },
+  ];
+  const { aiOutputQuality: ai } = analyzeStudy({ ...fixture(), aiRatings });
+  assert.equal(ai.raters, 1);
+  const [round] = ai.byRound;
+  assert.equal(round.aiOutputs, 2);
+  assert.equal(round.fallbackItems, 1);
+  assert.equal(round.criteria.variety.n, 1);
+  close(round.aoqs.mean, 29 / 7);
+  assert.equal(round.aoqs.meetsThreshold, true);
+  assert.equal(round.accepted, false, 'every criterion must also reach 4.00');
+  assert.deepEqual(round.criteriaBelowThreshold, ['variety']);
+  assert.equal(round.fallbackComparison.clarity.mean, 2);
+});

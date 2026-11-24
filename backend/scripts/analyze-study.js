@@ -1,0 +1,60 @@
+// Chapter 4 analysis (manuscript 3.8.3). Read-only: reads files, never a database.
+//   node scripts/analyze-study.js --export DIR [--questionnaire FILE] [--questionnaire-map FILE]
+//        [--pilot FILE] [--ai-ratings FILE] [--out DIR] [--title TEXT] [--banner TEXT]
+// --export: a research export (scripts/export-remediation-metrics.js): students.csv,
+//   test-items.csv, cta.csv, violations.csv, episodes.csv. Test accounts are flagged there
+//   (export --test-accounts test-accounts.txt) and dropped here.
+// --questionnaire: respondent,form,A1..A30,B1..B60 (form = student or expert; 1-5, blank if not asked).
+// --questionnaire-map: item,subcharacteristic,dimension (from the instrument; needed for
+//   sub-characteristic and dimension means and for alpha).
+// --pilot: pilot questionnaire responses, same format (Cronbach's alpha per dimension).
+// --ai-ratings: round,item,kind,source,clarity,accuracy,relevance,variety
+//   (round e.g. pre-deployment or audit; kind explanation|exercise; source ai|fallback; NA where n/a).
+// Writes chapter4-report.md and chapter4-results.json (default: <repo>/exports/analysis-<timestamp>/).
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseCsv } from '../src/analysis/csv.js';
+import { analyzeStudy } from '../src/analysis/study-analysis.js';
+import { renderStudyReport } from '../src/analysis/study-report.js';
+
+const args = process.argv.slice(2);
+const valued = ['--export', '--questionnaire', '--questionnaire-map', '--pilot', '--ai-ratings', '--out', '--title', '--banner'];
+const valueOf = flag => { const i = args.indexOf(flag); return i === -1 ? undefined : args[i + 1]; };
+for (const flag of valued) if (args.includes(flag) && !valueOf(flag)) throw new Error(`${flag} requires a value.`);
+const unknown = args.filter((a, i) => !valued.includes(a) && !valued.includes(args[i - 1]));
+if (unknown.length) throw new Error(`Unknown arguments: ${unknown.join(' ')}`);
+if (!valueOf('--export')) throw new Error('Usage: analyze-study.js --export DIR [options]; see the header of this file.');
+
+const exportDir = resolve(valueOf('--export'));
+const csvIn = (file, required = false) => {
+  if (!existsSync(file)) { if (required) throw new Error(`Missing ${file}`); return []; }
+  return parseCsv(readFileSync(file, 'utf8'));
+};
+const optional = flag => (valueOf(flag) ? csvIn(resolve(valueOf(flag)), true) : null);
+const inputs = {
+  students: csvIn(join(exportDir, 'students.csv'), true),
+  testItems: csvIn(join(exportDir, 'test-items.csv')),
+  cta: csvIn(join(exportDir, 'cta.csv')),
+  violations: csvIn(join(exportDir, 'violations.csv')),
+  episodes: csvIn(join(exportDir, 'episodes.csv')),
+  questionnaire: optional('--questionnaire'),
+  questionnaireMap: optional('--questionnaire-map'),
+  pilot: optional('--pilot'),
+  aiRatings: optional('--ai-ratings'),
+};
+if (!inputs.students.length) throw new Error('students.csv has no rows.');
+if (inputs.students[0].testAccount === undefined) {
+  console.warn('Warning: students.csv has no testAccount column; export with --test-accounts so test accounts can be excluded.');
+}
+
+const results = analyzeStudy(inputs);
+const used = ['export', ...['questionnaire', 'questionnaireMap', 'pilot', 'aiRatings'].filter(k => inputs[k])];
+const report = renderStudyReport(results, { title: valueOf('--title') ?? 'Chapter 4 results', banner: valueOf('--banner') ?? null, inputs: used });
+const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+const out = resolve(valueOf('--out') ?? join(fileURLToPath(new URL('../../exports/', import.meta.url)), `analysis-${stamp}`));
+mkdirSync(out, { recursive: true });
+writeFileSync(join(out, 'chapter4-report.md'), report);
+writeFileSync(join(out, 'chapter4-results.json'), JSON.stringify({ generatedAt: new Date().toISOString(), inputs: used, results }, null, 2) + '\n');
+console.log(`Analysed ${results.sample.analysed} participants (${results.sample.testAccountsExcluded} test accounts excluded); ` +
+  `${results.sample.completeDatasets} complete datasets. Wrote ${join(out, 'chapter4-report.md')} and chapter4-results.json.`);

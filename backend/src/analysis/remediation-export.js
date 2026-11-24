@@ -3,6 +3,9 @@ import { createRepositories } from '../persistence/repositories.js';
 import { attemptEvidence } from '../domain/rule-engine/remediation-episodes.js';
 import { episodeMetrics, summarizeEpisodes } from './remediation-metrics.js';
 import { SESSION_GAP_MINUTES, reconstructSessions, sessionColumns, summarizeSessions } from './sessions.js';
+import { parseFormula } from '../domain/logic/formula-parser.js';
+
+const PREFIX_CONNECTIVE = { NEG: 'negation', AND: 'conjunction', OR: 'disjunction', IMP: 'implication', IFF: 'biconditional' };
 import { REMEDIATION_EPISODE_VERSION, REMEDIATION_PROFILE_VERSION, MASTERY_RULE_VERSION, REMEDIATION_RESOLVE_STREAK,
   REMEDIATION_ESCALATE_RELAPSES } from '../config/policy-constants.js';
 
@@ -16,9 +19,15 @@ export const CAVEATS = Object.freeze([
 // Reads everything in one READ ONLY transaction. Only students with a recorded
 // research consent are included unless includeAllStudents (testing only).
 // Student IDs are replaced by keyed pseudonyms; no email, formula, or answer is exported.
-export async function collectRemediationExport(pool, { pseudonymKey, includeAllStudents = false } = {}) {
+// testAccounts: emails or student IDs (from test-accounts.txt). Matching happens here, where the
+// identities are, and only a testAccount flag leaves the database.
+export async function collectRemediationExport(pool, { pseudonymKey, includeAllStudents = false, testAccounts = [] } = {}) {
   const key = pseudonymKey ?? randomBytes(32).toString('hex');
-  const pseudonym = id => `S-${createHmac('sha256', key).update(id).digest('hex').slice(0, 12)}`;
+  const hashed = (prefix, id) => `${prefix}-${createHmac('sha256', key).update(id).digest('hex').slice(0, 12)}`;
+  const pseudonym = id => hashed('S', id);
+  const testSet = new Set(testAccounts.map(a => a.trim().toLowerCase()).filter(Boolean));
+  const testItems = [], cta = [], violations = [];
+  let testAccountsMatched = 0;
   const client = await pool.connect();
   try {
     await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
@@ -49,14 +58,47 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
         ...testTimes.map(r => ({ kind: r.kind, start: r.started_at, end: r.submitted_at ?? undefined })),
       ]);
       const p = pseudonym(id);
+      const email = (await client.query('SELECT email FROM students WHERE id = $1', [id])).rows[0]?.email ?? null;
+      const testAccount = testSet.has(id.toLowerCase()) || (email !== null && testSet.has(email.toLowerCase()));
+      if (testAccount) testAccountsMatched++;
+      const distinctExercises = (await client.query(
+        'SELECT count(DISTINCT exercise_id)::int AS n FROM attempts WHERE student_id = $1 AND adaptive_result IS NOT NULL', [id])).rows[0].n;
+      // Item-level test results (no formulas or answers): connective is the item's root connective.
+      for (const r of (await client.query(`SELECT s.kind, s.test_set_id AS "testSetId", r.position, e.formula,
+          (r.diagnostic->>'isCorrect')::boolean AS correct
+        FROM test_sessions s JOIN test_responses r ON r.session_id = s.id JOIN exercises e ON e.id = r.exercise_id
+        WHERE s.student_id = $1 AND s.submitted_at IS NOT NULL ORDER BY s.kind, s.test_set_id, r.position`, [id])).rows) {
+        testItems.push({ pseudonym: p, kind: r.kind, testSetId: r.testSetId, position: r.position + 1,
+          connective: parseFormula(r.formula).type, isCorrect: r.correct === true });
+      }
+      // CTA: one row per rater per submission, in rating order. raw = sum of 12 criterion
+      // scores (3 tasks x 4 criteria), only when that rater rated all three tasks.
+      const submissions = (await client.query(`SELECT id, instrument_id AS "instrumentId", instrument_review_status AS "reviewStatus"
+        FROM cta_submissions WHERE student_id = $1 ORDER BY submitted_at, id`, [id])).rows;
+      for (const sub of submissions) {
+        const raters = (await client.query(`SELECT r.rater_id AS "raterId", min(r.rated_at) AS first, count(*)::int AS tasks,
+            sum(r.logical_accuracy + r.reasoning_explanation + r.connective_application + r.transfer_to_code_context)::int AS raw
+          FROM cta_responses p JOIN cta_ratings r ON r.response_id = p.id WHERE p.submission_id = $1
+          GROUP BY r.rater_id ORDER BY first, r.rater_id`, [sub.id])).rows;
+        const base = { pseudonym: p, submission: hashed('C', sub.id), instrumentId: sub.instrumentId, reviewStatus: sub.reviewStatus };
+        if (!raters.length) cta.push({ ...base, rater: null, raterOrder: null, tasksRated: 0, raw: null });
+        raters.forEach((r, i) => cta.push({ ...base, rater: hashed('R', r.raterId), raterOrder: i + 1, tasksRated: r.tasks,
+          raw: r.tasks === 3 ? r.raw : null }));
+      }
+      for (const v of (await client.query(`SELECT v.violation_identifier AS id, count(*)::int AS n FROM violation_records v
+          JOIN attempts a ON a.id = v.attempt_id WHERE a.student_id = $1 AND a.adaptive_result IS NOT NULL GROUP BY 1 ORDER BY 1`, [id])).rows) {
+        violations.push({ pseudonym: p, violationIdentifier: v.id, connective: PREFIX_CONNECTIVE[v.id.split('_')[0]], count: v.n });
+      }
       students.push({ pseudonym: p, practiceAttempts: history.length, episodesOpened: metrics.length,
         episodesResolved: metrics.filter(m => m.status === 'resolved').length,
         pretestCorrect: score('pretest').correct, pretestTotal: score('pretest').total,
-        posttestCorrect: score('posttest').correct, posttestTotal: score('posttest').total, ...sessionColumns(sessions) });
+        posttestCorrect: score('posttest').correct, posttestTotal: score('posttest').total, ...sessionColumns(sessions),
+        distinctExercises, testAccount });
       for (const m of metrics) episodes.push({ pseudonym: p, ...m });
     }
     await client.query('ROLLBACK');
-    return { students, episodes, summary: {
+    return { students, episodes, testItems, cta, violations, summary: {
+      testAccounts: { listed: testSet.size, matched: testAccountsMatched },
       generatedAt: new Date().toISOString(),
       cohort: includeAllStudents ? 'ALL STUDENTS (TESTING ONLY, NOT FOR RESEARCH USE)' : 'students with recorded research consent',
       pseudonyms: pseudonymKey ? 'keyed (EXPORT_PSEUDONYM_KEY): stable across exports with the same key' : 'random key: not linkable across exports',
@@ -78,6 +120,6 @@ const cell = value => {
 };
 export function toCsv(rows) {
   if (!rows.length) return '';
-  const headers = Object.keys(rows[0]);
+  const headers = [...new Set(rows.flatMap(r => Object.keys(r)))];
   return [headers.join(','), ...rows.map(r => headers.map(h => cell(r[h])).join(','))].join('\n') + '\n';
 }

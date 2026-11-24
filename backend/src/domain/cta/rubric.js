@@ -8,6 +8,11 @@ export function taskTotal(scores) {
  }
  return CTA_CRITERIA.reduce((total,key) => total + scores[key], 0);
 }
+// Rescaled from the rubric floor (12 = 0%) to the maximum (48 = 100%), author decision 2026-11-22.
+// Bands use the unrounded value: one integer total, 37 (69.44%), falls in the rubric gap between
+// 69 and 70 and is therefore Partial. Shared with the Chapter 4 analysis.
+export const ctaPercentage = total => (total - 12) / 36 * 100;
+export const ctaBand = percentage => (percentage >= 85 ? 'High Transfer' : percentage >= 70 ? 'Moderate' : percentage >= 55 ? 'Partial' : 'Minimal');
 export function summarizeCTA(ratings) {
  if (!Array.isArray(ratings)) throw new TypeError('Ratings must be an array.');
  const types = new Set();
@@ -16,11 +21,7 @@ export function summarizeCTA(ratings) {
   types.add(taskType); return taskTotal(scores);
  });
  if (types.size !== 3) return {status:'incomplete',ratedTasks:types.size,total:null,percentage:null,classification:null};
- // Rescaled from the rubric floor (12), author decision 2026-11-22. Bands unchanged.
- const total=totals.reduce((a,b)=>a+b,0),percentage=(total-12)/36*100;
- // Scaled from the rubric floor (12 = 0%) to the maximum (48 = 100%). One integer
- // total, 37 (69.44%), falls in the rubric gap between 69 and 70; classification
- // uses the unrounded value, so it is Partial.
- const classification=percentage>=85?'High Transfer':percentage>=70?'Moderate':percentage>=55?'Partial':'Minimal';
+ const total=totals.reduce((a,b)=>a+b,0),percentage=ctaPercentage(total);
+ const classification=ctaBand(percentage);
  return {status:'complete',ratedTasks:3,total,maximum:48,percentage,classification};
 }

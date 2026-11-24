@@ -116,3 +116,43 @@ test('a pre-test more than 20 minutes before practice is a separate session, and
     assert.ok(!/d{4}-d{2}-d{2}T/.test(JSON.stringify(data.students)), 'no ISO timestamps in student rows');
   } finally { await shift('3 hours'); }
 });
+
+test('Chapter 4 inputs: item results, CTA rater totals, violation counts and the test-account flag', async () => {
+  const post = randomUUID(), submission = randomUUID(), raters = [randomUUID(), randomUUID(), randomUUID()];
+  await pool.query('INSERT INTO test_sets VALUES ($1,$2,$3,DEFAULT)', ['export-post', 'posttest',
+    JSON.stringify([{ exerciseId: cx, version: 'v', formula: '(p→q)→p', variableAssignment: { p: false, q: true } }])]);
+  await pool.query(`INSERT INTO test_sessions (id, student_id, test_set_id, kind, items, submitted_at) VALUES ($1,$2,'export-post','posttest',$3,now())`,
+    [post, consented, JSON.stringify([{ exerciseId: cx }])]);
+  await pool.query(`INSERT INTO cta_instruments (id, tasks, rubric_version, rubric_descriptors, review_reference, review_status)
+    VALUES ('cta-x', $1, 'r', '{}', 'adviser review', 'adviser-approved')`, [JSON.stringify([1, 2, 3].map(t => ({ taskType: t, prompt: 'x' })))]);
+  await pool.query(`INSERT INTO cta_submissions (id, student_id, posttest_session_id, instrument_id, instrument_review_status)
+    VALUES ($1,$2,$3,'cta-x','adviser-approved')`, [submission, consented, post]);
+  for (const r of raters) await pool.query('INSERT INTO students (id) VALUES ($1)', [r]);
+  const responses = [];
+  for (const t of [1, 2, 3]) { const id = randomUUID(); responses.push(id);
+    await pool.query('INSERT INTO cta_responses VALUES ($1,$2,$3,$4)', [id, submission, t, `answer ${t}`]); }
+  const rate = (response, rater, s, at) => pool.query(`INSERT INTO cta_ratings (id, response_id, rater_id, logical_accuracy, reasoning_explanation,
+    connective_application, transfer_to_code_context, evidence, rated_at) VALUES ($1,$2,$3,$4,$4,$4,$4,'e',$5)`, [randomUUID(), response, rater, s, at]);
+  for (const response of responses) {
+    await rate(response, raters[0], 3, '2026-12-01T01:00:00Z');   // complete: 12 x 3 = 36
+    await rate(response, raters[1], 4, '2026-12-01T02:00:00Z');   // complete: 12 x 4 = 48
+  }
+  await rate(responses[0], raters[2], 2, '2026-12-01T03:00:00Z');  // third rater, one task only: incomplete
+
+  const { rows: [{ email }] } = await pool.query('SELECT email FROM students WHERE id = $1', [consented]);
+  const data = await collectRemediationExport(pool, { pseudonymKey: 'a-stable-test-key-123', testAccounts: [email.toUpperCase(), 'not-an-account@x.test'] });
+  const [student] = data.students;
+  assert.equal(student.testAccount, true);
+  assert.deepEqual(data.summary.testAccounts, { listed: 2, matched: 1 });
+  assert.equal(student.distinctExercises, 1);
+  assert.deepEqual(data.testItems.map(i => [i.kind, i.testSetId, i.position, i.connective, i.isCorrect]),
+    // The post-test session here has no recorded answers, so it contributes no item rows.
+    [['pretest', 'export-pre', 1, 'implication', true], ['pretest', 'export-pre', 2, 'implication', false]]);
+  assert.deepEqual(data.cta.map(c => [c.instrumentId, c.reviewStatus, c.raterOrder, c.tasksRated, c.raw]),
+    [['cta-x', 'adviser-approved', 1, 3, 36], ['cta-x', 'adviser-approved', 2, 3, 48], ['cta-x', 'adviser-approved', 3, 1, null]]);
+  assert.match(data.cta[0].submission, /^C-[0-9a-f]{12}$/); assert.match(data.cta[0].rater, /^R-[0-9a-f]{12}$/);
+  assert.deepEqual(data.violations.map(v => [v.violationIdentifier, v.connective]), [['IMP_COUNTEREXAMPLE_ACCEPTED', 'implication']]);
+  assert.ok(data.violations[0].count >= 3);
+  const text = JSON.stringify(data);
+  for (const leaked of [...raters, submission, consented, email]) assert.equal(text.includes(leaked), false, leaked);
+});
