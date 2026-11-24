@@ -98,9 +98,9 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
       out.push(...table(['Item', 'n', 'Weighted mean', 'Verbal interpretation', 'Qualitative description'], data.items.map(i => row(i.item, i))));
       if (data.unmappedItems?.length) out.push(`Items not in the map: ${data.unmappedItems.join(', ')}.`, '');
     }
-    if (q.reliability) out.push('### Reliability (study sample, Cronbach\'s alpha per dimension)', '', ...table(['Questionnaire', 'Dimension', 'Items', 'Complete responses', 'Alpha', 'Interpretation'],
+    if (q.reliability) out.push('### Reliability (student questionnaire, study sample, Cronbach\'s alpha per dimension)', '', ...table(['Questionnaire', 'Dimension', 'Items', 'Complete responses', 'Alpha', 'Interpretation'],
       q.reliability.map(x => [cap(x.form), x.dimension, x.items, x.respondents, f(x.alpha, 3), x.interpretation])),
-      'Alpha uses the study respondents\' complete responses (listwise) for each questionnaire. 0.70 acceptable, 0.80 good.', '');
+      'Alpha uses the student respondents\' complete responses (listwise). 0.70 acceptable, 0.80 good. The expert questionnaire (three IT experts) is reported with weighted means only.', '');
     if (q.problems.length) out.push(`**Data problems:** ${q.problems.join('; ')}.`, '');
   }
 

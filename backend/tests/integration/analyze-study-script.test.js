@@ -48,7 +48,10 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     assert.deepEqual(results.reliability.map(r => r.k), [15, 15]);
     assert.equal(results.cta.basis.thirdRaterResolution, 2);
     assert.deepEqual(Object.keys(results.questionnaires.byForm).sort(), ['expert', 'student']);
-    assert.equal(results.questionnaires.reliability.length, 7);   // alpha from the study sample: 2 student + 5 expert dimensions
+    // Alpha from the study sample, student questionnaire only (2 dimensions); experts: weighted means only.
+    assert.deepEqual(results.questionnaires.reliability.map(r => r.form), ['student', 'student']);
+    assert.equal(results.questionnaires.byForm.expert.respondents, 3);
+    assert.ok(results.questionnaires.byForm.expert.dimensions.length > 0);
     assert.deepEqual(results.aiOutputQuality.byRound.map(r => r.round), ['pre-deployment', 'audit']);
     const report = readFileSync(join(out, 'chapter4-report.md'), 'utf8');
     assert.match(report, /^# Chapter 4 results\n\n> \*\*SYNTHETIC DATA\*\*/);

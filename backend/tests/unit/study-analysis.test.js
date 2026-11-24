@@ -140,9 +140,9 @@ test('questionnaires: weighted means per item, sub-characteristic and dimension;
   const studentAlpha = q.reliability.find(r => r.form === 'student');
   assert.deepEqual([studentAlpha.dimension, studentAlpha.items, studentAlpha.respondents, studentAlpha.excludedIncomplete], ['Dim', 2, 3, 1]);
   close(studentAlpha.alpha, 6 / 7);
-  // The expert dimension has one mapped item: alpha is not computable.
-  const expertAlpha = q.reliability.find(r => r.form === 'expert');
-  assert.deepEqual([expertAlpha.items, expertAlpha.alpha, expertAlpha.interpretation], [1, null, 'not computable']);
+  // The expert questionnaire is reported with weighted means only: no alpha.
+  assert.deepEqual(q.reliability.map(r => r.form), ['student']);
+  assert.match(q.reliabilityScope, /student questionnaire only/);
 });
 
 test('AI output quality: per-criterion means, AOQS, fallback comparison, one rater', () => {

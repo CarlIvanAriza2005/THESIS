@@ -25,10 +25,11 @@ Normality, pre/post test (paired t or Wilcoxon), mean gain with 95% CI, Hake's g
 
 ## Reliability from the study sample
 
-There is no pilot group. KR-20 for each test form and Cronbach's alpha for each questionnaire dimension (per questionnaire: students A1-A30, experts B1-B60) are computed from the study respondents, using complete responses (listwise). With five experts, alpha for the expert dimensions rests on very few respondents and should be read with caution.
+There is no pilot group. KR-20 for each test form, and Cronbach's alpha for each dimension of the student questionnaire (A1-A30), are computed from the study respondents, using complete responses (listwise). The expert questionnaire (B1-B60), answered by three IT experts, is reported with weighted means only: no alpha (author decision 2026-11-25).
 
 ## Decisions (author, 2026-11-25)
 
 1. No pilot group: thresholds are rule-based (3 s + 1 s per intermediate step), and KR-20 and Cronbach's alpha come from the study sample. This replaces the earlier pilot-based NT10 thresholds.
 2. RTE uses the active on-screen time per question (paused while the tab is hidden), the closest available measure to the response time the RTE method uses.
 3. Flags as before: RTE < 0.90 on either test, or an all-same / strictly alternating pattern.
+4. Three IT experts instead of five; Cronbach's alpha only for the student questionnaire, and the expert questionnaire is reported with weighted means only.

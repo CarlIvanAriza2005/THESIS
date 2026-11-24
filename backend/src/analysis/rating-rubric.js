@@ -1,6 +1,6 @@
 // AI Output Quality Rubric (manuscript 3.8.3 / 3.7.3). In the adopted design (manuscript
 // tracked changes, 2026-11-24) the thesis adviser rates each output on a five-point scale;
-// the five IT experts answer only the ISO/IEC 25010 questionnaire. Every criterion and the
+// the three IT experts answer only the ISO/IEC 25010 questionnaire. Every criterion and the
 // overall AI Output Quality Score (AOQS) must reach a mean of 4.00. Interpretation bands are
 // Table 3-9. Fleiss' kappa (0.61 or higher read as substantial) is computed only when two or
 // more raters take part (score-rating-sample.js --expected-raters N).

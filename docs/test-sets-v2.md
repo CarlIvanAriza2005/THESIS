@@ -27,7 +27,7 @@ Both forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-1
 
 Published on local `thesis_dev` on 2026-11-24 (`docs/published-test-sets-v2.json`).
 
-Reviewers (adopted design, manuscript tracked changes, 2026-11-24): the thesis adviser does the content review of the tests, and her approval above is that review. There is no CVI; the five IT experts answer only the ISO/IEC 25010 expert questionnaire.
+Reviewers (adopted design, manuscript tracked changes, 2026-11-24): the thesis adviser does the content review of the tests, and her approval above is that review. There is no CVI; the three IT experts answer only the ISO/IEC 25010 expert questionnaire.
 
 Still pending: a pilot with 10 students for internal consistency (KR-20).
 

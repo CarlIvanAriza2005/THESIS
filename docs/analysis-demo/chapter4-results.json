@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-24T19:56:48.608Z",
+  "generatedAt": "2026-11-24T20:09:21.001Z",
   "inputs": [
     "export",
     "questionnaire",
@@ -2063,91 +2063,91 @@
           "unmappedItems": []
         },
         "expert": {
-          "respondents": 5,
+          "respondents": 3,
           "items": [
             {
               "item": "B1",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.4,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B2",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional completeness",
-              "mean": 4,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B3",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.67,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B4",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional completeness",
-              "mean": 3.8,
+              "mean": 3.67,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B5",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional completeness",
-              "mean": 4.4,
+              "mean": 4.67,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B6",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B7",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B8",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.4,
+              "mean": 4.67,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B9",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B10",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional correctness",
-              "mean": 4.4,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B11",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional appropriateness",
               "mean": 4,
               "verbal": "Agree",
@@ -2155,39 +2155,39 @@
             },
             {
               "item": "B12",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.8,
+              "mean": 4.67,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B13",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B14",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 3.6,
+              "mean": 3.67,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B15",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Functional appropriateness",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B16",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Time behaviour",
               "mean": 4,
               "verbal": "Agree",
@@ -2195,23 +2195,23 @@
             },
             {
               "item": "B17",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Time behaviour",
-              "mean": 4,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B18",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Time behaviour",
-              "mean": 3.6,
+              "mean": 3.67,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B19",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Time behaviour",
               "mean": 4,
               "verbal": "Agree",
@@ -2219,39 +2219,39 @@
             },
             {
               "item": "B20",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Time behaviour",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B21",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Resource utilization",
-              "mean": 3.8,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B22",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Resource utilization",
-              "mean": 4.4,
+              "mean": 5,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B23",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Resource utilization",
-              "mean": 4.4,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B24",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Resource utilization",
               "mean": 4,
               "verbal": "Agree",
@@ -2259,7 +2259,7 @@
             },
             {
               "item": "B25",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Resource utilization",
               "mean": 4,
               "verbal": "Agree",
@@ -2267,23 +2267,23 @@
             },
             {
               "item": "B26",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Learnability",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B27",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Learnability",
-              "mean": 4.4,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B28",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Learnability",
               "mean": 4,
               "verbal": "Agree",
@@ -2291,7 +2291,7 @@
             },
             {
               "item": "B29",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Learnability",
               "mean": 4,
               "verbal": "Agree",
@@ -2299,15 +2299,15 @@
             },
             {
               "item": "B30",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Learnability",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B31",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Operability",
               "mean": 4,
               "verbal": "Agree",
@@ -2315,23 +2315,23 @@
             },
             {
               "item": "B32",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Operability",
-              "mean": 3.2,
-              "verbal": "Moderately Agree",
-              "qualitative": "Moderately Acceptable"
+              "mean": 3.67,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
             },
             {
               "item": "B33",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Operability",
-              "mean": 3.6,
+              "mean": 3.67,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B34",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Operability",
               "mean": 4,
               "verbal": "Agree",
@@ -2339,39 +2339,39 @@
             },
             {
               "item": "B35",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Operability",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.67,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B36",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.4,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B37",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.4,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B38",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B39",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "User interface aesthetics",
               "mean": 4,
               "verbal": "Agree",
@@ -2379,15 +2379,15 @@
             },
             {
               "item": "B40",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "User interface aesthetics",
-              "mean": 4.4,
+              "mean": 4.67,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B41",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Confidentiality",
               "mean": 5,
               "verbal": "Strongly Agree",
@@ -2395,7 +2395,7 @@
             },
             {
               "item": "B42",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Confidentiality",
               "mean": 4,
               "verbal": "Agree",
@@ -2403,47 +2403,47 @@
             },
             {
               "item": "B43",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Confidentiality",
-              "mean": 3.8,
+              "mean": 3.67,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B44",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.4,
+              "mean": 5,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B45",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Confidentiality",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B46",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Integrity",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B47",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Integrity",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B48",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Integrity",
               "mean": 4,
               "verbal": "Agree",
@@ -2451,79 +2451,79 @@
             },
             {
               "item": "B49",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "Integrity",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
-            },
-            {
-              "item": "B50",
-              "n": 5,
-              "subcharacteristic": "Integrity",
-              "mean": 4.4,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
+              "item": "B50",
+              "n": 3,
+              "subcharacteristic": "Integrity",
+              "mean": 4,
+              "verbal": "Agree",
+              "qualitative": "Acceptable"
+            },
+            {
               "item": "B51",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4.6,
+              "mean": 4.67,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B52",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B53",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 3.8,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 3.33,
+              "verbal": "Moderately Agree",
+              "qualitative": "Moderately Acceptable"
             },
             {
               "item": "B54",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B55",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "AI feedback accuracy",
-              "mean": 4.2,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
             {
               "item": "B56",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "AI exercise correctness and variety",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B57",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "AI exercise correctness and variety",
-              "mean": 4.4,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
             {
               "item": "B58",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "AI exercise correctness and variety",
               "mean": 4,
               "verbal": "Agree",
@@ -2531,15 +2531,15 @@
             },
             {
               "item": "B59",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "AI exercise correctness and variety",
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "item": "B60",
-              "n": 5,
+              "n": 3,
               "subcharacteristic": "AI exercise correctness and variety",
               "mean": 3,
               "verbal": "Moderately Agree",
@@ -2557,10 +2557,10 @@
                 "B4",
                 "B5"
               ],
-              "nResponses": 25,
-              "mean": 4.16,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "nResponses": 15,
+              "mean": 4.33,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "subcharacteristic": "Functional correctness",
@@ -2572,8 +2572,8 @@
                 "B9",
                 "B10"
               ],
-              "nResponses": 25,
-              "mean": 4.28,
+              "nResponses": 15,
+              "mean": 4.4,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -2587,8 +2587,8 @@
                 "B14",
                 "B15"
               ],
-              "nResponses": 25,
-              "mean": 4.16,
+              "nResponses": 15,
+              "mean": 4.2,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -2602,8 +2602,8 @@
                 "B19",
                 "B20"
               ],
-              "nResponses": 25,
-              "mean": 3.96,
+              "nResponses": 15,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -2617,10 +2617,10 @@
                 "B24",
                 "B25"
               ],
-              "nResponses": 25,
-              "mean": 4.12,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "nResponses": 15,
+              "mean": 4.27,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "subcharacteristic": "Learnability",
@@ -2632,8 +2632,8 @@
                 "B29",
                 "B30"
               ],
-              "nResponses": 25,
-              "mean": 4.16,
+              "nResponses": 15,
+              "mean": 4.13,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -2647,8 +2647,8 @@
                 "B34",
                 "B35"
               ],
-              "nResponses": 25,
-              "mean": 3.8,
+              "nResponses": 15,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -2662,8 +2662,8 @@
                 "B39",
                 "B40"
               ],
-              "nResponses": 25,
-              "mean": 4.24,
+              "nResponses": 15,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -2677,8 +2677,8 @@
                 "B44",
                 "B45"
               ],
-              "nResponses": 25,
-              "mean": 4.28,
+              "nResponses": 15,
+              "mean": 4.33,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -2692,8 +2692,8 @@
                 "B49",
                 "B50"
               ],
-              "nResponses": 25,
-              "mean": 4.2,
+              "nResponses": 15,
+              "mean": 4.13,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -2707,8 +2707,8 @@
                 "B54",
                 "B55"
               ],
-              "nResponses": 25,
-              "mean": 4.2,
+              "nResponses": 15,
+              "mean": 4.07,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -2722,8 +2722,8 @@
                 "B59",
                 "B60"
               ],
-              "nResponses": 25,
-              "mean": 3.96,
+              "nResponses": 15,
+              "mean": 4,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             }
@@ -2748,10 +2748,10 @@
                 "B14",
                 "B15"
               ],
-              "nResponses": 75,
-              "mean": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable"
+              "nResponses": 45,
+              "mean": 4.31,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable"
             },
             {
               "dimension": "Performance Efficiency",
@@ -2767,8 +2767,8 @@
                 "B24",
                 "B25"
               ],
-              "nResponses": 50,
-              "mean": 4.04,
+              "nResponses": 30,
+              "mean": 4.13,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -2791,8 +2791,8 @@
                 "B39",
                 "B40"
               ],
-              "nResponses": 75,
-              "mean": 4.07,
+              "nResponses": 45,
+              "mean": 4.16,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             },
@@ -2810,8 +2810,8 @@
                 "B49",
                 "B50"
               ],
-              "nResponses": 50,
-              "mean": 4.24,
+              "nResponses": 30,
+              "mean": 4.23,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable"
             },
@@ -2829,8 +2829,8 @@
                 "B59",
                 "B60"
               ],
-              "nResponses": 50,
-              "mean": 4.08,
+              "nResponses": 30,
+              "mean": 4.03,
               "verbal": "Agree",
               "qualitative": "Acceptable"
             }
@@ -2856,53 +2856,9 @@
           "excludedIncomplete": 0,
           "alpha": 0.7316019497865172,
           "interpretation": "acceptable"
-        },
-        {
-          "form": "expert",
-          "dimension": "Functional Suitability",
-          "items": 15,
-          "respondents": 5,
-          "excludedIncomplete": 0,
-          "alpha": 0.5962732919254657,
-          "interpretation": "below 0.70"
-        },
-        {
-          "form": "expert",
-          "dimension": "Performance Efficiency",
-          "items": 10,
-          "respondents": 5,
-          "excludedIncomplete": 0,
-          "alpha": 0.6323396567299007,
-          "interpretation": "below 0.70"
-        },
-        {
-          "form": "expert",
-          "dimension": "Usability",
-          "items": 15,
-          "respondents": 5,
-          "excludedIncomplete": 0,
-          "alpha": -0.35064935064935077,
-          "interpretation": "below 0.70"
-        },
-        {
-          "form": "expert",
-          "dimension": "Security",
-          "items": 10,
-          "respondents": 5,
-          "excludedIncomplete": 0,
-          "alpha": -2.393162393162394,
-          "interpretation": "below 0.70"
-        },
-        {
-          "form": "expert",
-          "dimension": "AI Feature Quality",
-          "items": 10,
-          "respondents": 5,
-          "excludedIncomplete": 0,
-          "alpha": 0.2729044834307992,
-          "interpretation": "below 0.70"
         }
       ],
+      "reliabilityScope": "student questionnaire only; expert questionnaire: weighted means only",
       "mapProvided": true,
       "problems": []
     },
@@ -2917,70 +2873,72 @@
           "criteria": {
             "clarity": {
               "n": 60,
-              "mean": 4.383333333333334,
-              "rounded": 4.38,
+              "mean": 4.316666666666666,
+              "rounded": 4.32,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "accuracy": {
               "n": 60,
-              "mean": 4.55,
-              "rounded": 4.55,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable",
-              "meetsThreshold": true
-            },
-            "relevance": {
-              "n": 60,
-              "mean": 4.55,
-              "rounded": 4.55,
-              "verbal": "Strongly Agree",
-              "qualitative": "Highly Acceptable",
-              "meetsThreshold": true
-            },
-            "variety": {
-              "n": 30,
-              "mean": 4.166666666666667,
-              "rounded": 4.17,
-              "verbal": "Agree",
-              "qualitative": "Acceptable",
-              "meetsThreshold": true
-            }
-          },
-          "aoqs": {
-            "n": 210,
-            "mean": 4.447619047619048,
-            "rounded": 4.45,
-            "verbal": "Strongly Agree",
-            "qualitative": "Highly Acceptable",
-            "meetsThreshold": true
-          },
-          "accepted": true,
-          "criteriaBelowThreshold": [],
-          "fallbackComparison": {
-            "clarity": {
-              "n": 10,
               "mean": 4.5,
               "rounded": 4.5,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
+            "relevance": {
+              "n": 60,
+              "mean": 4.266666666666667,
+              "rounded": 4.27,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable",
+              "meetsThreshold": true
+            },
+            "variety": {
+              "n": 30,
+              "mean": 3.933333333333333,
+              "rounded": 3.93,
+              "verbal": "Agree",
+              "qualitative": "Acceptable",
+              "meetsThreshold": false
+            }
+          },
+          "aoqs": {
+            "n": 210,
+            "mean": 4.3,
+            "rounded": 4.3,
+            "verbal": "Strongly Agree",
+            "qualitative": "Highly Acceptable",
+            "meetsThreshold": true
+          },
+          "accepted": false,
+          "criteriaBelowThreshold": [
+            "variety"
+          ],
+          "fallbackComparison": {
+            "clarity": {
+              "n": 10,
+              "mean": 4,
+              "rounded": 4,
+              "verbal": "Agree",
+              "qualitative": "Acceptable",
+              "meetsThreshold": true
+            },
             "accuracy": {
               "n": 10,
-              "mean": 4.6,
-              "rounded": 4.6,
+              "mean": 4.3,
+              "rounded": 4.3,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "relevance": {
               "n": 10,
-              "mean": 4.2,
-              "rounded": 4.2,
-              "verbal": "Agree",
-              "qualitative": "Acceptable",
+              "mean": 4.5,
+              "rounded": 4.5,
+              "verbal": "Strongly Agree",
+              "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "variety": {
@@ -2996,47 +2954,49 @@
           "criteria": {
             "clarity": {
               "n": 30,
-              "mean": 4.466666666666667,
-              "rounded": 4.47,
+              "mean": 4.5,
+              "rounded": 4.5,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "accuracy": {
               "n": 30,
-              "mean": 4.233333333333333,
-              "rounded": 4.23,
+              "mean": 4.433333333333334,
+              "rounded": 4.43,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "relevance": {
               "n": 30,
-              "mean": 4.233333333333333,
-              "rounded": 4.23,
+              "mean": 4.533333333333333,
+              "rounded": 4.53,
               "verbal": "Strongly Agree",
               "qualitative": "Highly Acceptable",
               "meetsThreshold": true
             },
             "variety": {
               "n": 10,
-              "mean": 4.2,
-              "rounded": 4.2,
+              "mean": 3.9,
+              "rounded": 3.9,
               "verbal": "Agree",
               "qualitative": "Acceptable",
-              "meetsThreshold": true
+              "meetsThreshold": false
             }
           },
           "aoqs": {
             "n": 100,
-            "mean": 4.3,
-            "rounded": 4.3,
+            "mean": 4.43,
+            "rounded": 4.43,
             "verbal": "Strongly Agree",
             "qualitative": "Highly Acceptable",
             "meetsThreshold": true
           },
-          "accepted": true,
-          "criteriaBelowThreshold": [],
+          "accepted": false,
+          "criteriaBelowThreshold": [
+            "variety"
+          ],
           "fallbackComparison": null
         }
       ],

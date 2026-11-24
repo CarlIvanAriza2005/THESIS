@@ -13,7 +13,7 @@ This supersedes earlier plans in this file wherever they differ.
    - The only ordering rule is the pre-test-first lock (patch 0004): the post-test is hidden and refused until that student has submitted the pre-test.
 2. **Reviewers:**
    - The thesis adviser does the content review of all instruments (tests, questionnaires, CTA) and rates the AI outputs on the AI Output Quality Rubric.
-   - The five IT experts only answer the ISO/IEC 25010 expert questionnaire.
+   - The three IT experts only answer the ISO/IEC 25010 expert questionnaire.
    - There is no CVI, and nothing in the repository is marked expert-reviewed.
    - The rating tools default to one rater; Fleiss' kappa is reported only when two or more raters take part.
 3. **Sample:** 30 complete datasets; recruit 33-35 students.
@@ -82,7 +82,7 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
   - Positions 11-25: the fifteen Level 3 items `neg-t1`-`neg-t3`, `and-t1`-`and-t3`, `or-t1`-`or-t3`, `imp-t1`-`imp-t3`, `iff-t1`-`iff-t3` from `backend/src/config/test-items-v2.js`, version `test-item-l3-v1` (exercise IDs in `docs/published-test-sets-v2.json`).
 - **By whom and when:** Approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. No written sign-off is held in the repository.
 - **What it is:** adviser approval of the forms. It is **not** an expert review: no item is marked expert-reviewed and no item version changed. Pre-test items 1, 4 and 7 keep their `ai-rule-validated-v2` / `manual-test-v1` versions (finding 2).
-- **Reviewers (adopted design, 2026-11-24):** the thesis adviser's content review is the review of these forms. There is no CVI, and the five IT experts answer only the ISO/IEC 25010 expert questionnaire.
+- **Reviewers (adopted design, 2026-11-24):** the thesis adviser's content review is the review of these forms. There is no CVI, and the three IT experts answer only the ISO/IEC 25010 expert questionnaire.
 - **Pilot cancelled (author decision 2026-11-25):** no pilot group; internal consistency (KR-20) comes from the study sample.
 - **Publication:** `publish-test-sets-v2.js --write --allow-v1-sessions` on local `thesis_dev` only, 2026-11-24 (the four v1 sessions there are the author's development accounts). `reserved_test_items` now covers all 50 items, and none appears in practice. Production gets them through the content copy.
 
@@ -101,6 +101,11 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 - **No pilot group.** The 10-student pilot is cancelled. KR-20 (tests) and Cronbach's alpha (questionnaires) come from the study sample.
 - **Response Time Effort thresholds are rule-based:** a response is a rapid guess when its active time is under 3 seconds plus 1 second per intermediate step of that item. RTE = share of a participant's timed items at or above the threshold; flagged when RTE < 0.90 on either test, or when a test's answers are all the same or strictly alternating.
 - RTE uses active on-screen time per question. The export no longer takes `--pilot-accounts`, and `analyze-study.js` no longer takes `--pilot`; `--test-accounts` stays. Method: `docs/chapter4-effort-screening.md`.
+
+## IT experts and questionnaire reliability (author decisions 2026-11-25)
+
+- **Three IT experts instead of five.** Criteria: 3+ years teaching computing courses, OR 3+ years of software development with a computing degree. They answer only the ISO/IEC 25010 expert questionnaire.
+- **Cronbach's alpha only for the student questionnaire** (from the study sample); the expert questionnaire is reported with weighted means only (`scripts/analyze-study.js`, report 4.9).
 
 ## Practice items retired (decision C1)
 
@@ -123,7 +128,7 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
    - the ten fallback explanations, on the same rubric;
    - the content review of the questionnaires and the CTA instrument. The v2 tests were already approved on 2026-11-24.
 
-   Separately, the five IT experts answer only the ISO/IEC 25010 expert questionnaire.
+   Separately, the three IT experts answer only the ISO/IEC 25010 expert questionnaire.
 3. Fix the evaluation session date and set the authentication window for it (`docs/deployment.md`, "Evaluation day checklist").
 4. ~~Run the 10-student pilot and compute KR-20 before the main administration.~~ Cancelled (author decision 2026-11-25): no pilot; KR-20 and alpha come from the study sample.
 

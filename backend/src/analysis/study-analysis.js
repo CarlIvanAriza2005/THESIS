@@ -134,9 +134,10 @@ function questionnaires(rows, map) {
       unmappedItems: map ? items.map(i => i.item).filter(i => !mapByItem.has(i)) : null,
     };
   }
-  // Cronbach's alpha from the study sample (author decision 2026-11-25: no pilot group), per
-  // questionnaire (A = student, B = expert) and dimension, over that questionnaire's respondents
-  // and the items they answered; the two questionnaires share dimension names but not items.
+  // Cronbach's alpha from the study sample (author decision 2026-11-25: no pilot group), for the
+  // student questionnaire only (A items), per dimension, over the student respondents and the items
+  // they answered. The expert questionnaire (three IT experts; author decision 2026-11-25) is
+  // reported with weighted means only.
   let reliability = null;
   if (map?.length) {
     const answered = new Set(Object.keys(rows[0]).filter(c => /^[AB]\d+$/i.test(c) && rows.some(r => num(r[c]) !== null)).map(c => c.toUpperCase()));
@@ -144,8 +145,8 @@ function questionnaires(rows, map) {
     const groups = new Map();
     for (const m of map) {
       const item = m.item.toUpperCase();
-      if (!answered.has(item)) continue;
-      const form = item.startsWith('A') ? 'student' : 'expert', key = `${form}\u0000${m.dimension}`;
+      if (!answered.has(item) || !item.startsWith('A')) continue;
+      const form = 'student', key = `${form}\u0000${m.dimension}`;
       if (!groups.has(key)) groups.set(key, { form, dimension: m.dimension, items: [] });
       groups.get(key).items.push(column(item));
     }
@@ -157,7 +158,7 @@ function questionnaires(rows, map) {
         alpha, interpretation: alpha === null ? 'not computable' : S.reliabilityLabel(alpha) };
     });
   }
-  return { byForm, reliability, mapProvided: Boolean(map?.length), problems };
+  return { byForm, reliability, reliabilityScope: 'student questionnaire only; expert questionnaire: weighted means only', mapProvided: Boolean(map?.length), problems };
 }
 
 // Rule 9: AI Output Quality per round (one rater; no agreement statistic).

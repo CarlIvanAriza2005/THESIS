@@ -93,11 +93,11 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
       distinctExercises: Math.round(practiceAttempts * (0.55 + rand() * 0.25)), testAccount });
   }
 
-  // Questionnaires: 30 student responses (A1-A30) and 5 expert responses (B1-B60).
+  // Questionnaires: 30 student responses (A1-A30) and 3 expert responses (B1-B60).
   const respond = (form, prefix, items, lean) => ({ respondent: `${form}-${hex(4)}`, form,
     ...Object.fromEntries(Array.from({ length: items }, (_, i) => [`${prefix}${i + 1}`, likert(4.25 + lean + (i % 7 === 3 ? -0.5 : 0))])) });
   const questionnaire = [...Array.from({ length: 30 }, () => respond('student', 'A', 30, normal(0, 0.3))),
-    ...Array.from({ length: 5 }, () => respond('expert', 'B', 60, normal(0.1, 0.2)))];
+    ...Array.from({ length: 3 }, () => respond('expert', 'B', 60, normal(0.1, 0.2)))];
   const sub = (prefix, start, names, dimension) => names.flatMap((name, k) => Array.from({ length: 5 }, (_, i) =>
     ({ item: `${prefix}${start + 5 * k + i}`, subcharacteristic: name, dimension })));
   const questionnaireMap = [

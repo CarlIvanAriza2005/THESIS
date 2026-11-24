@@ -153,107 +153,102 @@ Final scores: 28 mean of two raters, 2 third-rater resolution; 1 submission(s) i
 | A29 | 30 | 4.20 | Agree | Acceptable |
 | A30 | 30 | 4.20 | Agree | Acceptable |
 
-### Expert respondents (n = 5)
+### Expert respondents (n = 3)
 
 | Dimension | Responses | Weighted mean | Verbal interpretation | Qualitative description |
 | --- | --- | --- | --- | --- |
-| Functional Suitability | 75 | 4.20 | Agree | Acceptable |
-| Performance Efficiency | 50 | 4.04 | Agree | Acceptable |
-| Usability | 75 | 4.07 | Agree | Acceptable |
-| Security | 50 | 4.24 | Strongly Agree | Highly Acceptable |
-| AI Feature Quality | 50 | 4.08 | Agree | Acceptable |
+| Functional Suitability | 45 | 4.31 | Strongly Agree | Highly Acceptable |
+| Performance Efficiency | 30 | 4.13 | Agree | Acceptable |
+| Usability | 45 | 4.16 | Agree | Acceptable |
+| Security | 30 | 4.23 | Strongly Agree | Highly Acceptable |
+| AI Feature Quality | 30 | 4.03 | Agree | Acceptable |
 
 | Sub-characteristic | Responses | Weighted mean | Verbal interpretation | Qualitative description |
 | --- | --- | --- | --- | --- |
-| Functional completeness | 25 | 4.16 | Agree | Acceptable |
-| Functional correctness | 25 | 4.28 | Strongly Agree | Highly Acceptable |
-| Functional appropriateness | 25 | 4.16 | Agree | Acceptable |
-| Time behaviour | 25 | 3.96 | Agree | Acceptable |
-| Resource utilization | 25 | 4.12 | Agree | Acceptable |
-| Learnability | 25 | 4.16 | Agree | Acceptable |
-| Operability | 25 | 3.80 | Agree | Acceptable |
-| User interface aesthetics | 25 | 4.24 | Strongly Agree | Highly Acceptable |
-| Confidentiality | 25 | 4.28 | Strongly Agree | Highly Acceptable |
-| Integrity | 25 | 4.20 | Agree | Acceptable |
-| AI feedback accuracy | 25 | 4.20 | Agree | Acceptable |
-| AI exercise correctness and variety | 25 | 3.96 | Agree | Acceptable |
+| Functional completeness | 15 | 4.33 | Strongly Agree | Highly Acceptable |
+| Functional correctness | 15 | 4.40 | Strongly Agree | Highly Acceptable |
+| Functional appropriateness | 15 | 4.20 | Agree | Acceptable |
+| Time behaviour | 15 | 4.00 | Agree | Acceptable |
+| Resource utilization | 15 | 4.27 | Strongly Agree | Highly Acceptable |
+| Learnability | 15 | 4.13 | Agree | Acceptable |
+| Operability | 15 | 4.00 | Agree | Acceptable |
+| User interface aesthetics | 15 | 4.33 | Strongly Agree | Highly Acceptable |
+| Confidentiality | 15 | 4.33 | Strongly Agree | Highly Acceptable |
+| Integrity | 15 | 4.13 | Agree | Acceptable |
+| AI feedback accuracy | 15 | 4.07 | Agree | Acceptable |
+| AI exercise correctness and variety | 15 | 4.00 | Agree | Acceptable |
 
 | Item | n | Weighted mean | Verbal interpretation | Qualitative description |
 | --- | --- | --- | --- | --- |
-| B1 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B2 | 5 | 4.00 | Agree | Acceptable |
-| B3 | 5 | 4.20 | Agree | Acceptable |
-| B4 | 5 | 3.80 | Agree | Acceptable |
-| B5 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B6 | 5 | 4.20 | Agree | Acceptable |
-| B7 | 5 | 4.20 | Agree | Acceptable |
-| B8 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B9 | 5 | 4.20 | Agree | Acceptable |
-| B10 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B11 | 5 | 4.00 | Agree | Acceptable |
-| B12 | 5 | 4.80 | Strongly Agree | Highly Acceptable |
-| B13 | 5 | 4.20 | Agree | Acceptable |
-| B14 | 5 | 3.60 | Agree | Acceptable |
-| B15 | 5 | 4.20 | Agree | Acceptable |
-| B16 | 5 | 4.00 | Agree | Acceptable |
-| B17 | 5 | 4.00 | Agree | Acceptable |
-| B18 | 5 | 3.60 | Agree | Acceptable |
-| B19 | 5 | 4.00 | Agree | Acceptable |
-| B20 | 5 | 4.20 | Agree | Acceptable |
-| B21 | 5 | 3.80 | Agree | Acceptable |
-| B22 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B23 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B24 | 5 | 4.00 | Agree | Acceptable |
-| B25 | 5 | 4.00 | Agree | Acceptable |
-| B26 | 5 | 4.20 | Agree | Acceptable |
-| B27 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B28 | 5 | 4.00 | Agree | Acceptable |
-| B29 | 5 | 4.00 | Agree | Acceptable |
-| B30 | 5 | 4.20 | Agree | Acceptable |
-| B31 | 5 | 4.00 | Agree | Acceptable |
-| B32 | 5 | 3.20 | Moderately Agree | Moderately Acceptable |
-| B33 | 5 | 3.60 | Agree | Acceptable |
-| B34 | 5 | 4.00 | Agree | Acceptable |
-| B35 | 5 | 4.20 | Agree | Acceptable |
-| B36 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B37 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B38 | 5 | 4.00 | Agree | Acceptable |
-| B39 | 5 | 4.00 | Agree | Acceptable |
-| B40 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B41 | 5 | 5.00 | Strongly Agree | Highly Acceptable |
-| B42 | 5 | 4.00 | Agree | Acceptable |
-| B43 | 5 | 3.80 | Agree | Acceptable |
-| B44 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B45 | 5 | 4.20 | Agree | Acceptable |
-| B46 | 5 | 4.20 | Agree | Acceptable |
-| B47 | 5 | 4.20 | Agree | Acceptable |
-| B48 | 5 | 4.00 | Agree | Acceptable |
-| B49 | 5 | 4.20 | Agree | Acceptable |
-| B50 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B51 | 5 | 4.60 | Strongly Agree | Highly Acceptable |
-| B52 | 5 | 4.20 | Agree | Acceptable |
-| B53 | 5 | 3.80 | Agree | Acceptable |
-| B54 | 5 | 4.20 | Agree | Acceptable |
-| B55 | 5 | 4.20 | Agree | Acceptable |
-| B56 | 5 | 4.20 | Agree | Acceptable |
-| B57 | 5 | 4.40 | Strongly Agree | Highly Acceptable |
-| B58 | 5 | 4.00 | Agree | Acceptable |
-| B59 | 5 | 4.20 | Agree | Acceptable |
-| B60 | 5 | 3.00 | Moderately Agree | Moderately Acceptable |
+| B1 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B2 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B3 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B4 | 3 | 3.67 | Agree | Acceptable |
+| B5 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B6 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B7 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B8 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B9 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B10 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B11 | 3 | 4.00 | Agree | Acceptable |
+| B12 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B13 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B14 | 3 | 3.67 | Agree | Acceptable |
+| B15 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B16 | 3 | 4.00 | Agree | Acceptable |
+| B17 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B18 | 3 | 3.67 | Agree | Acceptable |
+| B19 | 3 | 4.00 | Agree | Acceptable |
+| B20 | 3 | 4.00 | Agree | Acceptable |
+| B21 | 3 | 4.00 | Agree | Acceptable |
+| B22 | 3 | 5.00 | Strongly Agree | Highly Acceptable |
+| B23 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B24 | 3 | 4.00 | Agree | Acceptable |
+| B25 | 3 | 4.00 | Agree | Acceptable |
+| B26 | 3 | 4.00 | Agree | Acceptable |
+| B27 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B28 | 3 | 4.00 | Agree | Acceptable |
+| B29 | 3 | 4.00 | Agree | Acceptable |
+| B30 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B31 | 3 | 4.00 | Agree | Acceptable |
+| B32 | 3 | 3.67 | Agree | Acceptable |
+| B33 | 3 | 3.67 | Agree | Acceptable |
+| B34 | 3 | 4.00 | Agree | Acceptable |
+| B35 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B36 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B37 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B38 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B39 | 3 | 4.00 | Agree | Acceptable |
+| B40 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B41 | 3 | 5.00 | Strongly Agree | Highly Acceptable |
+| B42 | 3 | 4.00 | Agree | Acceptable |
+| B43 | 3 | 3.67 | Agree | Acceptable |
+| B44 | 3 | 5.00 | Strongly Agree | Highly Acceptable |
+| B45 | 3 | 4.00 | Agree | Acceptable |
+| B46 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B47 | 3 | 4.00 | Agree | Acceptable |
+| B48 | 3 | 4.00 | Agree | Acceptable |
+| B49 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B50 | 3 | 4.00 | Agree | Acceptable |
+| B51 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B52 | 3 | 4.00 | Agree | Acceptable |
+| B53 | 3 | 3.33 | Moderately Agree | Moderately Acceptable |
+| B54 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B55 | 3 | 4.00 | Agree | Acceptable |
+| B56 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B57 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B58 | 3 | 4.00 | Agree | Acceptable |
+| B59 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B60 | 3 | 3.00 | Moderately Agree | Moderately Acceptable |
 
-### Reliability (study sample, Cronbach's alpha per dimension)
+### Reliability (student questionnaire, study sample, Cronbach's alpha per dimension)
 
 | Questionnaire | Dimension | Items | Complete responses | Alpha | Interpretation |
 | --- | --- | --- | --- | --- | --- |
 | Student | Functional Suitability | 15 | 30 | 0.708 | acceptable |
 | Student | Usability | 15 | 30 | 0.732 | acceptable |
-| Expert | Functional Suitability | 15 | 5 | 0.596 | below 0.70 |
-| Expert | Performance Efficiency | 10 | 5 | 0.632 | below 0.70 |
-| Expert | Usability | 15 | 5 | -0.351 | below 0.70 |
-| Expert | Security | 10 | 5 | -2.393 | below 0.70 |
-| Expert | AI Feature Quality | 10 | 5 | 0.273 | below 0.70 |
 
-Alpha uses the study respondents' complete responses (listwise) for each questionnaire. 0.70 acceptable, 0.80 good.
+Alpha uses the student respondents' complete responses (listwise). 0.70 acceptable, 0.80 good. The expert questionnaire (three IT experts) is reported with weighted means only.
 
 ## 4.10 AI Output Quality
 
@@ -263,31 +258,31 @@ One rater (the thesis adviser): no kappa. Each criterion and the overall AOQS mu
 
 | Criterion | Ratings | Mean | Interpretation (Table 3-9) | Reaches 4.00 |
 | --- | --- | --- | --- | --- |
-| Clarity | 60 | 4.38 | Strongly Agree (Highly Acceptable) | yes |
-| Accuracy | 60 | 4.55 | Strongly Agree (Highly Acceptable) | yes |
-| Relevance | 60 | 4.55 | Strongly Agree (Highly Acceptable) | yes |
-| Variety | 30 | 4.17 | Agree (Acceptable) | yes |
-| **AOQS** | 210 | 4.45 | Strongly Agree (Highly Acceptable) | yes |
+| Clarity | 60 | 4.32 | Strongly Agree (Highly Acceptable) | yes |
+| Accuracy | 60 | 4.50 | Strongly Agree (Highly Acceptable) | yes |
+| Relevance | 60 | 4.27 | Strongly Agree (Highly Acceptable) | yes |
+| Variety | 30 | 3.93 | Agree (Acceptable) | no |
+| **AOQS** | 210 | 4.30 | Strongly Agree (Highly Acceptable) | yes |
 
-**Accepted.**
+**Not accepted.** Below 4.00: variety.
 
 | Fallback explanations (comparison) | Ratings | Mean |
 | --- | --- | --- |
-| Clarity | 10 | 4.50 |
-| Accuracy | 10 | 4.60 |
-| Relevance | 10 | 4.20 |
+| Clarity | 10 | 4.00 |
+| Accuracy | 10 | 4.30 |
+| Relevance | 10 | 4.50 |
 
 ### Round: audit (30 AI outputs)
 
 | Criterion | Ratings | Mean | Interpretation (Table 3-9) | Reaches 4.00 |
 | --- | --- | --- | --- | --- |
-| Clarity | 30 | 4.47 | Strongly Agree (Highly Acceptable) | yes |
-| Accuracy | 30 | 4.23 | Strongly Agree (Highly Acceptable) | yes |
-| Relevance | 30 | 4.23 | Strongly Agree (Highly Acceptable) | yes |
-| Variety | 10 | 4.20 | Agree (Acceptable) | yes |
-| **AOQS** | 100 | 4.30 | Strongly Agree (Highly Acceptable) | yes |
+| Clarity | 30 | 4.50 | Strongly Agree (Highly Acceptable) | yes |
+| Accuracy | 30 | 4.43 | Strongly Agree (Highly Acceptable) | yes |
+| Relevance | 30 | 4.53 | Strongly Agree (Highly Acceptable) | yes |
+| Variety | 10 | 3.90 | Agree (Acceptable) | no |
+| **AOQS** | 100 | 4.43 | Strongly Agree (Highly Acceptable) | yes |
 
-**Accepted.**
+**Not accepted.** Below 4.00: variety.
 
 ## 4.11 Diagnostic error log and practice
 
