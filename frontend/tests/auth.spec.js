@@ -1,10 +1,11 @@
 import {test,expect} from '@playwright/test';
+import {TEST_EMAIL_PREFIX} from './support/pretest.js';
 import {randomUUID} from 'node:crypto';
 import {mkdirSync} from 'node:fs';
 const screenshots='../docs/frontend-phase1';
 mkdirSync(screenshots,{recursive:true});
 test('real API: register, login, protected page, bearer request, expiry, logout',async({page})=>{
- const email=`phase1-${randomUUID()}@example.test`;
+ const email=`${TEST_EMAIL_PREFIX}phase1-${randomUUID()}@example.test`;
  const password=`Test-${randomUUID()}`;
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/app');await expect(page).toHaveURL(/login/);
@@ -25,10 +26,11 @@ test('real API: register, login, protected page, bearer request, expiry, logout'
  await expect(page.getByTestId('greeting')).toHaveText('Welcome back, Phase!');   // first name only
  await page.screenshot({path:`${screenshots}/workspace.png`,fullPage:true});
  await page.reload();await expect(page).toHaveURL(/app/);
- // A real protected endpoint with a nonexistent ID should return 404, not 401.
+ // A real protected endpoint answers with something other than 401: the bearer token is accepted. A fresh
+ // account has no pre-test yet, so the practice lock answers 409 PRETEST_REQUIRED.
  const endpoint=page.waitForResponse(r=>r.url().includes('/diagnostics'));
  await page.evaluate(async()=>{const {assessmentApi}=await import('/src/api/client.js');try{await assessmentApi.diagnostics('00000000-0000-4000-8000-000000000001');}catch{}});
- const authorized=await endpoint;expect(authorized.status()).toBe(404);
+ const authorized=await endpoint;expect(authorized.status()).toBe(409);expect((await authorized.json()).error.code).toBe('PRETEST_REQUIRED');
  expect((await authorized.request().allHeaders()).authorization).toMatch(/^Bearer /);
  // Sign out lives on the Profile page.
  await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Profile',exact:true}).click();
@@ -58,5 +60,5 @@ test('real API: register, login, protected page, bearer request, expiry, logout'
  await page.setViewportSize({width:390,height:844});await page.screenshot({path:`${screenshots}/mobile-login.png`,fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(errors).toEqual([]);
- console.log('Verified real registration 201, login 200, authenticated diagnostics 404, persisted session, timer expiry, and backend 401 redirect.');
+ console.log('Verified real registration 201, login 200, authenticated diagnostics 409 PRETEST_REQUIRED (not 401), persisted session, timer expiry, and backend 401 redirect.');
 });

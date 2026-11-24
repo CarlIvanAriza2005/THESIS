@@ -1,13 +1,15 @@
 import {test,expect} from '@playwright/test';
+import {submitPretest,TEST_EMAIL_PREFIX} from './support/pretest.js';
 import {randomUUID} from 'node:crypto';
 import {mkdirSync,writeFileSync} from 'node:fs';
 const directory='../docs/frontend-phase2';
 mkdirSync(directory,{recursive:true});
 test('seeded exercise to real violation and real AI feedback',async({page,context})=>{
  test.skip(process.env.RUN_LIVE_AI_TESTS !== '1', 'Opt in to the paid real-model browser test.');
- const email=`phase2-${randomUUID()}@example.test`,password=`Test-${randomUUID()}`;
+ const email=`${TEST_EMAIL_PREFIX}phase2-${randomUUID()}@example.test`,password=`Test-${randomUUID()}`;
  // Registration requires Full name and Confirm password, then signs the new account in.
  await page.goto('/register');await page.getByLabel('Full name').fill('Spec Student');await page.getByLabel('Email address').fill(email);await page.getByLabel('Password',{exact:true}).fill(password);await page.getByLabel('Confirm password').fill(password);await page.getByRole('button',{name:'Create account'}).click();await expect(page).toHaveURL(/app/);
+ await submitPretest(page);   // practice opens after the pre-test
  const exercises=await page.evaluate(async()=>{const {assessmentApi}=await import('/src/api/client.js');return (await assessmentApi.exercises()).exercises;});
  const exercise=exercises.find(e=>e.targetConnective==='negation'&&e.difficultyLevel===1&&e.intermediateSteps.length===0);
  expect(exercise).toBeTruthy();

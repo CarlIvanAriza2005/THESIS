@@ -2,7 +2,9 @@ import {test,expect} from '@playwright/test';
 const root='http://127.0.0.1:5174';
 // Tokens carry the student ID as subject, as the server issues them.
 const STUDENT_A='30000000-0000-4000-8000-00000000000a',STUDENT_B='30000000-0000-4000-8000-00000000000b';
-const tokenFor=(sub,seconds=900)=>`test.${Buffer.from(JSON.stringify({sub,exp:Math.floor(Date.now()/1000)+seconds,iat:Math.floor(Date.now()/1000)})).toString('base64url')}.test`;
+// jti makes every issued token distinct: a renewal in the same second must still be a new token.
+let issued=0;
+const tokenFor=(sub,seconds=900)=>`test.${Buffer.from(JSON.stringify({sub,exp:Math.floor(Date.now()/1000)+seconds,iat:Math.floor(Date.now()/1000),jti:++issued})).toString('base64url')}.test`;
 const exercise={exerciseId:'exercise-demo',targetConnective:'conjunction',difficultyLevel:2,formulaTex:String.raw`p \land \neg q`,variableAssignment:{p:true,q:true},intermediateSteps:[{operationPath:'/right',formulaTex:String.raw`\neg q`}]};
 
 test('renewing keeps practice drafts and the page mounted; another student never inherits them',async({page})=>{

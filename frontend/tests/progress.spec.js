@@ -1,12 +1,14 @@
 import {test,expect} from '@playwright/test';
+import {submitPretest,TEST_EMAIL_PREFIX} from './support/pretest.js';
 import {randomUUID} from 'node:crypto';
 import {mkdirSync,writeFileSync} from 'node:fs';
 const directory='../docs/frontend-phase3';
 mkdirSync(directory,{recursive:true});
 test('real account dashboard: mastered, in progress, untouched, navigation and mobile',async({page,context})=>{
- const email=`phase3-${randomUUID()}@example.test`,password=`Test-${randomUUID()}`;
+ const email=`${TEST_EMAIL_PREFIX}phase3-${randomUUID()}@example.test`,password=`Test-${randomUUID()}`;
  // Registration requires Full name and Confirm password, then signs the new account in.
  await page.goto('/register');await page.getByLabel('Full name').fill('Spec Student');await page.getByLabel('Email address').fill(email);await page.getByLabel('Password',{exact:true}).fill(password);await page.getByLabel('Confirm password').fill(password);await page.getByRole('button',{name:'Create account'}).click();await expect(page).toHaveURL(/app/);
+ await submitPretest(page);   // practice opens after the pre-test
  // Real assessment submissions through the same client; no DB state fabrication or AI calls.
  const progress=await page.evaluate(async()=>{
   const {assessmentApi}=await import('/src/api/client.js');const catalog=(await assessmentApi.exercises()).exercises;
