@@ -9,3 +9,14 @@
   .symbol-sheet { padding: 0; max-width: none; }
   body { background: #fff; }
 }
+
+/* Practice exercise screen (2026-11-25): value chips, symbol names, large answer buttons, demo notes. */
+.value-chip{border-radius:9999px;padding:.4rem 1rem;font-weight:600;font-size:.95rem;border:1px solid}
+.value-chip.is-true{background:#dcfce7;color:#14532d;border-color:#86efac}
+.value-chip.is-false{background:#fee2e2;color:#7f1d1d;border-color:#fca5a5}
+.symbol-legend{display:block;margin-top:.5rem;font-size:.8rem;color:#57534e}
+.symbol-name{display:inline-block;margin:0 .3rem;padding:0 .4rem;border-radius:.375rem;background:#f5f5f4;cursor:help}
+[data-symbol]{cursor:help}
+.step-question{font-size:1.1rem;font-weight:600}
+.answer-options.large .answer-choice{min-height:4rem;min-width:9rem;font-size:1.25rem;justify-content:center}
+.demo-note{margin:.75rem 0;padding:.6rem .9rem;border-left:4px solid #f59e0b;background:#fffbeb;font-size:.9rem;color:#78350f}

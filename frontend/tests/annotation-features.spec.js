@@ -28,6 +28,7 @@ async function open(page,{aboutResponse,recommendations}){
   });
   await page.goto(`${root}/exercises/exercise-demo`);
   await page.locator('input[name="/operand"][value="true"]').check({force:true});
+  await page.getByRole('button',{name:'Next step'}).click();   // steps come one at a time
   await page.locator('input[name="final"][value="true"]').check({force:true});
   await page.getByRole('button',{name:'Check answer'}).click();
   await expect(page.getByTestId('explanation')).toHaveText(explanation);

@@ -26,7 +26,7 @@ const snapshot = async () => ({
   progress: (await pool.query('SELECT * FROM student_connective_progress ORDER BY connective_type')).rows,
 });
 const blocked = () => [
-  ['GET', '/exercises'], ['GET', `/exercises/${practiceId}`], ['GET', '/exercises/lessons'],
+  ['GET', '/exercises'], ['GET', `/exercises/${practiceId}`], ['GET', '/exercises/lessons'], ['GET', '/exercises/demo'],
   ['POST', `/exercises/${practiceId}/attempts`, { response: { finalValue: 'false', intermediateValues: [] } }],
   ['GET', `/attempts/${legacyAttempt}/diagnostics`], ['GET', `/attempts/${legacyAttempt}/about-formula`],
   ['GET', `/attempts/${legacyAttempt}/practice-recommendations`], ['POST', `/attempts/${legacyAttempt}/explanation`, {}],
@@ -106,6 +106,9 @@ test('after submitting the pre-test every practice endpoint opens', async () => 
     assert.ok(r.status < 500, `${method} ${path}: ${r.status}`);
   }
   assert.equal((await request('GET', `/attempts/${attempt.body.attemptId}/diagnostics`)).status, 200);
+  const demo = await request('GET', '/exercises/demo');
+  assert.equal(demo.status, 200);
+  assert.equal(demo.body.recorded, false);
   const lessons = await request('GET', '/exercises/lessons');
   assert.equal(lessons.status, 200);
   assert.deepEqual(lessons.body.cards.map(c => c.operation), ['negation', 'conjunction', 'disjunction', 'implication', 'biconditional']);

@@ -181,3 +181,36 @@ The guide, symbol sheet, lesson cards, landing "What is this?" section and dashb
 | `HOME_ABOUT.flow` (no question counts: the public page cannot read the published set) | Pre-test: Questions that record where you start. No feedback during the test. / Post-test: The same kind of questions again, to record where you finish. | landing page | pending |
 
 Removed from the landing page (before the pre-test): "'If it rains, the ground is wet' is an implication: it is false only when it rains and the ground stays dry."
+
+## Practice exercise screen (added 2026-11-25)
+
+| Key | Text | Shown on | Review |
+|---|---|---|---|
+| `symbolTooltip` | {symbol} ({name}), e.g. "∧ (and)", "→ (if … then)" | tooltip on every symbol in a formula, and the symbol list under it | pending |
+| `EXERCISE_SCREEN.symbolsLabel` | Symbols in this formula: | practice exercise | pending |
+| `EXERCISE_SCREEN.valueText` | TRUE / FALSE (green / red chips: "p = TRUE") | practice exercise | pending |
+| `EXERCISE_SCREEN.stepOf` + `stepQuestion` / `finalQuestion` | Step {i} of {n}: what is the value of {part}? / Step {n} of {n}: final answer: what is the value of the whole statement? | practice exercise | pending |
+| `EXERCISE_SCREEN.previous` / `next` | Previous step / Next step | practice exercise | pending |
+| `EXERCISE_SCREEN.trueLabel` / `falseLabel` / `shortcutHint` | True / False / Choose True or False, or press T or F. | practice exercise | pending |
+| `EXERCISE_SCREEN.answerEveryStep` | Answer every step first. The first unanswered step is shown. | practice exercise | pending |
+| `EXERCISE_SCREEN.check` / `checking` / `again` / `draftNote` | Check answer / Checking your answer... / Submit another attempt / Selections are kept while you navigate this session. They are not submitted until you check your answer. | practice exercise (moved, unchanged) | pending |
+| `EXERCISE_SCREEN.wrongStep` / `wrongFinal` / `correctValue` | Step {i} was not right: {part} / Your final answer was not right. / The correct value is TRUE/FALSE. | feedback after a wrong answer | pending |
+| `EXERCISE_SCREEN.nextExercise` | Next exercise | feedback | pending |
+| `GLOSSARY.*` | Notation guide / Symbols and how to read them / What each one means / Back to my exercise / Back to my test | glossary (tests: symbols and readings only; practice: plus meanings from the server's lesson cards) | pending |
+| `DEMO_TEXT.link` / `title` / `notSaved` | New here? Try a guided example / Guided example / This is a demo: nothing here is saved or counted. | Learn page, practice exercise, demo | pending |
+| `DEMO_TEXT.fields.formula` | This is the statement to work out. Hover over a symbol to see its name; the names are also listed under the formula. | demo | pending |
+| `DEMO_TEXT.fields.values` | These are the values of p, q and r for this question: green means TRUE, red means FALSE. | demo | pending |
+| `DEMO_TEXT.fields.steps` | Steps come one at a time. The highlighted part of the formula is what the current step asks about. Use the previous and next buttons to move between steps. | demo | pending |
+| `DEMO_TEXT.fields.buttons` | Choose True or False for the step, or press T or F. | demo | pending |
+| `DEMO_TEXT.fields.check` | When every step is answered, check your answer. In a real exercise your answer is saved and counted; in this demo it is not. | demo | pending |
+| `DEMO_TEXT.fields.feedback` | If something is not right, you see which step, the correct value and an explanation, then a button to the next exercise. | demo | pending |
+| `DEMO_TEXT.correct` / `finish` | Correct. In a real exercise you would now see your progress and the next exercise. / Start practicing | demo | pending |
+
+Server-side demo content (`backend/src/content/practice-demo.js`, served only by `GET /exercises/demo` behind the practice lock because it states rules): the exercise (p → q) ∧ r with p = TRUE, q = FALSE, r = TRUE (the guide's worked example; it matches no test item), and these explanations:
+
+| Step | Text | Review |
+|---|---|---|
+| Step 1 (p → q) | Here p is true and q is false. An "if … then" statement is false only when the "if" part is true and the "then" part is false, so p → q is false. | pending |
+| Final answer | The ∧ joins the value from step 1 (false) with r (true). An "and" statement is true only when both parts are true, so the whole statement is false. | pending |
+
+The old practice glossary text ("And: true only when both statements are true", and so on) is gone from the site code; the practice glossary now shows each operation's meaning from the lesson cards (listed above under Lesson cards).

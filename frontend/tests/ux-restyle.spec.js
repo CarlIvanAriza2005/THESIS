@@ -33,18 +33,21 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   await expect(page.getByTestId('exercise-formula')).toBeVisible();
   await expect(page.getByText('· Standard',{exact:false})).toBeVisible();
   await expect(page.locator('.session-warning')).toBeVisible();
+  // Steps come one at a time; T/F answer the current step.
   await page.keyboard.press('t');
   await expect(page.locator('input[name="/right"][value="true"]')).toBeChecked();
+  await page.getByRole('button',{name:'Next step'}).click();
   await page.keyboard.press('f');
   await expect(page.locator('input[name="final"][value="false"]')).toBeChecked();
   await page.getByRole('button',{name:'Open notation glossary'}).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('dialog').locator('dt')).toHaveCount(5);
+  await expect(page.getByRole('dialog').getByTestId('operations-table').locator('tbody tr')).toHaveCount(5);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await page.getByRole('link',{name:'Progress',exact:true}).click();
   await page.goBack();
   await expect(page.locator('input[name="/right"][value="true"]')).toBeChecked();
+  await page.getByRole('button',{name:'Next step'}).click();
   await expect(page.locator('input[name="final"][value="false"]')).toBeChecked();
   await page.screenshot({path:`${folder}/exercise.png`,fullPage:true});
   await page.getByRole('button',{name:'Renew session',exact:true}).click();
@@ -52,7 +55,7 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   await page.getByRole('dialog').getByRole('button',{name:'Renew session'}).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await expect(page.locator('.session-warning')).toHaveCount(0);
-  await expect(page.locator('input[name="/right"][value="true"]')).toBeChecked();
+  await expect(page.locator('input[name="final"][value="false"]')).toBeChecked();   // still on the final step, draft kept
   await page.locator('input[name="final"][value="true"]').check();
   await page.getByRole('button',{name:'Check answer',exact:true}).click();
   await expect(page.getByTestId('explanation')).toBeVisible();
@@ -72,7 +75,8 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   // The navigation calls the exercise library "Learn" (renamed after this spec was written).
   await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Learn',exact:true}).click();
   await page.getByRole('link',{name:/And \(∧\) \/ Standard/}).click();
-  await expect(page.locator('input[name="final"][value="true"]')).not.toBeChecked();
+  await expect(page.getByTestId('step-counter')).toHaveText(/^Step 1 of/);
+  await expect(page.locator('input[name="/right"][value="true"]')).not.toBeChecked();
   await page.screenshot({path:`${folder}/exercise-mobile.png`,fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);

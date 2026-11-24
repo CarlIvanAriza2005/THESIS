@@ -68,6 +68,7 @@ export const assessmentApi = {
   dashboard: () => apiRequest('/dashboard'),
   pretestFocus: () => apiRequest('/tests/focus'),
   lessons: () => apiRequest('/exercises/lessons'),
+  demo: () => apiRequest('/exercises/demo'),
   focusPractice: (operation, mistake) => apiRequest(`/exercises/focus?operation=${encodeURIComponent(operation)}&mistake=${encodeURIComponent(mistake)}`),
   history: () => apiRequest('/progress/history'),
   rateExplanation: (id,rating) => apiRequest(`/attempts/${encodeURIComponent(id)}/explanation/rating`, {body:{rating}}),

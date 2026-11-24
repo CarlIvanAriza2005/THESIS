@@ -289,3 +289,57 @@ export const GUIDE_CARD = Object.freeze({
 });
 // Landing page Section 1: the "if it rains" example as a reading only, with no truth rule.
 export const LANDING_READING = 'For example, "If it rains, then the ground is wet" is read "if p, then q", with p = "It rains" and q = "The ground is wet".';
+
+// ---------------------------------------------------------------------------------------
+// Practice exercise screen (2026-11-25). Labels only; answers and explanations come from the server.
+export const symbolTooltip = operation => `${OPERATIONS[operation].symbol} (${OPERATIONS[operation].name.toLowerCase()})`;
+export const EXERCISE_SCREEN = Object.freeze({
+  heading: 'What does this formula evaluate to?',
+  back: 'Back to exercises',
+  symbolsLabel: 'Symbols in this formula:',
+  valueText: value => (value ? 'TRUE' : 'FALSE'),
+  stepOf: (i, n) => `Step ${i} of ${n}`,
+  stepQuestion: 'what is the value of',
+  finalQuestion: 'final answer: what is the value of the whole statement?',
+  previous: 'Previous step',
+  next: 'Next step',
+  trueLabel: 'True',
+  falseLabel: 'False',
+  shortcutHint: 'Choose True or False, or press T or F.',
+  answerEveryStep: 'Answer every step first. The first unanswered step is shown.',
+  check: 'Check answer',
+  checking: 'Checking your answer...',
+  again: 'Submit another attempt',
+  draftNote: 'Selections are kept while you navigate this session. They are not submitted until you check your answer.',
+  wrongStep: step => `${step} was not right:`,
+  wrongFinal: 'Your final answer was not right.',
+  stepName: i => `Step ${i}`,
+  correctValue: value => `The correct value is ${value ? 'TRUE' : 'FALSE'}.`,
+  nextExercise: 'Next exercise',
+});
+// The glossary: the safe part (symbol, name, reading, code) is shown in tests and the guide; the
+// practice copy adds each operation's meaning from the server's lesson cards (behind the lock).
+export const GLOSSARY = Object.freeze({
+  button: 'Notation guide',
+  buttonLabel: 'Open notation glossary',
+  title: 'Symbols and how to read them',
+  meanings: 'What each one means',
+  closePractice: 'Back to my exercise',
+  closeTest: 'Back to my test',
+});
+// The guided first exercise (a demo): nothing is saved or counted.
+export const DEMO_TEXT = Object.freeze({
+  link: 'New here? Try a guided example',
+  title: 'Guided example',
+  notSaved: 'This is a demo: nothing here is saved or counted.',
+  fields: Object.freeze({
+    formula: 'This is the statement to work out. Hover over a symbol to see its name; the names are also listed under the formula.',
+    values: 'These are the values of p, q and r for this question: green means TRUE, red means FALSE.',
+    steps: 'Steps come one at a time. The highlighted part of the formula is what the current step asks about. Use the previous and next buttons to move between steps.',
+    buttons: 'Choose True or False for the step, or press T or F.',
+    check: 'When every step is answered, check your answer. In a real exercise your answer is saved and counted; in this demo it is not.',
+    feedback: 'If something is not right, you see which step, the correct value and an explanation, then a button to the next exercise.',
+  }),
+  correct: 'Correct. In a real exercise you would now see your progress and the next exercise.',
+  finish: 'Start practicing',
+});

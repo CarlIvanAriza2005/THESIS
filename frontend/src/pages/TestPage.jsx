@@ -5,7 +5,8 @@ import {useAuth} from '../context/AuthContext.jsx';
 import SessionTimer from '../components/SessionTimer.jsx';
 import {studentKey,testAnswerStore} from '../api/test-answer-store.js';
 import {PretestFocus} from '../components/FocusAreas.jsx';
-import {STEP_NOTES,TEST_RESULTS,TESTS} from '../content/learning-content.js';
+import {STEP_NOTES,TEST_RESULTS,TESTS,GLOSSARY} from '../content/learning-content.js';
+import SymbolGlossary from '../components/SymbolGlossary.jsx';
 import GuideContent from '../components/GuideContent.jsx';
 
 function TestShell({children}) {const {logout}=useAuth();return <div className="min-h-screen bg-[#f7f8f3]"><header className="practice-header"><Link to="/tests" className="brand">Logic Lab · Test</Link><SessionTimer/><button type="button" onClick={logout}>Sign out</button></header><main className="mx-auto max-w-3xl px-6 py-10">{children}</main></div>;}
@@ -33,7 +34,7 @@ export default function TestPage({results=false}) {
   const choice=(key,label)=><fieldset key={key} className="answer-group"><legend>{label}</legend><div className="answer-options">{['true','false'].map(value=><label className={`answer-choice ${answers[key]===value?'is-selected':''}`} key={value}><input type="radio" name={key} value={value} required checked={answers[key]===value} onChange={()=>setAnswers(previous=>({...previous,[key]:value}))}/><span>{value==='true'?'True':'False'}</span></label>)}</div></fieldset>;
   return <TestShell><h1 className="font-serif text-4xl">{results?'Test results':sessionId?'Test in progress':TESTS.title}</h1>
     {sessionId&&!results&&<p className="notice mt-6" data-testid="test-in-progress-notice">You are taking a test — feedback will not be shown until you finish. Answer every question, then submit the complete test. Test answers do not change your practice progress.</p>}
-    {sessionId&&!results&&<p className="mt-4 text-sm text-stone-600" data-testid="test-step-note">{STEP_NOTES.test}</p>}
+    {sessionId&&!results&&<p className="mt-4 text-sm text-stone-600" data-testid="test-step-note">{STEP_NOTES.test}</p>}{sessionId&&!results&&<div className="mt-3"><SymbolGlossary closeLabel={GLOSSARY.closeTest}/></div>}
     {error&&<p role="alert" className="error">{error}</p>}{!data&&!error&&<p role="status" className="mt-6">Loading test…</p>}
     {data&&results&&data.status==='submitted'&&typeof data.correct==='number'&&<section className="mt-8 rounded-xl border bg-white p-8"><p data-testid="results-kind">{TESTS.kind[data.kind]??data.kind}</p><h2 className="mt-5 text-3xl font-semibold">{data.correct} / {data.total} correct</h2><p className="mt-4">{TEST_RESULTS.submitted}</p>{data.kind==='posttest'&&<Link className="primary" to={`/cta/${sessionId}`}>Continue to CTA tasks</Link>}<Link className="primary" to="/tests">Return to tests</Link><Link className="mt-5 block underline" to="/app">Return to practice home</Link></section>}
     {data&&results&&data.status==='submitted'&&data.kind==='pretest'&&<PretestFocus/>}

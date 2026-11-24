@@ -16,6 +16,7 @@ import ProfilePage from '../pages/ProfilePage.jsx';
 import ConsentPage from '../pages/ConsentPage.jsx';
 import GuidePage from '../pages/GuidePage.jsx';
 import SymbolSheetPage from '../pages/SymbolSheetPage.jsx';
+import DemoPage from '../pages/DemoPage.jsx';
 import {ConsentStatusMessage, ResearchConsentProvider, useResearchConsent} from '../context/ResearchConsentContext.jsx';
 
 function Protected({children, requireConsent = true}) {
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/" element={<LandingPage/>}/>
         <Route path="/symbols" element={<SymbolSheetPage/>}/>
         <Route path="/guide" element={<Protected><GuidePage/></Protected>}/>
+        <Route path="/practice/demo" element={<Protected><DemoPage/></Protected>}/>
         <Route path="/login" element={<AuthPage/>}/>
         <Route path="/register" element={<AuthPage register/>}/>
         <Route path="/app" element={<Protected><HomePage/></Protected>}/>

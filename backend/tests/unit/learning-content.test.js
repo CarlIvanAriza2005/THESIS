@@ -69,3 +69,17 @@ test('the English sentence bank: 20+ distinct simple present-tense statements', 
   assert.ok(sentences.some(s => s.kind === 'everyday') && sentences.some(s => s.kind === 'computing'));
   assert.equal(content.ENGLISH.wording.disjunction, '… or …, or both');
 });
+
+test('the guided demo: correct values from the rule engine, no test-item overlap, rules kept off the public bundle', async () => {
+  const { practiceDemo, PRACTICE_DEMO } = await import('../../src/content/practice-demo.js');
+  const { exerciseView } = await import('../../src/api/routes/exercise.routes.js');
+  const { testItemOverlap } = await import('../../src/domain/logic/test-overlap.js');
+  const { sourceTestItems } = await import('../../src/persistence/protected-test-items.js');
+  const demo = practiceDemo(exerciseView);
+  assert.equal(demo.recorded, false);
+  assert.equal(demo.exercise.exerciseId, 'demo');
+  assert.deepEqual(demo.answers, { '/left': false, final: false });   // p → q with p=T, q=F; then false ∧ r
+  assert.deepEqual(Object.keys(demo.explanations), ['/left', 'final']);
+  assert.equal(testItemOverlap({ formula: PRACTICE_DEMO.formula, variableAssignment: PRACTICE_DEMO.variableAssignment }, sourceTestItems()), null);
+  for (const text of Object.values(demo.explanations)) assert.ok(!frontendSource.includes(text));
+});
