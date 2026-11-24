@@ -27,7 +27,10 @@ test('the post-test is suggested only once all five connectives are mastered', (
   const allMastered = CONNECTIVES.map(c => row(c, { hasAttempts: true, mastered: true }));
   assert.equal(nextAction({ ...base, submittedKinds: ['pretest'], progress: allMastered }).action, 'take-posttest');
   assert.equal(nextAction({ ...base, submittedKinds: ['pretest', 'posttest'], progress: allMastered }).action, 'view-progress');
-  // Without published test sets, practice and progress are the only suggestions.
-  assert.equal(nextAction({ ...base, testKinds: [], progress: allMastered }).action, 'view-progress');
-  assert.equal(nextAction({ ...base, testKinds: [] }).action, 'start-practice');
+  // Practice is locked until a pre-test is submitted, so even without published test sets
+  // the pre-test is the next step; after it, practice and progress are the suggestions.
+  assert.equal(nextAction({ ...base, testKinds: [], progress: allMastered }).action, 'take-pretest');
+  assert.equal(nextAction({ ...base, testKinds: [] }).action, 'take-pretest');
+  assert.equal(nextAction({ ...base, testKinds: [], submittedKinds: ['pretest'] }).action, 'start-practice');
+  assert.equal(nextAction({ ...base, testKinds: [], submittedKinds: ['pretest'], progress: allMastered }).action, 'view-progress');
 });

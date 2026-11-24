@@ -1,4 +1,5 @@
 import { test, before, after } from 'node:test';
+import { submitPretestFor } from '../fixtures/pretest.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
@@ -29,13 +30,7 @@ before(async () => {
     authenticate: (req, _res, next) => { req.auth = { studentId: req.headers['x-student'] }; next(); } }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;
-  // Both students: wrong, wrong, right, wrong (episode opens), then three right (resolves).
-  for (const student of [consented, notConsented]) {
-    for (const value of ['true', 'true', 'false', 'true', 'false', 'false', 'false']) assert.equal((await answer(student, value)).status, 201);
-  }
-  await pool.query('INSERT INTO research_acknowledgments (id, student_id, document_version, document_hash, document_snapshot, research_consent, privacy_acknowledged) VALUES ($1,$2,$3,$4,$5,true,true)',
-    [randomUUID(), consented, 'v1', 'a'.repeat(64), JSON.stringify({ title: 'fixture' })]);
-  // A submitted pretest for the consented student: 1 of 2 correct.
+  // Practice opens after the pre-test. The consented student's pretest: 1 of 2 correct.
   await pool.query('INSERT INTO test_sets VALUES ($1,$2,$3,DEFAULT)', ['export-pre', 'pretest',
     JSON.stringify([{ exerciseId: cx, version: 'v', formula: '(p→q)→p', variableAssignment: { p: false, q: true } }])]);
   const session = randomUUID();
@@ -43,6 +38,13 @@ before(async () => {
     [session, consented, JSON.stringify([{ exerciseId: cx }])]);
   for (const [position, isCorrect] of [[0, true], [1, false]]) await pool.query('INSERT INTO test_responses VALUES ($1,$2,$3,$4,$5,$6)',
     [session, position, cx, JSON.stringify({}), JSON.stringify({ isCorrect }), 'rules-v1']);
+  await submitPretestFor(pool, notConsented);
+  // Both students: wrong, wrong, right, wrong (episode opens), then three right (resolves).
+  for (const student of [consented, notConsented]) {
+    for (const value of ['true', 'true', 'false', 'true', 'false', 'false', 'false']) assert.equal((await answer(student, value)).status, 201);
+  }
+  await pool.query('INSERT INTO research_acknowledgments (id, student_id, document_version, document_hash, document_snapshot, research_consent, privacy_acknowledged) VALUES ($1,$2,$3,$4,$5,true,true)',
+    [randomUUID(), consented, 'v1', 'a'.repeat(64), JSON.stringify({ title: 'fixture' })]);
 });
 after(async () => {
   if (server) await new Promise(resolve => server.close(resolve));

@@ -1,4 +1,5 @@
 ﻿import {test} from 'node:test';
+import { submitPretestFor } from '../fixtures/pretest.js';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {randomUUID} from 'node:crypto';
@@ -12,7 +13,7 @@ test('reserved combination blocks catalog, direct GET/POST, duplicates and stale
  let server;
  try{
  await migrate(pool);const student=randomUUID(),ids=[randomUUID(),randomUUID(),randomUUID()];
- await pool.query('INSERT INTO students(id) VALUES($1)',[student]);
+ await pool.query('INSERT INTO students(id) VALUES($1)',[student]); await submitPretestFor(pool,student);
  for(let i=0;i<3;i++)await pool.query(`INSERT INTO exercises(id,version,formula,variable_assignment,correct_value,target_connective) VALUES($1,'v1',$2,$3,$4,'negation')`,[ids[i],i===1?'!(p)':'¬p',JSON.stringify({p:i!==2}),i===2]);
  const repos=createRepositories(pool);
  await pool.query('INSERT INTO reserved_test_items VALUES($1,$2,$3)',[JSON.stringify(parseFormula('¬p')),JSON.stringify({p:true}),'test']);

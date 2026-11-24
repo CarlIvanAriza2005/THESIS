@@ -69,10 +69,9 @@ test('v2 publication: dry run writes nothing, v1 retired, 25-item sets served, n
     const blocked = await call('/tests/sessions', { testSetId: 'posttest-v2' });
     assert.equal(blocked.status, 409); assert.equal(blocked.body.error?.code ?? blocked.body.code, 'PRETEST_REQUIRED');
     assert.equal((await call('/tests/sessions', { testSetId: 'pretest-v1' })).status, 404);
-    // None of the 30 new tasks reaches practice.
-    const newIds = new Set(written.pretest.slice(10).concat(written.posttest.slice(10)).map(i => i.exerciseId));
-    assert.equal(newIds.size, 30);
-    assert.ok((await call('/exercises')).body.exercises.every(e => !newIds.has(e.exerciseId)));
+    // Practice opens only after the pre-test.
+    const locked = await call('/exercises');
+    assert.equal(locked.status, 409); assert.equal(locked.body.error.code, 'PRETEST_REQUIRED');
     const started = await call('/tests/sessions', { testSetId: 'pretest-v2' });
     assert.equal(started.status, 200);
     assert.equal(started.body.exercises.length, 25);
@@ -85,6 +84,12 @@ test('v2 publication: dry run writes nothing, v1 retired, 25-item sets served, n
     const submitted = await call(`/tests/sessions/${started.body.sessionId}/submit`, { answers });
     assert.equal(submitted.status, 200, JSON.stringify(submitted.body));
     assert.deepEqual((await call(`/tests/sessions/${started.body.sessionId}/results`)).body.correct, 25);
+    // Practice is now open, and none of the 30 new tasks reaches it.
+    const newIds = new Set(written.pretest.slice(10).concat(written.posttest.slice(10)).map(i => i.exerciseId));
+    assert.equal(newIds.size, 30);
+    const practice = await call('/exercises');
+    assert.equal(practice.status, 200);
+    assert.ok(practice.body.exercises.every(e => !newIds.has(e.exerciseId)));
     const after = (await call('/tests/sets')).body;
     assert.deepEqual(after.testSets.map(s => s.id), ['posttest-v2', 'pretest-v2']);
     assert.equal(after.posttestLocked, false);

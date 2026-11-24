@@ -1,4 +1,5 @@
 import { test, before, after } from 'node:test';
+import { submitPretestFor } from '../fixtures/pretest.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
@@ -98,6 +99,7 @@ test('the dashboard greets by name and suggests the next step, even during an ac
 test('mistake review lists wrong answers with stored explanations, hides reserved items, and stays owner-scoped', async () => {
   const student = await account('history@example.test');
   const other = await account('other@example.test');
+  await submitPretestFor(pool, student.id, other.id);   // practice opens after the pre-test
   const attempt = await request(`/exercises/${exerciseId}/attempts`, { token: student.token, body: { response: { finalValue: 'true', intermediateValues: [] } } });
   const explained = await request(`/attempts/${attempt.body.attemptId}/explanation`, { token: student.token, method: 'POST' });
   assert.equal(explained.body.status, 'generated');
@@ -123,6 +125,7 @@ test('mistake review lists wrong answers with stored explanations, hides reserve
 test('students can rate a delivered explanation; ratings are validated and owner-scoped', async () => {
   const student = await account('rate@example.test');
   const other = await account('rate-other@example.test');
+  await submitPretestFor(pool, student.id, other.id);
   const attempt = await request(`/exercises/${exerciseId}/attempts`, { token: student.token, body: { response: { finalValue: 'true', intermediateValues: [] } } });
   const path = `/attempts/${attempt.body.attemptId}/explanation/rating`;
   assert.equal((await request(path, { token: student.token, body: { rating: 'helpful' } })).status, 404);   // nothing delivered yet

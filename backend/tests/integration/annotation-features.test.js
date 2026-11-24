@@ -1,4 +1,5 @@
 import { test, before, after } from 'node:test';
+import { submitPretestFor } from '../fixtures/pretest.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
@@ -32,6 +33,7 @@ before(async () => {
   await migrate(pool);
   repos = createRepositories(pool);
   for (const id of Object.values(students)) await pool.query('INSERT INTO students (id) VALUES ($1)', [id]);
+  await submitPretestFor(pool);   // practice opens after the pre-test
   await storeTemplateExercises(pool, { connectiveType: 'negation', difficulty: 2, dryRun: false });
   await storeTemplateExercises(pool, { connectiveType: 'conjunction', difficulty: 2, dryRun: false });
   const row = async (version, assignment) => (await pool.query(
@@ -169,6 +171,7 @@ test('prompt v5 is used only when selected, for an annotated exercise, and is au
 test('remediation targeting: off by default, targeted after a real repeated violation, reserved items excluded, owner-scoped', async () => {
   const dave = randomUUID(), erin = randomUUID();
   for (const id of [dave, erin]) await pool.query('INSERT INTO students (id) VALUES ($1)', [id]);
+  await submitPretestFor(pool, dave, erin);
   const on = startServer({ remediationTargeting: true }).listen(0, '127.0.0.1');
   await once(on, 'listening');
   const onBase = `http://127.0.0.1:${on.address().port}/api/v1`;

@@ -8,6 +8,19 @@ Migration 005 creates test_sets, test_sessions and test_responses. Nothing is in
 
 Shared wiring changes: createRepositories exposes testRepository; app.js registers authenticated test routes and blocks practice/progress/feedback API requests while the same student has an unfinished test. Practice's internal scoring and repositories are otherwise unchanged. Practice transactions and test starts now acquire the same student-row lock before any progress locks. Practice rechecks for an active test inside that transaction; it either commits completely before test activation or rejects with 409 and rolls back. Delayed AI feedback is suppressed server-side if a test started during generation (including a test already completed). Final feedback validation and synchronous HTTP serialization hold the same student lock. Previously delivered or already network-buffered content cannot be recalled; this is not a proctoring system. Reusing exercises previously seen in practice is an instrument-design decision, not prevented by this feature.
 
+## Practice opens after the pre-test
+
+Nothing taught in practice can reach the pre-test: until the student has submitted a pre-test, the server refuses every practice, feedback and AI endpoint with 409 `PRETEST_REQUIRED` ("Practice opens after the pre-test."), reading and writing nothing and calling no AI provider. The guard is `PRACTICE_PATHS` in `backend/src/app.js` (prefix match, checked with `testRepository.pretestSubmitted`, the same check as the post-test lock):
+
+- `/exercises`: the practice list and exercise detail, and practice submissions (`POST /exercises/:id/attempts`);
+- `/attempts`: diagnostics, AI explanations and their ratings, about-formula notes, suggested practice;
+- `/study-plan`: the Study Plan (targeted practice);
+- `/progress/history`: the learning history, which replays stored explanations.
+
+Consent, profile, the dashboard, the progress summary (`GET /progress`), tests and CTA stay reachable, and unknown routes still answer 404. While a test is unfinished the active-test guard answers first (409 `TEST_ACTIVE`). Attempts recorded before the lock existed are locked the same way. Any new endpoint that teaches truth rules (the glossary's meanings, lesson cards) must sit under one of these paths or be added to the list. The rules glossary is currently bundled with the practice exercise page and renders only after that page's exercise has loaded, which the lock prevents.
+
+The dashboard's next step is "Take the pre-test" until it is submitted, and its response carries `practiceOpen`; the dashboard, the Learn page (`/exercises`), the exercise page and the Study Plan page show "Practice opens after the pre-test." from `frontend/src/content/learning-content.js` (pending adviser review; `docs/learning-content-review.md`). Tests: `backend/tests/integration/practice-pretest-lock.test.js` (every locked endpoint before and after a real pre-test submission, the reachable endpoints, no writes or AI calls) and `frontend/tests/practice-lock.spec.js` (mocked). Existing integration fixtures whose students practise now record a submitted pre-test first (`backend/tests/fixtures/pretest.js`: a retired fixture set with an unparseable item, so it changes nothing else); the export fixture now takes its pre-test before practice.
+
 ## Operational rules and methodological decisions
 
 - Full ordered submission is simpler than buffering/scoring individual requests: one transaction evaluates all items, inserts all diagnostics, then marks the session complete. Until then the results route returns 409. Concurrent submission to a session is serialized by a row lock; resubmission is rejected with 409.

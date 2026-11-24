@@ -18,6 +18,16 @@ import { createLearningHistoryRouter } from './api/routes/learning-history.route
 import { createProfileService } from './application/services/profile.service.js';
 import { createDashboardService } from './application/services/dashboard.service.js';
 
+// Everything that teaches or gives feedback refuses with 409 PRETEST_REQUIRED until the
+// student has submitted a pre-test, so nothing taught in practice can reach the pre-test:
+// practice exercises (list and detail), practice submissions and diagnostics, AI
+// explanations and their ratings, about-formula notes, suggested practice, the Study Plan
+// and the learning history (which replays explanations). Prefix matches. Consent, profile,
+// dashboard, the progress summary, tests and CTA stay reachable. Any new endpoint that
+// teaches truth rules (glossary meanings, lesson cards) must sit under one of these paths
+// or be added here.
+export const PRACTICE_PATHS = Object.freeze(['/exercises', '/attempts', '/study-plan', '/progress/history']);
+
 // Production supplies JWT middleware and repositories. Diagnostic-only mode is
 // explicit and confined to the earlier nonpersistent integration harness.
 export function createApp({ exerciseReader, exerciseCatalog, students, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), feedbackPromptVersion = 'v4', remediationTargeting = false, aboutFormulaNote = false, studyPlan = false, diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
@@ -77,6 +87,13 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
   if (progressReader) app.get('/api/v1/progress', async (req, res, next) => {
     try { res.json({ connectives: await progressReader.findForStudent(req.auth.studentId) }); }
     catch (error) { next(error); }
+  });
+  // Practice opens after the pre-test, enforced here like the post-test lock: see PRACTICE_PATHS.
+  if (testRepository) app.use(PRACTICE_PATHS.map(path => `/api/v1${path}`), async (req, _res, next) => {
+    try {
+      if (!(await testRepository.pretestSubmitted(req.auth.studentId))) throw new ApplicationError(409, 'PRETEST_REQUIRED', 'Practice opens after the pre-test.');
+      next();
+    } catch (error) { next(error); }
   });
   app.use('/api/v1', createAssessmentRouter(assessmentService, { persistent: Boolean(attempts) }));
   if (exerciseCatalog && feedbackProvider) app.use('/api/v1', createExerciseRouter({ exerciseReader, exerciseCatalog, assessmentService, aboutFormulaEnabled: aboutFormulaNote === true,

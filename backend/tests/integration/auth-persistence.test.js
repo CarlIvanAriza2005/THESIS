@@ -1,4 +1,5 @@
 import { storeExerciseCandidate } from '../../src/persistence/store-exercise-candidate.js';
+import { submitPretestFor } from '../fixtures/pretest.js';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
@@ -25,6 +26,7 @@ async function request(path, { token, body, method = body ? 'POST' : 'GET' } = {
 async function account(email) {
   const registered = await request('/auth/register', { body: { email, password } });
   assert.equal(registered.status, 201);
+  await submitPretestFor(pool, registered.body.studentId);   // practice opens after the pre-test
   const login = await request('/auth/login', { body: { email, password } });
   assert.equal(login.status, 200);
   return { id: registered.body.studentId, token: login.body.accessToken };
@@ -263,6 +265,7 @@ test('remediation profiles use owner/target history without changing pathway or 
   // Credential-less student and signed token: no registration/login quota is consumed.
   const carol = randomUUID();
   await pool.query('INSERT INTO students (id) VALUES ($1)', [carol]);
+  await submitPretestFor(pool, carol);
   const token = jwt.sign({}, secret, { subject: carol, issuer: 'logic-remediation', audience: 'logic-students', expiresIn: '15m' });
   const [allFalse, oneTrue] = [randomUUID(), randomUUID()];
   for (const [id, assignment, correct] of [[allFalse, { p: false, q: false }, false], [oneTrue, { p: true, q: false }, true]]) {
@@ -306,6 +309,7 @@ test('remediation profiles use owner/target history without changing pathway or 
 test('Level 1 attempts are retained for remediation but excluded from mastery evidence', async () => {
   const dave = randomUUID();
   await pool.query('INSERT INTO students (id) VALUES ($1)', [dave]);
+  await submitPretestFor(pool, dave);
   const token = jwt.sign({}, secret, { subject: dave, issuer: 'logic-remediation', audience: 'logic-students', expiresIn: '15m' });
   const [level1, allFalse, oneTrue] = [randomUUID(), randomUUID(), randomUUID()];
   for (const [id, formula, assignment, correct] of [[level1, 'p | p', { p: false }, false],

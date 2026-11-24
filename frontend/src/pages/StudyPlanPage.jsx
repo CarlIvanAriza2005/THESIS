@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {assessmentApi} from '../api/client.js';
 import PracticeShell from '../components/PracticeShell.jsx';
+import PracticeLocked,{isPracticeLocked} from '../components/PracticeLocked.jsx';
 
 // Proposed remediation-v2 Study Plan. Shows only what the server derives from the
 // student's own attempts; it describes patterns in answers, not what a student believes.
@@ -24,14 +25,14 @@ function Episode({episode}){
 }
 
 export default function StudyPlanPage(){
-  const [plan,setPlan]=useState(null),[error,setError]=useState('');
-  useEffect(()=>{let active=true;assessmentApi.studyPlan().then(p=>{if(active)setPlan(p);}).catch(()=>{if(active)setError('We could not load your study plan. Check your connection and try again.');});return()=>{active=false;};},[]);
+  const [plan,setPlan]=useState(null),[error,setError]=useState(''),[locked,setLocked]=useState(false);
+  useEffect(()=>{let active=true;assessmentApi.studyPlan().then(p=>{if(active)setPlan(p);}).catch(e=>{if(!active)return;if(isPracticeLocked(e))setLocked(true);else setError('We could not load your study plan. Check your connection and try again.');});return()=>{active=false;};},[]);
   const open=plan?.episodes?.filter(e=>e.status!=='resolved')??[];
   const resolved=plan?.episodes?.filter(e=>e.status==='resolved')??[];
   return <PracticeShell>
     <Link to="/progress" className="text-sm text-emerald-800 underline">Back to progress</Link>
     <h1 className="mt-6 font-serif text-4xl">Your study plan</h1>
-    {!plan&&!error&&<p role="status" className="notice mt-8">Loading your study plan...</p>}
+    {locked&&<PracticeLocked/>}{!plan&&!error&&!locked&&<p role="status" className="notice mt-8">Loading your study plan...</p>}
     {error&&<p role="alert" className="error mt-8">{error}</p>}
     {plan?.status==='disabled'&&<p className="notice mt-8" data-testid="study-plan-disabled">The study plan isn't available right now.</p>}
     {plan?.status==='available'&&<>

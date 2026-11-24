@@ -1,4 +1,5 @@
 import { test, before, after } from 'node:test';
+import { submitPretestFor } from '../fixtures/pretest.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
@@ -35,6 +36,7 @@ before(async () => {
   await migrate(pool);
   repos = createRepositories(pool);
   for (const id of Object.values(students)) await pool.query('INSERT INTO students (id) VALUES ($1)', [id]);
+  await submitPretestFor(pool);   // practice opens after the pre-test
   await storeTemplateExercises(pool, { connectiveType: 'implication', difficulty: 2, dryRun: false });
   on = await server({ studyPlan: true });
   off = await server({});

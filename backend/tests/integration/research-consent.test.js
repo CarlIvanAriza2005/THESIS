@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { submitPretestFor } from '../fixtures/pretest.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomUUID } from 'node:crypto';
@@ -25,6 +26,7 @@ test('research consent HTTP enforcement, ownership, persistence and document rev
     const tokens = createJwtAuth({ secret: 'research-consent-integration-only-secret-over-32-bytes' });
     const alice = randomUUID(), bob = randomUUID(), exercise = randomUUID();
     for (const id of [alice, bob]) await pool.query('INSERT INTO students(id) VALUES($1)', [id]);
+    await submitPretestFor(pool, alice, bob);   // practice opens after the pre-test
     await pool.query(`INSERT INTO exercises(id,version,formula,variable_assignment,correct_value,target_connective,difficulty_level)
       VALUES($1,'test-v1','!p',$2,false,'negation',1)`, [exercise, JSON.stringify({ p: true })]);
     const document = prepareResearchConsentDocument(researchConsentFixture());
