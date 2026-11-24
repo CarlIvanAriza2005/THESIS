@@ -34,6 +34,16 @@ export function createTestRepository(pool) {
     async pretestSubmitted(studentId, client = pool) {
       return (await client.query("SELECT 1 FROM test_sessions WHERE student_id=$1 AND kind='pretest' AND submitted_at IS NOT NULL LIMIT 1",[studentId])).rows.length > 0;
     },
+    // Server-side input for the pre-test focus summary (pretest-focus.service.js) only; it holds
+    // formulas and diagnostics and is never sent to a client. Latest submitted pre-test.
+    async pretestFocusResponses(studentId) {
+      const session = (await pool.query(`SELECT id, items FROM test_sessions WHERE student_id=$1 AND kind='pretest' AND submitted_at IS NOT NULL
+        ORDER BY submitted_at DESC LIMIT 1`,[studentId])).rows[0];
+      if (!session) return null;
+      const {rows} = await pool.query('SELECT position, diagnostic FROM test_responses WHERE session_id=$1 ORDER BY position',[session.id]);
+      return rows.map(r => ({ formula: session.items[r.position]?.formula ?? null, isCorrect: r.diagnostic?.isCorrect ?? null,
+        violations: (r.diagnostic?.violations ?? []).map(v => v.violationIdentifier) }));
+    },
     async submittedKinds(studentId) { return (await pool.query('SELECT DISTINCT kind FROM test_sessions WHERE student_id=$1 AND submitted_at IS NOT NULL',[studentId])).rows.map(r=>r.kind); },
     async active(studentId) { return (await pool.query('SELECT id FROM test_sessions WHERE student_id=$1 AND submitted_at IS NULL',[studentId])).rows[0]?.id ?? null; },
     async start(testSetId,studentId) {

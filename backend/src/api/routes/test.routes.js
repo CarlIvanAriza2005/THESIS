@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { createTestAssessmentService } from '../../application/services/test-assessment.service.js';
+import { createPretestFocusService } from '../../application/services/pretest-focus.service.js';
+import { ApplicationError } from '../../application/errors.js';
 export function createTestRouter(repository) {
   const router=Router(),service=createTestAssessmentService(repository);
   const handle=fn=>async(req,res,next)=>{try{await fn(req,res);}catch(error){next(error);}};
@@ -7,6 +9,13 @@ export function createTestRouter(repository) {
     const testSets=await repository.list(req.auth.studentId),all=await repository.list();
     // posttestLocked tells the page why no post-test is listed yet.
     res.json({testSets,posttestLocked:all.some(s=>s.kind==='posttest')&&!testSets.some(s=>s.kind==='posttest')});
+  }));
+  // "Where to focus": per-operation counts and mistake codes from the submitted pre-test, nothing
+  // item-level. Not while a test is unfinished, so nothing appears during a test.
+  const focus=createPretestFocusService({testRepository:repository});
+  router.get('/focus',handle(async(req,res)=>{
+    if(await repository.active(req.auth.studentId))throw new ApplicationError(409,'TEST_ACTIVE','Complete your active test first.');
+    res.json(await focus.focus(req.auth.studentId));
   }));
   router.get('/active',handle(async(req,res)=>res.json({sessionId:await repository.active(req.auth.studentId)})));
   router.post('/sessions',handle(async(req,res)=>res.status(200).json(await service.start(req.body,req.auth.studentId))));

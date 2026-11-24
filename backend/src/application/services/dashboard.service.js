@@ -1,4 +1,5 @@
 import { CONNECTIVES } from '../../domain/logic/formula.js';
+import { createPretestFocusService } from './pretest-focus.service.js';
 
 // One rule-based next action for the Home dashboard, in priority order. These are
 // suggestions and links only and never score anything. Practice itself is locked by the
@@ -28,6 +29,7 @@ export function nextAction({ activeSessionId, testKinds, submittedKinds, studyPl
 }
 
 export function createDashboardService({ students, testRepository, progressReader, studyPlanService }) {
+  const focusService = createPretestFocusService({ testRepository });
   return {
     async summary(studentId) {
       const [profile, activeSessionId, sets, submittedKinds, progress, plan] = await Promise.all([
@@ -40,7 +42,10 @@ export function createDashboardService({ students, testRepository, progressReade
           label: `Keep practicing ${r.connectiveType}`, accuracy: r.mastery?.accuracy ?? null,
           to: `/exercises?connective=${r.connectiveType}&level=${r.currentDifficulty}` })),
       ];
+      // "Where to focus" from the pre-test, shown until the post-test is submitted and never during a test.
+      const showFocus = submittedKinds.includes('pretest') && !submittedKinds.includes('posttest') && !activeSessionId;
       return { fullName: profile?.fullName ?? null, practiceOpen: submittedKinds.includes('pretest'),
+        focus: showFocus ? (await focusService.focus(studentId)).areas : null,
         nextAction: nextAction({ activeSessionId, testKinds: sets.map(s => s.kind), submittedKinds, studyPlanOpen: openEpisodes.length, progress }),
         summary: { mastered: progress.filter(r => r.masteryStatus === 'mastered').length, total: CONNECTIVES.length,
           practiced: progress.filter(r => r.hasAttempts).length, tests: { pretest: submittedKinds.includes('pretest'), posttest: submittedKinds.includes('posttest') } },

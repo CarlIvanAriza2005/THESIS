@@ -4,6 +4,8 @@ import { classifyDifficulty } from '../../domain/rule-engine/difficulty-classifi
 import { CONNECTIVES } from '../../domain/logic/formula.js';
 import { ApplicationError } from '../../application/errors.js';
 import { templateAnnotationFor, aboutFormulaView } from '../../domain/logic/template-association.js';
+import { selectFocusedPractice } from '../../domain/logic/focused-practice.js';
+import { violationOperation } from '../../domain/logic/pretest-focus.js';
 
 const operators = { conjunction: '\\land', disjunction: '\\lor', implication: '\\rightarrow', biconditional: '\\leftrightarrow' };
 function tex(node) {
@@ -31,6 +33,20 @@ export function createExerciseRouter({ exerciseReader, exerciseCatalog, feedback
     try {
       const rows = await exerciseCatalog.listValidated();
       res.json({ exercises: rows.filter(e => CONNECTIVES.includes(e.targetConnective)).map(exerciseView) });
+    } catch (error) { next(error); }
+  });
+  // "Practice this" from Where to focus: practice exercises for one operation that can reveal the
+  // pre-test's detected mistake (selectFocusedPractice, the remediation-v2 exposure rule, from
+  // Level 1 up). Suggestions only: the full library stays open. Behind the practice lock.
+  router.get('/exercises/focus', async (req, res, next) => {
+    try {
+      const { operation, mistake } = req.query;
+      if (!CONNECTIVES.includes(operation)) throw new ApplicationError(400, 'INVALID_REQUEST', 'operation must be a logic operation.');
+      if (mistake !== undefined && violationOperation(mistake) !== operation) throw new ApplicationError(400, 'INVALID_REQUEST', 'mistake must belong to the operation.');
+      if (!mistake) return res.json({ operation, mistake: null, exercises: [] });
+      const catalog = (await exerciseCatalog.listValidated()).filter(e => e.targetConnective === operation);
+      const picked = selectFocusedPractice({ violationIdentifier: mistake, currentDifficulty: 1, catalog });
+      res.json({ operation, mistake, exercises: picked.exercises.map(e => ({ exerciseId: e.exerciseId, difficultyLevel: e.difficultyLevel })) });
     } catch (error) { next(error); }
   });
   router.get('/exercises/:exerciseId', async (req, res, next) => {

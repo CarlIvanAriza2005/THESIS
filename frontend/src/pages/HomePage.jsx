@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import {assessmentApi} from '../api/client.js';
 import PracticeShell from '../components/PracticeShell.jsx';
 import PracticeLocked from '../components/PracticeLocked.jsx';
+import FocusAreas from '../components/FocusAreas.jsx';
 
 // Home dashboard. The main action is chosen by server-side rules (/dashboard);
 // this page only displays it. Practice is locked by the server until the pre-test is
@@ -24,6 +25,7 @@ export default function HomePage(){
         <Link data-testid="main-action" className="primary max-w-xs" to={data.nextAction.to}>{data.nextAction.label} <span aria-hidden="true">&#8594;</span></Link>
         {data.practiceOpen===false&&<PracticeLocked action={false}/>}
       </section>
+      <FocusAreas areas={data.focus}/>
       <section className="mt-6 grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-3xl font-semibold">{s.mastered}/{s.total}</p><p className="text-sm text-stone-500">Connectives mastered</p></div>
         <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-3xl font-semibold">{data.needsAttention.length}</p><p className="text-sm text-stone-500">Topics to review</p></div>
