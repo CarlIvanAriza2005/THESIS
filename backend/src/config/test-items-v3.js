@@ -14,7 +14,8 @@
 //   by adviser decision C1, so no active practice item becomes newly excluded.
 // - 8 of the 15 answers on each form are true.
 // Answers are never stored here; the truth evaluator computes them.
-// Adviser content review: NOT YET DONE (docs/test-sets-v3.md records it once it happens).
+// Published by the author on local thesis_dev on 2026-11-25 (tests were too long); no adviser
+// approval of the five new items is recorded (docs/test-sets-v3.md).
 export const TEST_SET_V3_IDS = Object.freeze({ pretest: 'pretest-v3', posttest: 'posttest-v3' });
 export const TEST_ITEM_V3_VERSION = 'test-item-l2-v1';
 

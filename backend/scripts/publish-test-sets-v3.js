@@ -1,7 +1,7 @@
 // Publishes the 15-item pretest-v3 / posttest-v3 sets and retires the 25-item v2 sets.
 //   node --env-file=.env scripts/publish-test-sets-v3.js                 # dry run (READ ONLY)
 //   node --env-file=.env scripts/publish-test-sets-v3.js --write [--allow-v2-sessions]
-// Write only after the adviser has reviewed the five new Level 2 items (docs/test-sets-v3.md).
+// Published by the author on local thesis_dev on 2026-11-25 (docs/test-sets-v3.md).
 // Write mode records the sets in docs/published-test-sets-v3.json. Answers are never printed.
 import { writeFileSync } from 'node:fs';
 import { createPool } from '../src/persistence/pool.js';

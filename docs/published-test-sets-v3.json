@@ -1,0 +1,284 @@
+{
+  "setIds": {
+    "pretest": "pretest-v3",
+    "posttest": "posttest-v3"
+  },
+  "retired": [
+    "pretest-v2",
+    "posttest-v2"
+  ],
+  "pretest": [
+    {
+      "formula": "¬(p -> q)",
+      "version": "ai-rule-validated-v2",
+      "exerciseId": "4f779c58-e92b-40e9-9ff4-28d7a7429153",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      }
+    },
+    {
+      "formula": "p∧q",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "b95e3cce-b776-4075-a396-9d9df8269c48",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      }
+    },
+    {
+      "formula": "p∨q",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "4c1526a4-acfb-4f83-ab1b-7a8e49484caf",
+      "variableAssignment": {
+        "p": false,
+        "q": false
+      }
+    },
+    {
+      "formula": "p -> q",
+      "version": "manual-test-v1",
+      "exerciseId": "20000000-0000-4000-8000-000000000004",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      }
+    },
+    {
+      "formula": "p↔q",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "2592e888-c68c-4329-a8b2-b0f95de498d3",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      }
+    },
+    {
+      "formula": "¬(p∧q)",
+      "version": "approved-test-variant-v1",
+      "exerciseId": "7ba22668-a105-4d96-96e4-eefae024093b",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      }
+    },
+    {
+      "formula": "p ∧ ¬q",
+      "version": "manual-test-v1",
+      "exerciseId": "20000000-0000-4000-8000-000000000001",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      }
+    },
+    {
+      "formula": "p∨¬q",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "1256a465-ff43-4275-a0ab-978976595916",
+      "variableAssignment": {
+        "p": false,
+        "q": false
+      }
+    },
+    {
+      "formula": "¬p→q",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "860ed331-5693-49a5-af77-f0a804e59fc0",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      }
+    },
+    {
+      "formula": "¬p↔q",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "5ca8b89a-2aa7-437e-a13d-ebfee667f56f",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      }
+    },
+    {
+      "exerciseId": "9130fcb7-040f-474a-84e0-4a65a3b3481b",
+      "version": "test-item-l2-v1",
+      "formula": "¬(p↔q)",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      }
+    },
+    {
+      "exerciseId": "24d1b538-2ee8-4dd2-8821-6dc53c9939a8",
+      "version": "test-item-l2-v1",
+      "formula": "¬(p∧q)∧p",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      }
+    },
+    {
+      "exerciseId": "8fe50d61-665a-405c-8da4-188dd854f00e",
+      "version": "test-item-l2-v1",
+      "formula": "¬p∨¬q",
+      "variableAssignment": {
+        "p": false,
+        "q": false
+      }
+    },
+    {
+      "exerciseId": "7e26435c-a045-423c-b997-2de4814f4c6a",
+      "version": "test-item-l2-v1",
+      "formula": "¬q→¬p",
+      "variableAssignment": {
+        "p": false,
+        "q": true
+      }
+    },
+    {
+      "exerciseId": "eaf13ffc-b6b3-4dcc-b19a-d9e4fc6d4435",
+      "version": "test-item-l2-v1",
+      "formula": "¬p↔¬q",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      }
+    }
+  ],
+  "posttest": [
+    {
+      "formula": "p∨¬q",
+      "version": "approved-test-variant-v1",
+      "exerciseId": "18784890-53ee-40b6-888d-e0588c630de3",
+      "variableAssignment": {
+        "p": false,
+        "q": true
+      }
+    },
+    {
+      "formula": "¬(p∧q)",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "bec2534d-ea5e-44f4-a34c-f09495423138",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      }
+    },
+    {
+      "formula": "¬p↔q",
+      "version": "approved-test-variant-v1",
+      "exerciseId": "d9c8dc5d-6b68-4da2-9231-d90fc7fda8d2",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      }
+    },
+    {
+      "formula": "p∧¬q",
+      "version": "approved-test-variant-v1",
+      "exerciseId": "066c9fc5-41ee-4b49-8f69-784c60d85f17",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      }
+    },
+    {
+      "formula": "¬p→q",
+      "version": "approved-test-variant-v1",
+      "exerciseId": "c9f34bd1-450e-4d66-b087-72d32688a6e0",
+      "variableAssignment": {
+        "p": false,
+        "q": false
+      }
+    },
+    {
+      "formula": "p∨q",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "5bddf07b-06ef-4d69-a71b-3ab6eed7a73c",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      }
+    },
+    {
+      "formula": "¬(p→q)",
+      "version": "approved-test-variant-v1",
+      "exerciseId": "435839fe-7f11-4ecb-9079-0973275e647e",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      }
+    },
+    {
+      "formula": "p↔q",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "bc9a5449-fc78-4d9a-ab8f-ace1bbd7842c",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      }
+    },
+    {
+      "formula": "p∧q",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "6fff5876-2c6b-41d5-a16e-4526f53449f4",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      }
+    },
+    {
+      "formula": "p→q",
+      "version": "author-reviewed-28-v1",
+      "exerciseId": "be0a8bb2-1cfe-4b68-a3cc-5df122b3c05d",
+      "variableAssignment": {
+        "p": false,
+        "q": true
+      }
+    },
+    {
+      "exerciseId": "58f38f58-da76-4c40-97db-93b3ae795cef",
+      "version": "test-item-l2-v1",
+      "formula": "¬p↔¬q",
+      "variableAssignment": {
+        "p": false,
+        "q": false
+      }
+    },
+    {
+      "exerciseId": "d4d39947-ed72-4df2-8dab-ea5f0b3e0a85",
+      "version": "test-item-l2-v1",
+      "formula": "¬p∨¬q",
+      "variableAssignment": {
+        "p": true,
+        "q": false
+      }
+    },
+    {
+      "exerciseId": "31774061-4b38-4e01-adeb-bdea623281e5",
+      "version": "test-item-l2-v1",
+      "formula": "¬(p↔q)",
+      "variableAssignment": {
+        "p": false,
+        "q": false
+      }
+    },
+    {
+      "exerciseId": "fe3da735-727b-414c-9ed4-8a2c6a5d907a",
+      "version": "test-item-l2-v1",
+      "formula": "¬q→¬p",
+      "variableAssignment": {
+        "p": true,
+        "q": true
+      }
+    },
+    {
+      "exerciseId": "587dbccb-9d6c-483d-8dc0-ad7b03d3be43",
+      "version": "test-item-l2-v1",
+      "formula": "¬(p∧q)∧p",
+      "variableAssignment": {
+        "p": false,
+        "q": true
+      }
+    }
+  ]
+}

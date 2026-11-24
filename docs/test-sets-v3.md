@@ -18,20 +18,20 @@ Positions 11-15: pre-test neg-l2, and-l2, or-l2, imp-l2, iff-l2; post-test iff-l
 
 Checked by `backend/tests/unit/test-items-v3.test.js`: every item is Level 2; three items per root connective per form; 15 distinct tasks per form; no task on both forms under the reservation identity (four of the formulas are symmetric in p and q, which is why the two copies never use mirrored values); each pre/post pair has the same root case; each new formula is equivalent only to existing test items or to templates already excluded by C1, so no active practice item becomes newly excluded; 8 of the 15 answers on each form are true.
 
-## Adviser review
+## Status
 
-**Not yet done.** No approval is recorded here. The author will supply the reviewer's name and the date once the thesis adviser has reviewed the five new items.
+15-item Level 2 tests published by the author on 2026-11-25 (tests were too long). This is the author's decision; no adviser or expert approval of the five new items is recorded here.
 
 ## Publication
 
 ```
 node --env-file=.env scripts/publish-test-sets-v3.js                          # dry run (READ ONLY)
-node --env-file=.env scripts/publish-test-sets-v3.js --write --allow-v2-sessions   # only after the adviser review
+node --env-file=.env scripts/publish-test-sets-v3.js --write --allow-v2-sessions
 ```
 
 `--write` inserts the ten new exercise rows, reserves the ten new tasks, creates `pretest-v3` / `posttest-v3` and retires v2. Sessions already on v2 keep resuming with their results, and the v2 Level 3 reservations stay. `--allow-v2-sessions` confirms that existing v2 sessions are not participant data. The dry run also reports any active practice item the new items would newly exclude under C1.
 
-Dry run on local `thesis_dev`, 2026-11-25: 10 new exercise rows, 10 reservations, retires `pretest-v2` and `posttest-v2`; v2 has 7 sessions (6 pre-test, 1 post-test; development accounts); 234 active practice items checked, 0 newly excluded. Nothing was written.
+Published on local `thesis_dev` (localhost), 2026-11-25, after a dry run with the same result: 10 new exercise rows, 10 reservations (60 in total), `pretest-v3` / `posttest-v3` created with 15 items each, `pretest-v2` / `posttest-v2` retired. 234 active practice items checked, 0 newly excluded; practice still shows 181 items, none of them a test item. The 8 v2 sessions there (5 browser-spec `e2e-test-` accounts, 3 other local accounts, none with a research-consent record) keep resuming. Recorded in `docs/published-test-sets-v3.json`.
 
 ## Related changes
 
