@@ -53,7 +53,7 @@ test('every code the backend sends has wording, and every word list is complete'
   assert.deepEqual(Object.keys(content.OPERATIONS), [...content.OPERATION_ORDER]);
   assert.deepEqual(content.LEVELS, { 1: 'Warm-up', 2: 'Standard', 3: 'Challenge' });
   assert.equal(content.levelLabel(null), 'No level yet');
-  assert.equal(content.DASHBOARD.needsAttention({ kind: 'practice', connective: 'implication' }), 'Keep practising If … then (→)');
+  assert.equal(content.DASHBOARD.needsAttention({ kind: 'practice', connective: 'implication' }), 'Keep practicing If … then (→)');
 });
 
 test('the English sentence bank: 20+ distinct simple present-tense statements', () => {

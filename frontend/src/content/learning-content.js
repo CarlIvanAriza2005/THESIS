@@ -174,7 +174,7 @@ export const ENGLISH = Object.freeze({
 // 7. Plain-language labels for existing screens (display only; codes and data unchanged).
 export const LEVELS = Object.freeze({ 1: 'Warm-up', 2: 'Standard', 3: 'Challenge' });
 export const levelLabel = level => LEVELS[level] ?? 'No level yet';
-export const STATUS = Object.freeze({ gotIt: 'Got it ✓', keepPractising: 'Keep practising', inProgress: 'In progress', notStarted: 'Not yet attempted' });
+export const STATUS = Object.freeze({ gotIt: 'Got it ✓', keepPracticing: 'Keep practicing', inProgress: 'In progress', notStarted: 'Not yet attempted' });
 
 // The dashboard's next step arrives as a code (nextAction.action) and is worded here.
 export const NEXT_ACTIONS = Object.freeze({
@@ -191,7 +191,7 @@ export const DASHBOARD = Object.freeze({
   status: (gotIt, total, practiced) => `Got it ✓ on ${gotIt} of ${total} logic operations${practiced ? `, and practiced ${practiced}` : ''}.`,
   gotItCount: 'Logic operations: Got it ✓',
   // needsAttention items arrive as codes ({ kind, connective }).
-  needsAttention: item => (item.kind === 'study-plan' ? `Study plan: ${operationLabel(item.connective)}` : `Keep practising ${operationLabel(item.connective)}`),
+  needsAttention: item => (item.kind === 'study-plan' ? `Study plan: ${operationLabel(item.connective)}` : `Keep practicing ${operationLabel(item.connective)}`),
 });
 export const PROGRESS = Object.freeze({
   intro: '"Got it ✓" means at least 4 of your latest 5 answers at Standard or Challenge level are correct for that logic operation. Every question is a chance to build understanding.',
@@ -203,7 +203,7 @@ export const PROGRESS = Object.freeze({
   startButton: 'Start practicing',
 });
 export const PRACTICE = Object.freeze({
-  progressLine: (correct, scored, gotIt) => `${correct} of your last ${scored} answers at Standard or Challenge level are correct. ${gotIt ? 'Got it ✓' : 'Keep practising.'}`,
+  progressLine: (correct, scored, gotIt) => `${correct} of your last ${scored} answers at Standard or Challenge level are correct. ${gotIt ? 'Got it ✓' : 'Keep practicing.'}`,
   buildingLine: scored => `Building your progress: ${scored} of 5 answers at Standard or Challenge level.`,
   warmUpNote: ' Warm-up questions build foundations and do not count toward "Got it ✓".',
   suggestedLink: (i, operation, level) => `Practice exercise ${i} (${operationLabel(operation)}, ${levelLabel(level)})`,

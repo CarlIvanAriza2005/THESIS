@@ -132,17 +132,17 @@ Display text only: the data, API codes (`mastered`, `negation`, `difficultyLevel
 | Level 1 / Level 2 / Level 3 | Warm-up / Standard / Challenge | practice header, exercise cards, suggested practice, progress, learning history, study plan | pending |
 | Level not assigned | No level yet | progress | pending |
 | Mastered (status) | Got it ✓ | progress | pending |
-| Not mastered | Keep practising | progress | pending |
+| Not mastered | Keep practicing | progress | pending |
 | negation, conjunction, and so on (shown as names) | Not (¬), And (∧), Or (∨), If … then (→), If and only if (↔) | practice header, exercise cards, progress, learning history, study plan, messages | pending |
 | You've mastered all 5 connectives. / You've mastered X of 5 connectives, and practiced Y. | Got it ✓ on all 5 logic operations. / Got it ✓ on X of 5 logic operations, and practiced Y. | dashboard | pending |
 | Connectives mastered | Logic operations: Got it ✓ | dashboard, progress | pending |
-| Keep practicing {connective} (from the server) | Keep practising {operation} | dashboard, needs attention | pending |
+| Keep practicing {connective} (from the server) | Keep practicing {operation} | dashboard, needs attention | pending |
 | {study-plan title} (from the server) | Study plan: {operation} | dashboard, needs attention | pending |
 | Take the pre-test, Continue your test, and the other main buttons (from the server) | same wording, now in `NEXT_ACTIONS` | dashboard main button | pending |
 | Mastery means at least 4 correct answers in your latest 5 scored Level 2-3 attempts for a connective. Every question is a chance to build understanding. | "Got it ✓" means at least 4 of your latest 5 answers at Standard or Challenge level are correct for that logic operation. Every question is a chance to build understanding. | progress | pending |
 | X correct out of Y recent scored Level 2-3 attempts. Complete 5 scored Level 2-3 attempts to assess mastery. | X correct out of your latest Y answers at Standard or Challenge level. Answer 5 at Standard or Challenge level to see whether you have got it. | progress | pending |
 | Start practicing to build your first evidence window. Level 1 practice does not count toward mastery. | Start practicing to build your first set of answers. Warm-up questions do not count toward "Got it ✓". | progress | pending |
-| X of your last Y Level 2-3 answers correct. Mastery reached. / Keep practicing. | X of your last Y answers at Standard or Challenge level are correct. Got it ✓ / Keep practising. | practice result | pending |
+| X of your last Y Level 2-3 answers correct. Mastery reached. / Keep practicing. | X of your last Y answers at Standard or Challenge level are correct. Got it ✓ / Keep practicing. | practice result | pending |
 | Building your progress: X of 5 scored Level 2-3 attempts. | Building your progress: X of 5 answers at Standard or Challenge level. | practice result | pending |
 | Level 1 practice builds foundations and does not count toward mastery. | Warm-up questions build foundations and do not count toward "Got it ✓". | practice result | pending |
 | Let us take a smaller step. Practice Level N next. | Let us take a smaller step. Practice at {Warm-up/Standard/Challenge} level next. | practice result | pending |
@@ -155,4 +155,4 @@ Display text only: the data, API codes (`mastered`, `negation`, `difficultyLevel
 | This score is separate from practice mastery. | This score is separate from your practice progress. | test results | pending |
 | Connectives such as not, and, or, if-then, and if-and-only-if combine propositions into larger ones. / the connectives you practice here / Practice the five connectives with instant feedback and explanations. | Logic operations such as not, and, or, if … then, and if and only if combine propositions into larger ones. / the logic operations you practice here / Practice the five logic operations (¬ ∧ ∨ → ↔) with instant feedback and explanations. | landing page | pending |
 
-Notes for the adviser: the proposal's "Keep practising" uses British spelling, while the rest of the site uses "practice/practicing"; please choose one. The Study Plan screen's own episode titles and the researcher-only CTA scoring page were not changed (the Study Plan is off by default). Server error messages shown on the Tests page are unchanged. The landing page's Section 1 rule example ("if it rains …") changes in the next prompt.
+Decided by the author (2026-11-25): American spelling everywhere ("Keep practicing"); → and ↔ have no code forms on the symbol sheet; the English reading (with "or both") is practice-only and never appears on test screens. The Study Plan screen's own episode titles and the researcher-only CTA scoring page were not changed (the Study Plan is off by default). Server error messages shown on the Tests page are unchanged. The landing page's Section 1 rule example ("if it rains …") changes in the next prompt.

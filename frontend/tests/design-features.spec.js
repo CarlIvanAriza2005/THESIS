@@ -65,7 +65,7 @@ test('the dashboard shows one rule-based main action, a status line, and items n
   await expect(page.getByTestId('status-line')).toHaveText('Got it ✓ on 1 of 5 logic operations, and practiced 2.');
   await expect(page.getByTestId('main-action')).toHaveAttribute('href','/exercises?connective=conjunction&level=2');
   await expect(page.getByTestId('main-action')).toContainText('Continue practicing');
-  await expect(page.getByTestId('needs-attention')).toContainText('Keep practising And (∧)');
+  await expect(page.getByTestId('needs-attention')).toContainText('Keep practicing And (∧)');
   const nav=page.getByRole('navigation',{name:'Main'});
   await expect(nav.getByRole('link')).toHaveText(['Home','Learn','Progress','Profile']);
   expect(errors).toEqual([]);
