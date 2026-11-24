@@ -27,9 +27,10 @@ Both forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-1
 
 Published on local `thesis_dev` on 2026-11-24 (`docs/published-test-sets-v2.json`).
 
-Still pending:
+Reviewers (adopted design, manuscript tracked changes, 2026-11-24): the thesis adviser does the content review of the tests, and her approval above is that review. There is no CVI; the five IT experts answer only the ISO/IEC 25010 expert questionnaire.
 
-- Five-expert content validity (CVI) review of all 25 + 25 items.
-- Pilot with 10 students for internal consistency (KR-20).
+Still pending: a pilot with 10 students for internal consistency (KR-20).
+
+Administration: one supervised session. The pre-test comes first, then practice, then the post-test immediately after, with no minimum gap. The post-test unlocks only once the student has submitted the pre-test.
 
 Details: `backend/decisions-and-tasks.md`, "Test sets v2: approval record".

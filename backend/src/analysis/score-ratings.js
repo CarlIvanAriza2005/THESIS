@@ -101,11 +101,13 @@ export function scoreRatings({ raters, ratings }, key) {
   const kappaOf = list => { const k = fleissKappa(list); return { kappa: k === null ? null : Math.round(k * 1000) / 1000,
     interpretation: interpretKappa(k), substantial: k !== null && k >= KAPPA_SUBSTANTIAL, subjects: list.length }; };
   const aiSubjects = subjects(isAI), allSubjects = subjects(() => true);
-  const agreement = {
-    aiByCriterion: Object.fromEntries(CRITERIA.map(c => [c, kappaOf(aiSubjects(c))])),
-    aiOverall: kappaOf(CRITERIA.flatMap(c => aiSubjects(c))),
-    allItemsOverall: kappaOf(CRITERIA.flatMap(c => allSubjects(c))),
-  };
+  // The adopted design (2026-11-24) has one rater, the thesis adviser; agreement needs two or more.
+  const agreement = raters.length < 2
+    ? { applicable: false, note: 'One rater: inter-rater agreement (Fleiss\' kappa) does not apply.' }
+    : { applicable: true,
+      aiByCriterion: Object.fromEntries(CRITERIA.map(c => [c, kappaOf(aiSubjects(c))])),
+      aiOverall: kappaOf(CRITERIA.flatMap(c => aiSubjects(c))),
+      allItemsOverall: kappaOf(CRITERIA.flatMap(c => allSubjects(c))) };
   const aiScores = CRITERIA.flatMap(c => values(isAI, c));
   const distribution = Object.fromEntries(SCALE.map(v => [v, aiScores.filter(x => x === v).length]));
   const failing = Object.entries(aiCriteria).filter(([, d]) => !d.meetsThreshold).map(([c]) => c);
@@ -127,19 +129,24 @@ export function resultsMarkdown(result) {
   const row = (label, d) => `| ${label} | ${d.n} | ${fmtMean(d)} | ${d.verbal ?? 'n/a'} (${d.qualitative ?? 'n/a'}) | ${d.meetsThreshold ? 'yes' : 'NO'} |`;
   const head = ['| | Ratings | Mean | Interpretation (Table 3-9) | Reaches 4.00 |', '| --- | --- | --- | --- | --- |'];
   const out = [`# AI Output Quality results (${result.sampleId})`, '',
-    `Rubric ${result.rubricVersion}, ${result.raters} raters. **Verdict: ${result.verdict.accepted ? 'ACCEPTED' : 'NOT ACCEPTED'}.** ${result.verdict.note}`, '',
+    `Rubric ${result.rubricVersion}, ${result.raters} rater${result.raters === 1 ? '' : 's'}. **Verdict: ${result.verdict.accepted ? 'ACCEPTED' : 'NOT ACCEPTED'}.** ${result.verdict.note}`, '',
     '## AI outputs (AOQS)', '', ...head, row('**AOQS (all AI outputs, all criteria)**', result.aoqs),
     ...Object.entries(result.aiCriteria).map(([c, d]) => row(c, d)), ''];
   for (const [group, label] of [['aiExplanations', 'AI explanations'], ['aiExercises', 'AI exercises'], ['fallbackExplanations', 'Fallback explanations (comparison; not in the AOQS)']]) {
     const g = result.groups[group];
     out.push(`## ${label} (${g.items} items)`, '', ...head, row('overall', g.overall), ...Object.entries(g.criteria).map(([c, d]) => row(c, d)), '');
   }
+  const distributionLine = `AI-output ratings by scale point: ${SCALE.map(v => `${v}: ${result.distribution[v]}`).join(', ')}.`;
+  if (!result.agreement.applicable) {
+    out.push('## Agreement', '', result.agreement.note, '', distributionLine, '');
+    return out.join('\n');
+  }
   const k = d => `${d.kappa === null ? 'n/a' : d.kappa.toFixed(3)} | ${d.interpretation} | ${d.subjects}`;
   out.push(`## Agreement (Fleiss' kappa; ${KAPPA_SUBSTANTIAL} or higher is substantial)`, '', '| Subjects | Kappa | Interpretation | Item-criterion pairs |', '| --- | --- | --- | --- |',
     `| AI outputs, all criteria | ${k(result.agreement.aiOverall)} |`,
     ...Object.entries(result.agreement.aiByCriterion).map(([c, d]) => `| AI outputs, ${c} | ${k(d)} |`),
     `| All items incl. fallbacks | ${k(result.agreement.allItemsOverall)} |`, '',
-    `AI-output ratings by scale point: ${SCALE.map(v => `${v}: ${result.distribution[v]}`).join(', ')}.`, '',
+    distributionLine, '',
     'Kappa treats the five scale points as unordered categories and can be low when nearly all ratings fall on 4 and 5 even if raters broadly agree; report it with the distribution above.', '');
   return out.join('\n');
 }

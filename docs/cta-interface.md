@@ -2,7 +2,7 @@
 
 ## Content is separate from the interface
 
-No production CTA prompts, model answers, 1–4 scoring anchors, or expert approval have been invented or seeded. The author must supply and obtain expert/CVI review for:
+No production CTA prompts, model answers, 1–4 scoring anchors, or approval have been invented or seeded. Under the adopted design (manuscript tracked changes, 2026-11-24) the thesis adviser does the content review; there is no CVI and no expert panel. The author must supply, and obtain the adviser's content review for:
 
 1. A natural-language problem asking for a Boolean conditional expression.
 2. A code fragment with a compound condition, its inputs, and instructions to determine its value and explain the reasoning.
@@ -41,7 +41,7 @@ Required instrument JSON fields:
 - `rubricVersion`: reviewed rubric identifier.
 - `rubricDescriptors`: logicalAccuracy, reasoningExplanation, connectiveApplication, transferToCodeContext; each an ordered array of four nonempty descriptors for scores 1 through 4.
 - `reviewStatus`: must be `expert-approved` for the research publication CLI; pending content uses the explicit pilot setup.
-- `reviewReference`: reference to actual expert/CVI review evidence. The tool records this reference; it cannot verify that the human review actually occurred.
+- `reviewReference`: reference to the actual review evidence (the adviser's content review). The tool records this reference; it cannot verify that the human review actually occurred. **Status vocabulary gap:** `scripts/publish-cta-instrument.js` publishes for research only with `reviewStatus: expert-approved`. That label would misdescribe an adviser review, so an adviser-approved status must be added before the CTA is published for research (see `backend/decisions-and-tasks.md`, finding 17).
 
 Publish new versions under new IDs. Existing versions cannot be overwritten by the tool. Instrument contents must remain immutable after use. If multiple instruments are published the UI allows selection: administrators must tell participants which instrument to use; per-student instrument assignment is not implemented.
 

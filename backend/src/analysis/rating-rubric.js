@@ -1,9 +1,11 @@
-// AI Output Quality Rubric (manuscript 3.8.3 / 3.7.3). Five IT expert evaluators rate
-// each output on a five-point scale. Every criterion and the overall AI Output Quality
-// Score (AOQS) must reach a mean of 4.00; agreement is Fleiss' kappa, 0.61 or higher
-// read as substantial. Interpretation bands are Table 3-9.
+// AI Output Quality Rubric (manuscript 3.8.3 / 3.7.3). In the adopted design (manuscript
+// tracked changes, 2026-11-24) the thesis adviser rates each output on a five-point scale;
+// the five IT experts answer only the ISO/IEC 25010 questionnaire. Every criterion and the
+// overall AI Output Quality Score (AOQS) must reach a mean of 4.00. Interpretation bands are
+// Table 3-9. Fleiss' kappa (0.61 or higher read as substantial) is computed only when two or
+// more raters take part (score-rating-sample.js --expected-raters N).
 export const RUBRIC_VERSION = 'aoqs-rubric-v1';
-export const EXPECTED_RATERS = 5;
+export const EXPECTED_RATERS = 1;
 export const ACCEPTABILITY_THRESHOLD = 4.0;
 export const KAPPA_SUBSTANTIAL = 0.61;
 export const SCALE = Object.freeze([1, 2, 3, 4, 5]);

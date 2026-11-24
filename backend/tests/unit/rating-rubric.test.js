@@ -8,8 +8,8 @@ const FLEISS_COUNTS = [[0, 0, 0, 0, 14], [0, 2, 6, 4, 2], [0, 0, 3, 5, 6], [0, 3
   [7, 7, 0, 0, 0], [3, 2, 6, 3, 0], [2, 5, 3, 2, 2], [6, 5, 2, 1, 0], [0, 2, 2, 3, 7]];
 const toRatings = row => row.flatMap((count, j) => Array(count).fill(j + 1));
 
-test('the rubric matches the manuscript: five raters, 4.00 threshold, kappa 0.61, criteria per output kind', () => {
-  assert.equal(EXPECTED_RATERS, 5);
+test('the rubric matches the adopted design: one rater (the adviser), 4.00 threshold, kappa 0.61 when 2+ raters, criteria per output kind', () => {
+  assert.equal(EXPECTED_RATERS, 1);
   assert.equal(ACCEPTABILITY_THRESHOLD, 4);
   assert.equal(KAPPA_SUBSTANTIAL, 0.61);
   assert.deepEqual(APPLICABLE.explanation, ['clarity', 'accuracy', 'relevance']);

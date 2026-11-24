@@ -22,7 +22,7 @@ Every quota has a 15-minute window and counts successful, failed, and admitted i
 | Registration per IP/IPv6 subnet | 15 | 60 |
 | Login per normalized email, across IPs | 10 | 10 |
 
-The evaluation budgets are an engineering starting point for **40 participants**: one registration each plus 20 additional registration submissions, and three login submissions per participant on average. They are not a claim that every Render plan can process that workload within a particular latency. Larger groups need an explicit budget/capacity review.
+The evaluation budgets were sized for up to **40 participants**: one registration each plus 20 additional registration submissions, and three login submissions per participant on average. The adopted study (manuscript tracked changes, 2026-11-24) needs 30 complete datasets and recruits 33-35 students for one supervised session, which fits within these budgets with margin. See the evaluation day checklist in `docs/deployment.md`. They are not a claim that every Render plan can process that workload within a particular latency. Larger groups need an explicit budget/capacity review.
 
 IP middleware remains before JSON parsing, so malformed requests count. Account middleware runs after parsing and before account lookup/bcrypt; simultaneous requests increment the counter before password checking. Email normalization matches authentication (`toLowerCase()`); punctuation/aliases are not merged. Existing and nonexistent email addresses have identical quota rules. HMAC-derived keys avoid storing raw emails in the limiter. Invalid email shapes share an IP-based fallback bucket. Device IDs and cookies do not select quota keys.
 

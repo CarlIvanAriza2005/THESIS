@@ -4,6 +4,26 @@ Companion to `System vs. manuscript discrepancy scan.md`. One verdict per findin
 
 Default rule: the manuscript changes, not the code. Exceptions are where the system is genuinely deficient rather than merely described wrongly, or where the fix is cheap and makes a claim real instead of weaker.
 
+## Study design adopted (manuscript tracked changes, 2026-11-24)
+
+This supersedes earlier plans in this file wherever they differ.
+
+1. **One supervised session:** pre-test, practice, then the post-test immediately after.
+   - There is no minimum gap between the tests. None exists in code or configuration (checked 2026-11-24), and none should be added.
+   - The only ordering rule is the pre-test-first lock (patch 0004): the post-test is hidden and refused until that student has submitted the pre-test.
+2. **Reviewers:**
+   - The thesis adviser does the content review of all instruments (tests, questionnaires, CTA) and rates the AI outputs on the AI Output Quality Rubric.
+   - The five IT experts only answer the ISO/IEC 25010 expert questionnaire.
+   - There is no CVI, and nothing in the repository is marked expert-reviewed.
+   - The rating tools default to one rater; Fleiss' kappa is reported only when two or more raters take part.
+3. **Sample:** 30 complete datasets; recruit 33-35 students.
+4. **Authentication limits:** no new limits.
+   - The existing scheduled evaluation window (120 logins and 60 registrations per IP per 15 minutes, at most 8 hours) and `TRUST_PROXY_HOPS=1` cover about 35 students behind one IP.
+   - See `docs/deployment.md`, "Evaluation day checklist".
+5. **AI batch:** default split, 5 attempts per connective at Level 2 and at Level 3 (at most 50 OpenAI calls). It is not weighted toward Level 2.
+   - Under decision C1 the formal tests already use 7 of the 8 genuine two-variable truth functions.
+   - So a Level 2 candidate can only be NOR-equivalent or degenerate (constant or one-variable), and only degenerate for disjunction and implication roots.
+
 ---
 
 ## Verdict table
@@ -11,22 +31,22 @@ Default rule: the manuscript changes, not the code. Exceptions are where the sys
 | # | Finding | Verdict | Why |
 | --- | --- | --- | --- |
 | 1 | Consent mode disabled | **System** | Not negotiable. Draft document supplied; fill, publish, set mode to `required`. |
-| 2 | Three pre-test items are fixtures / AI-validated | **Middle ground** | Don't replace the items — have all ten reviewed by the five-expert panel as they stand, in the same sitting as the AI output rating. Cheaper than republishing the set, no ID churn, and it makes "researcher-validated" true. |
+| 2 | Three pre-test items are fixtures / AI-validated | **Middle ground** | Don't replace the items. **Updated 2026-11-24 (adopted design):** the thesis adviser's content review covers them. She approved both 25-item v2 forms, including these three items, on 2026-11-24, as reported by the author. There is no expert or CVI review; the items keep their versions and are not marked expert-reviewed. |
 | 3 | Practice supply: 16 of 30 cells empty | **System** | The engine genuinely cannot remediate most misconceptions. Run the template population. **Done on local `thesis_dev` 2026-11-24:** 165 template rows written (17 templates excluded by C1, 13 items already present). Visible practice went from 16 to 181, the C1 audit is clean, and only `IMP_COUNTEREXAMPLE_ACCEPTED` L1 and `IFF_MISMATCH_ACCEPTED` L1 remain empty (Level 1 cannot present them). See `docs/remediation-supply-report.md`. Written before the AI batch, so AI candidates that duplicate a template item will be rejected as catalog duplicates. |
 | 4 | Only 3 AI-generated exercises exist | **System** | Objective 4 is about AI exercise variation. Three negation items cannot carry it. Generate a proper batch. |
 | 5 | ERD claims an `is_ai_generated` column | **Manuscript** | Redraw the ERD to show provenance via `version` plus the `ai_generation_logs.exercise_id` link. Adding a column would be churn for nothing. |
 | 6 | ERD claims AI_FEEDBACK stores "the prompt used" | **Manuscript** | Rename to `feedback_request_logs`, drop "the prompt used", add `prompt_version`, provider, model, outcome. Storing full prompts would bloat the table for no research value. |
 | 7 | Exercise prompt output format described wrongly | **Manuscript** | One sentence: the JSON is `formula`, `variableAssignment`, `proposedCorrectValue`. |
-| 8 | Fallback explanations called "reviewed" | **Middle ground** | Have the five experts rate the ten fallback explanations alongside the AI outputs — same rubric, same sitting, ten extra items. That makes them genuinely expert-reviewed *and* gives you an AI-versus-prewritten quality comparison, which strengthens Objective 3(c). Then flip `expertReviewed` in `reviewed-feedback.js`. |
+| 8 | Fallback explanations called "reviewed" | **Middle ground** | **Updated 2026-11-24 (adopted design):** have the thesis adviser rate the ten fallback explanations alongside the AI outputs (same rubric, same sitting, ten extra items). That makes them adviser-reviewed, not expert-reviewed, and gives the AI-versus-prewritten quality comparison for Objective 3(c). Then record the adviser's review in `reviewed-feedback.js`; `expertReviewed` stays `false` (CC-5). |
 | 9 | CLT section claims difficulty adapts to cognitive capacity | **Manuscript** | Say difficulty is reduced on repeated failure and never raised automatically, and that students select their own exercises. Adding a promotion path is an engine change this close to collection. |
 | 10 | Adaptability Score not implemented | **Manuscript** | Replace it in 3.6.4 and 3.8.3 with the per-misconception episode metrics the system already exports. Those are a better finding: they show whether a specific misconception stopped recurring. |
 | 11 | 35-word cap on AI feedback undocumented | **Manuscript** | Add one sentence. It is a design decision worth owning, and it bears on the rubric's Clarity criterion. |
 | 12 | Pre/post use the same ten formulas | **Manuscript** | State it plainly: same ten structures, different variable assignments, which holds difficulty constant between occasions. |
 | 13 | All twenty test items are Level 2 | **Manuscript** | Defensible as designed: mastery evidence only counts Level 2 and above, so testing at Level 2 is coherent. Say that instead of implying a spread across levels. |
-| 14 | Two items per connective | **System (author decision 2026-11-23)** | Extended to 25 items per form, five per connective: the ten v1 items plus fifteen Level 3 items (`src/config/test-items-v2.js`, `docs/test-sets-v2.md`). Both 25-item forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. Published as `pretest-v2` / `posttest-v2` on local `thesis_dev` on 2026-11-24; v1 retired there. Five-expert CVI review and the 10-student pilot (KR-20) still pending; see "Test sets v2: approval record" below. |
+| 14 | Two items per connective | **System (author decision 2026-11-23)** | Extended to 25 items per form, five per connective: the ten v1 items plus fifteen Level 3 items (`src/config/test-items-v2.js`, `docs/test-sets-v2.md`). Both 25-item forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. Published as `pretest-v2` / `posttest-v2` on local `thesis_dev` on 2026-11-24; v1 retired there. Under the adopted design the adviser's content review is the instrument review (no CVI); the 10-student pilot (KR-20) is still pending. See "Test sets v2: approval record" below. |
 | 15 | CTA percentage floor | **Done (system)** | Rescaled from the floor, committed as `5b22b19` and `b9f021f`. Manuscript 3.8.3 already matches. |
-| 16 | CTA omits the biconditional | **Manuscript** | Scope the claim: the transfer task samples four of the five connectives. Changing the instrument means another expert review. |
-| 17 | CTA instrument is `pending-expert-review` | **System / process** | Get the CVI review done, then republish with `reviewStatus: expert-approved`. Pilot-flagged data is not research data. |
+| 16 | CTA omits the biconditional | **Manuscript** | Scope the claim: the transfer task samples four of the five connectives. Changing the instrument means another adviser content review. |
+| 17 | CTA instrument is `pending-expert-review` | **System / process** | **Updated 2026-11-24 (adopted design):** the thesis adviser does the CTA content review; there is no CVI. Follow-up before research use: `publish-cta-instrument.js` accepts only `reviewStatus: expert-approved`, which would mislabel an adviser review, so add an adviser-approved status rather than using that one. Pilot-flagged data is not research data. |
 | 18 | Paper says Bcrypt, dependency is `bcryptjs` | **Manuscript** | One word. |
 | 19 | `.env.example` stale approval comment | **Done (system)** | Committed as `9bab83a`. |
 | 20 | Legacy unused `cta_scores` table | **Neither** | Leave it. Just export from `cta_ratings`, not `cta_scores`. |
@@ -47,7 +67,7 @@ Short, because most of what remains is writing and process rather than code. Run
 
 **CC-4 — Place the consent document.** Save the completed `research-consent.json` to `backend/config/research-consent.json`, set `RESEARCH_CONSENT_FILE=config/research-consent.json` in `.env.example`, and change `RESEARCH_CONSENT_MODE` to `required` in `render.yaml`. Do not invent any content in the JSON.
 
-**CC-5 — After the expert session only:** update `config/reviewed-feedback.js` to `expertReviewed: true` with a `reviewReference`, and bump `FALLBACK_VERSION`. Not before the review actually happens.
+**CC-5 — After the adviser's rating session only:** record the adviser's review of the fallback explanations in `config/reviewed-feedback.js` (a `reviewReference` and an adviser-reviewed status) and bump `FALLBACK_VERSION`. `expertReviewed` stays `false`: no expert review takes place (adopted design, 2026-11-24). Not before the review actually happens.
 
 Standing constraints: never read or commit `backend/.env`; never write to the Render database without asking; follow the repo convention of recording authorization on policy changes and never invent an approval.
 
@@ -62,9 +82,8 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
   - Positions 11-25: the fifteen Level 3 items `neg-t1`-`neg-t3`, `and-t1`-`and-t3`, `or-t1`-`or-t3`, `imp-t1`-`imp-t3`, `iff-t1`-`iff-t3` from `backend/src/config/test-items-v2.js`, version `test-item-l3-v1` (exercise IDs in `docs/published-test-sets-v2.json`).
 - **By whom and when:** Approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. No written sign-off is held in the repository.
 - **What it is:** adviser approval of the forms. It is **not** an expert review: no item is marked expert-reviewed and no item version changed. Pre-test items 1, 4 and 7 keep their `ai-rule-validated-v2` / `manual-test-v1` versions (finding 2).
-- **Still pending before the instrument can be called validated:**
-  1. Five-expert content validity (CVI) review of all 25 + 25 items.
-  2. Pilot with 10 students to estimate internal consistency (KR-20).
+- **Reviewers (adopted design, 2026-11-24):** the thesis adviser's content review is the review of these forms. There is no CVI, and the five IT experts answer only the ISO/IEC 25010 expert questionnaire.
+- **Still pending:** pilot with 10 students to estimate internal consistency (KR-20).
 - **Publication:** `publish-test-sets-v2.js --write --allow-v1-sessions` on local `thesis_dev` only, 2026-11-24 (the four v1 sessions there are the author's development accounts). `reserved_test_items` now covers all 50 items, and none appears in practice. Production gets them through the content copy.
 
 ## Practice items retired (decision C1)
@@ -83,8 +102,13 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 ## For you and your adviser
 
 1. Fill the eight placeholders in `research-consent.json`, confirm the retention period, and confirm you can honour deletion on request.
-2. Book the five-expert session. It now covers four things in one sitting: the AI output rating (30 explanations, 30 exercises), the ten fallback explanations, content validity (CVI) of the 25 pre-test and 25 post-test items (v2), and the CTA instrument's CVI.
-3. Fix the evaluation window dates, which the consent document and the auth rate-limit configuration both depend on.
+2. Book the adviser's review and rating session. It covers:
+   - the AI output rating on the rubric (30 explanations, 30 exercises);
+   - the ten fallback explanations, on the same rubric;
+   - the content review of the questionnaires and the CTA instrument. The v2 tests were already approved on 2026-11-24.
+
+   Separately, the five IT experts answer only the ISO/IEC 25010 expert questionnaire.
+3. Fix the evaluation session date and set the authentication window for it (`docs/deployment.md`, "Evaluation day checklist").
 4. Run the 10-student pilot of `pretest-v2` / `posttest-v2` and compute KR-20 before the main administration.
 
 ## Manuscript edits still outstanding

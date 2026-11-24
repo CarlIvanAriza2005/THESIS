@@ -140,7 +140,7 @@ export function buildPacket({ sampleId, seed, cases, generated, exercises, compa
   const exerciseItems = shuffled(exercises, random).map((e, i) => ({ itemId: `X${String(i + 1).padStart(2, '0')}`, exercise: e }));
 
   const md = [`# AI Output Quality rating packet (${sampleId})`, '',
-    `Rubric ${RUBRIC_VERSION}. Rate every item on each listed criterion from 1 (strongly disagree) to 5 (strongly agree), on your own, without discussing items with other raters. Record ratings in your copy of \`rating-sheet.csv\`: put your rater code (R1 to R${EXPECTED_RATERS}) in the \`rater\` column and leave \`NA\` where a criterion does not apply.`, '',
+    `Rubric ${RUBRIC_VERSION}. Rate every item on each listed criterion from 1 (strongly disagree) to 5 (strongly agree)${EXPECTED_RATERS > 1 ? ', on your own, without discussing items with other raters' : ''}. Record ratings in your copy of \`rating-sheet.csv\`: put your rater code (${EXPECTED_RATERS > 1 ? `R1 to R${EXPECTED_RATERS}` : 'R1'}) in the \`rater\` column and leave \`NA\` where a criterion does not apply.`, '',
     '## Criteria', '', '**Explanations (items F01 onward)** are rated on Clarity, Accuracy and Relevance:', '',
     ...APPLICABLE.explanation.map(c => `- **${c[0].toUpperCase()}${c.slice(1)}:** ${DESCRIPTORS.explanation[c]}`), '',
     '**Exercises (items X01 onward)** are rated on all four criteria:', '',

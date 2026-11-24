@@ -117,3 +117,41 @@ Vercel documents Vite build environment variables and SPA rewrites in its [Vite 
 Visit `https://YOUR-BACKEND.onrender.com/health` and check for `{ "status": "ok" }`. Open the frontend, register/login, load an exercise, submit a response, and retrieve its diagnostic. Inspect browser Network requests: they must target the deployed backend; OPTIONS should succeed for your origin. Refresh a nested frontend route to verify the SPA rewrite. A browser CORS error usually means the frontend origin is absent/mismatched; a 401 requires a valid bearer token; an empty question bank requires intentional seeding.
 
 Record the actual service URL, manual instance count of 1, disabled autoscaling, verified proxy hop count, migration success, database backup/restore settings, and any authentication evaluation schedule. None of those live settings were verified by this repository review. `/health` proves process liveness only; exercise and auth smoke tests check PostgreSQL connectivity and the actual pipeline. Outside the scheduled window, verify the 11th login/IP and 16th registration/IP request receive HTTP 429 with `Retry-After`. During evaluation, verify 40 distinct participant accounts can sign in on the shared network while the 11th attempt against one account remains blocked even from another IP. Use separate test accounts, rehearse actual response latency, and include a buffer for late sign-ins before schedule expiry. Running a live AI explanation may incur provider cost, so do that only when you intend to test it.
+
+### 7. Evaluation day checklist (one supervised session)
+
+The study runs as one supervised session in one computer laboratory (manuscript tracked changes, 2026-11-24). Students take the pre-test, practise, then take the post-test immediately after. That is about three hours, for 33-35 students sharing the lab's single public IP. No new limits are needed; set and verify these two existing controls.
+
+**1. `TRUST_PROXY_HOPS` = `1`** (direct Render ingress; set in Render's dashboard, `sync: false` in `render.yaml`).
+- **Why it matters:** the login and registration limits count requests per client IP. With `1`, Express reads the client address added by Render's single proxy hop, so the lab's students share one budget keyed to the lab's public IP.
+- **If set to `0`:** every request appears to come from Render's proxy, so all users anywhere share one budget.
+- **If set too high:** a client could forge `X-Forwarded-For` and spread requests over invented addresses.
+- **Re-check:** whenever a CDN or another proxy is added in front of Render.
+
+**2. Authentication evaluation window: `AUTH_EVALUATION_STARTS_AT` and `AUTH_EVALUATION_ENDS_AT`.**
+- **Format:** both are required, as ISO UTC timestamps ending in `Z`. The window may last at most 8 hours; the start is inclusive and the end exclusive.
+- **What it does:** inside the window each IP may make 120 login and 60 registration requests per 15 minutes. Outside it, the ordinary limits of 10 and 15 apply. The 10-per-account login cap applies at all times.
+- **Timing:** cover the whole session plus a buffer, and load the values with one deploy or restart *before* the session.
+
+```dotenv
+# EXAMPLE ONLY: replace the date. Session 08:00-11:00 Asia/Manila (UTC+8) on 2026-12-03,
+# window 07:30-11:30 local time (30 minutes either side). In UTC the start falls on the previous day.
+AUTH_EVALUATION_STARTS_AT=2026-12-02T23:30:00Z
+AUTH_EVALUATION_ENDS_AT=2026-12-03T03:30:00Z
+```
+
+**Budget check for 35 students on one IP** (per 15-minute window, during the evaluation window):
+
+| What happens | Requests | Budget |
+| --- | --- | --- |
+| Everyone registers at the start | 35, plus a few resubmissions | 60 registrations |
+| Registration signs each student in automatically | 35 | 120 logins |
+| Everyone signs in again within the same 15 minutes (worst case) | +35, so 70 in total | 120 logins |
+| One student mistypes a password repeatedly | up to 10 | 10 per account |
+
+**On the day:**
+- **Sessions:** `ACCESS_TOKEN_MINUTES=240` (in `render.yaml`) covers a three-hour session on one sign-in. A student who closes the tab signs back in, and their unsubmitted test answers are restored in that browser.
+- **Before the window opens:** don't let the class register. The ordinary limit is 15 registrations per IP per 15 minutes.
+- **Instances:** keep exactly one instance with autoscaling off. The counters live in the process.
+- **During the session:** don't deploy or restart. That would interrupt students, and it also resets the counters.
+- **Records:** note the window you set alongside the other deployment records above.
