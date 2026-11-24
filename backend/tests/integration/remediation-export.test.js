@@ -1,3 +1,4 @@
+import { analyzeStudy } from '../../src/analysis/study-analysis.js';
 import { test, before, after } from 'node:test';
 import { submitPretestFor } from '../fixtures/pretest.js';
 import assert from 'node:assert/strict';
@@ -145,7 +146,7 @@ test('Chapter 4 inputs: item results, CTA rater totals, violation counts and the
   const data = await collectRemediationExport(pool, { pseudonymKey: 'a-stable-test-key-123', testAccounts: [email.toUpperCase(), 'not-an-account@x.test'] });
   const [student] = data.students;
   assert.equal(student.testAccount, true);
-  assert.deepEqual(data.summary.testAccounts, { listed: 2, matched: 1 });
+  assert.deepEqual(data.summary.testAccounts, { listed: 2, matched: 1, emailPrefix: 'e2e-test-', byEmailPrefix: 0 });
   assert.equal(student.distinctExercises, 1);
   assert.deepEqual(data.testItems.map(i => [i.kind, i.testSetId, i.position, i.connective, i.isCorrect]),
     // The post-test session here has no recorded answers, so it contributes no item rows.
@@ -157,4 +158,26 @@ test('Chapter 4 inputs: item results, CTA rater totals, violation counts and the
   assert.ok(data.violations[0].count >= 3);
   const text = JSON.stringify(data);
   for (const leaked of [...raters, submission, consented, email]) assert.equal(text.includes(leaked), false, leaked);
+});
+
+test('accounts with an "e2e-test-" email are always test accounts, besides the test-accounts list', async () => {
+  const spec = randomUUID();
+  await pool.query('INSERT INTO students (id, email, password_hash) VALUES ($1,$2,$3)', [spec, 'e2e-test-phase3-x@example.test', '$2a$12$' + 'x'.repeat(53)]);
+  await pool.query('INSERT INTO research_acknowledgments (id, student_id, document_version, document_hash, document_snapshot, research_consent, privacy_acknowledged) VALUES ($1,$2,$3,$4,$5,true,true)',
+    [randomUUID(), spec, 'v1', 'b'.repeat(64), JSON.stringify({ title: 'fixture' })]);
+  try {
+    const data = await collectRemediationExport(pool, { pseudonymKey: 'a-stable-test-key-123', testAccounts: [`${consented.slice(0, 8)}@example.test`] });
+    assert.deepEqual(data.students.map(s => s.testAccount).sort(), [true, true]);
+    assert.deepEqual(data.summary.testAccounts, { listed: 1, matched: 1, emailPrefix: 'e2e-test-', byEmailPrefix: 1 });
+    const unlisted = await collectRemediationExport(pool, { pseudonymKey: 'a-stable-test-key-123' });
+    const flagged = unlisted.students.filter(s => s.testAccount);
+    assert.equal(flagged.length, 1, 'the prefixed account is flagged without any list');
+    assert.ok(!JSON.stringify(unlisted.students).includes('e2e-test-phase3'), 'the email itself never leaves');
+    // The analysis drops it: one participant analysed, one test account excluded.
+    const { sample } = analyzeStudy({ students: unlisted.students, testItems: unlisted.testItems, cta: [], violations: [], episodes: [] });
+    assert.deepEqual([sample.accountsInExport, sample.testAccountsExcluded, sample.analysed], [2, 1, 1]);
+  } finally {
+    await pool.query('DELETE FROM research_acknowledgments WHERE student_id = $1', [spec]);
+    await pool.query('DELETE FROM students WHERE id = $1', [spec]);
+  }
 });

@@ -9,6 +9,7 @@
 // of the 12 criterion scores), violations.csv (counts per misconception), summary.json.
 // --test-accounts FILE: one email or student ID per line (# comments allowed). Matched here,
 // in the database, and exported only as students.csv testAccount=true for the analysis to drop.
+// Accounts whose email starts with "e2e-test-" (browser-spec accounts) are always flagged too.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -37,5 +38,6 @@ try {
     ['cta.csv', data.cta], ['violations.csv', data.violations]]) writeFileSync(join(out, file), toCsv(rows));
   writeFileSync(join(out, 'summary.json'), JSON.stringify(data.summary, null, 2) + '\n');
   console.log(`Exported ${data.summary.studentCount} students and ${data.summary.episodeCount} episodes to ${out} (${data.summary.cohort}). ` +
-    `Test accounts: ${data.summary.testAccounts.matched} of ${data.summary.testAccounts.listed} listed matched.`);
+    `Test accounts: ${data.summary.testAccounts.matched} of ${data.summary.testAccounts.listed} listed matched; ` +
+    `${data.summary.testAccounts.byEmailPrefix} flagged by the "${data.summary.testAccounts.emailPrefix}" email prefix.`);
 } finally { await pool.end(); }

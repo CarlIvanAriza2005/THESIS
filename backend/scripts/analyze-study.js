@@ -3,7 +3,8 @@
 //        [--pilot FILE] [--ai-ratings FILE] [--out DIR] [--title TEXT] [--banner TEXT]
 // --export: a research export (scripts/export-remediation-metrics.js): students.csv,
 //   test-items.csv, cta.csv, violations.csv, episodes.csv. Test accounts are flagged there
-//   (export --test-accounts test-accounts.txt) and dropped here.
+//   (export --test-accounts test-accounts.txt, plus every account whose email starts with
+//   "e2e-test-", the browser specs' accounts) and dropped here.
 // --questionnaire: respondent,form,A1..A30,B1..B60 (form = student or expert; 1-5, blank if not asked).
 // --questionnaire-map: item,subcharacteristic,dimension (from the instrument; needed for
 //   sub-characteristic and dimension means and for alpha).

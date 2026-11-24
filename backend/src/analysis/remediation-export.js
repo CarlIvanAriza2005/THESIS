@@ -20,14 +20,16 @@ export const CAVEATS = Object.freeze([
 // research consent are included unless includeAllStudents (testing only).
 // Student IDs are replaced by keyed pseudonyms; no email, formula, or answer is exported.
 // testAccounts: emails or student IDs (from test-accounts.txt). Matching happens here, where the
-// identities are, and only a testAccount flag leaves the database.
+// identities are, and only a testAccount flag leaves the database. Every account whose email
+// starts with TEST_EMAIL_PREFIX (the browser specs' throwaway accounts) is a test account too.
+export const TEST_EMAIL_PREFIX = 'e2e-test-';
 export async function collectRemediationExport(pool, { pseudonymKey, includeAllStudents = false, testAccounts = [] } = {}) {
   const key = pseudonymKey ?? randomBytes(32).toString('hex');
   const hashed = (prefix, id) => `${prefix}-${createHmac('sha256', key).update(id).digest('hex').slice(0, 12)}`;
   const pseudonym = id => hashed('S', id);
   const testSet = new Set(testAccounts.map(a => a.trim().toLowerCase()).filter(Boolean));
   const testItems = [], cta = [], violations = [];
-  let testAccountsMatched = 0;
+  let testAccountsMatched = 0, testAccountsByPrefix = 0;
   const client = await pool.connect();
   try {
     await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
@@ -59,8 +61,11 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
       ]);
       const p = pseudonym(id);
       const email = (await client.query('SELECT email FROM students WHERE id = $1', [id])).rows[0]?.email ?? null;
-      const testAccount = testSet.has(id.toLowerCase()) || (email !== null && testSet.has(email.toLowerCase()));
-      if (testAccount) testAccountsMatched++;
+      const listed = testSet.has(id.toLowerCase()) || (email !== null && testSet.has(email.toLowerCase()));
+      const byPrefix = email !== null && email.toLowerCase().startsWith(TEST_EMAIL_PREFIX);
+      const testAccount = listed || byPrefix;
+      if (listed) testAccountsMatched++;
+      if (byPrefix) testAccountsByPrefix++;
       const distinctExercises = (await client.query(
         'SELECT count(DISTINCT exercise_id)::int AS n FROM attempts WHERE student_id = $1 AND adaptive_result IS NOT NULL', [id])).rows[0].n;
       // Item-level test results (no formulas or answers): connective is the item's root connective.
@@ -98,7 +103,7 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
     }
     await client.query('ROLLBACK');
     return { students, episodes, testItems, cta, violations, summary: {
-      testAccounts: { listed: testSet.size, matched: testAccountsMatched },
+      testAccounts: { listed: testSet.size, matched: testAccountsMatched, emailPrefix: TEST_EMAIL_PREFIX, byEmailPrefix: testAccountsByPrefix },
       generatedAt: new Date().toISOString(),
       cohort: includeAllStudents ? 'ALL STUDENTS (TESTING ONLY, NOT FOR RESEARCH USE)' : 'students with recorded research consent',
       pseudonyms: pseudonymKey ? 'keyed (EXPORT_PSEUDONYM_KEY): stable across exports with the same key' : 'random key: not linkable across exports',
