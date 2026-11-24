@@ -73,7 +73,9 @@ Backend tests use actual HTTP, verified JWTs, and isolated SQL storage. They ver
 
 ## Current live pilot and manual walkthrough
 
-Instrument: cta-author-draft-v1. Review: pending-expert-review. All three prompts and 16 score descriptors are preserved in docs/cta-author-draft-v1.json. Student and researcher screens identify pilot content. Submissions snapshot review status; later approval does not relabel old pilot submissions. Synthetic verification records are labeled FUNCTIONAL TEST ONLY and must be excluded from research analysis. The posttest session used in that check is recorded in docs/cta-live-verification.json.
+Research instrument (2026-11-24): `cta-adviser-v1` (`docs/cta-adviser-v1.json`), the same tasks and descriptors as the draft, `adviser-approved` after the thesis adviser's content review on 2026-11-24, as reported by the author. Published on local `thesis_dev`; the draft below is no longer offered (`pilot_enabled=false`), so students see only `cta-adviser-v1` and no pilot notice.
+
+Draft instrument: cta-author-draft-v1. Review: pending-expert-review (pilot; not offered since 2026-11-24). All three prompts and 16 score descriptors are preserved in docs/cta-author-draft-v1.json. Student and researcher screens identify pilot content. Submissions snapshot review status; later approval does not relabel old pilot submissions. Synthetic verification records are labeled FUNCTIONAL TEST ONLY and must be excluded from research analysis. The posttest session used in that check is recorded in docs/cta-live-verification.json.
 
 1. Open the running frontend at http://127.0.0.1:5174/register. If starting it yourself, run `npm run dev -- --port 5174` from frontend; the API runs with `npm start` from backend on port 3000.
 2. Register a fresh student email and password; sign in on /login. Use a different account from test@example.test because self-rating is blocked.

@@ -50,7 +50,15 @@ test('the database accepts adviser-approved on instruments and submissions and s
 });
 
 test('publishing accepts adviser-approved and expert-approved, stores the status given, and refuses pending content or overwrites', async () => {
-  assert.deepEqual(await publishCTAInstrument(pool, instrument('cta-adviser-v1', 'adviser-approved')), { id: 'cta-adviser-v1', reviewStatus: 'adviser-approved' });
+  // A dry run checks everything and writes nothing.
+  const dry = await publishCTAInstrument(pool, instrument('cta-adviser-v1', 'adviser-approved'), { dryRun: true });
+  assert.deepEqual(dry, { id: 'cta-adviser-v1', reviewStatus: 'adviser-approved', reviewReference: 'test fixture: adviser review record',
+    rubricVersion: 'fixture-rubric', tasks: 3, dryRun: true });
+  assert.equal(await statusOf('cta-adviser-v1'), undefined);
+  await assert.rejects(publishCTAInstrument(pool, instrument('cta-p', 'pending-expert-review'), { dryRun: true }), /requires reviewStatus/);
+  const published = await publishCTAInstrument(pool, instrument('cta-adviser-v1', 'adviser-approved'));
+  assert.deepEqual([published.id, published.reviewStatus, published.dryRun], ['cta-adviser-v1', 'adviser-approved', false]);
+  await assert.rejects(publishCTAInstrument(pool, instrument('cta-adviser-v1', 'adviser-approved'), { dryRun: true }), /already exists/);
   assert.equal(await statusOf('cta-adviser-v1'), 'adviser-approved');
   await publishCTAInstrument(pool, instrument('cta-expert-v1', 'expert-approved'));
   assert.equal(await statusOf('cta-expert-v1'), 'expert-approved');
