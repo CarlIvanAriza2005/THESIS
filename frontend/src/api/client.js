@@ -44,6 +44,8 @@ export const authApi = {
   // Concurrent lab sign-ins run bcrypt in the single backend process. Allow
   // the burst to finish instead of inviting duplicate submissions after 15s.
   register: body => apiRequest('/auth/register', {body,authenticated:false,timeoutMs:60000}),
+  // Whether student sign-up is open (STUDENT_SELF_REGISTRATION); public.
+  registration: () => apiRequest('/auth/registration', {authenticated:false}),
   login: body => apiRequest('/auth/login', {body,authenticated:false,timeoutMs:60000}),
 };
 export const profileApi = {

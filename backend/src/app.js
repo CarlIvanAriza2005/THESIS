@@ -17,6 +17,7 @@ import { createAccountRouter } from './api/routes/account.routes.js';
 import { createLearningHistoryRouter } from './api/routes/learning-history.routes.js';
 import { createProfileService } from './application/services/profile.service.js';
 import { createDashboardService } from './application/services/dashboard.service.js';
+import { REGISTRATION_CLOSED_MESSAGE } from './config/self-registration.js';
 
 // Everything that teaches or gives feedback refuses with 409 PRETEST_REQUIRED until the
 // student has submitted a pre-test, so nothing taught in practice can reach the pre-test:
@@ -30,7 +31,7 @@ export const PRACTICE_PATHS = Object.freeze(['/exercises', '/attempts', '/study-
 
 // Production supplies JWT middleware and repositories. Diagnostic-only mode is
 // explicit and confined to the earlier nonpersistent integration harness.
-export function createApp({ exerciseReader, exerciseCatalog, students, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), feedbackPromptVersion = 'v4', remediationTargeting = false, aboutFormulaNote = false, studyPlan = false, diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
+export function createApp({ exerciseReader, exerciseCatalog, students, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), feedbackPromptVersion = 'v4', remediationTargeting = false, aboutFormulaNote = false, studyPlan = false, selfRegistration = true, diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
   if (!attempts && !diagnosticOnly) throw new Error('Attempt repository is required.');
   const app = express();
   app.disable('x-powered-by');
@@ -46,7 +47,11 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
   }
   app.use(express.json());
   if (authService) {
+    // STUDENT_SELF_REGISTRATION=false: participants use pre-created accounts, so sign-up is
+    // refused before any parsing or account work; the register page reads this status.
+    app.get('/api/v1/auth/registration', (_req, res) => res.json({ open: selfRegistration === true }));
     app.post('/api/v1/auth/register', async (req, res, next) => {
+      if (selfRegistration !== true) return next(new ApplicationError(403, 'REGISTRATION_CLOSED', REGISTRATION_CLOSED_MESSAGE));
       try { res.status(201).json(await authService.register(req.body)); } catch (error) { next(error); }
     });
     app.post('/api/v1/auth/login', limits.loginAccount, async (req, res, next) => {

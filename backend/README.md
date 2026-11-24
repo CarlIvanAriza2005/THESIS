@@ -58,6 +58,25 @@ See [deployment audit and Render/Vercel instructions](../docs/deployment.md) for
 
 See [test-mode.md](../docs/test-mode.md) for migration 005, explicit fixed-set creation, the separate test API and UI, and administration defaults. Test answers use separate tables and never invoke the practice assessment service or AI provider.
 
+## Participant accounts (pre-created)
+
+Students do not register. The researchers pre-create the participant accounts (author decision 2026-11-25). The system sends no email (no verification, password reset or notifications), so the addresses are only sign-in names.
+
+1. In `backend/.env` (never committed), set `PARTICIPANT_PASSWORD` to the shared password: 12–72 characters. `.env.example` has the placeholder.
+2. Run `npm run participants:create`. This runs `node --env-file-if-exists=.env scripts/create-participants.js`; add `-- --dry-run` first to see what it would do without writing.
+   - **Defaults:** 35 accounts, Student1@gmail.com to Student35@gmail.com, display name "Student", participant codes Student1 to Student35.
+   - **Options:** `--count`, `--start`, `--prefix`, `--domain`, `--name`, `--site-url` and `--out` override the defaults.
+   - **Existing emails** are skipped. An existing account whose password differs is reported, left unchanged and gets no slip.
+   - **Password:** hashed with the app's bcrypt code (cost 12) and never printed.
+3. Two files are written to `backend/private/`, which is gitignored:
+   - `participants-<date>.csv`: email and participant code;
+   - `slips-<date>.html`: 10 slips per A4 page with the site URL, the email, the password, and the instruction line.
+
+   The site URL is `--site-url`, or else the first `CORS_ORIGINS` entry. For printing, pass the deployed frontend URL. Rerunning regenerates both files and creates nothing new.
+4. Set `STUDENT_SELF_REGISTRATION=false` (default `true`). Sign-up is then refused with 403 `REGISTRATION_CLOSED`, and the register page says "Use the account on your slip." Sign-in is unaffected.
+
+With `RESEARCH_CONSENT_MODE=required`, a new participant must accept consent before anything else, including the pre-test: tests and learning routes answer 403 `RESEARCH_CONSENT_REQUIRED` until then. Local development defaults to `disabled`.
+
 ## Critical Thinking Transfer Tasks (CTA)
 
 The CTA is ordered multiple choice and is scored automatically when the student submits (author decision 2026-11-25). There are no raters and no researcher accounts. Details are in [cta-interface.md](../docs/cta-interface.md).

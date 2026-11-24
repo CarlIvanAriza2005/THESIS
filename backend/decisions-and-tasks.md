@@ -127,6 +127,21 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
   - The export writes `cta_responses.csv` (participant code, task, question id, option id, level, displayed position, seconds). There is no `cta_key.csv`.
   - Details are in `docs/cta-interface.md`.
 
+## Pre-created participant accounts (author decision 2026-11-25)
+
+- **Decision (author, 2026-11-25):** students do not register; the researchers pre-create the participant accounts.
+- **Accounts:** `npm run participants:create` (`scripts/create-participants.js`) creates 35 accounts by default, Student1@gmail.com to Student35@gmail.com, with display name "Student" for all and participant codes Student1 to Student35. Arguments override the defaults.
+  - The shared password comes from `PARTICIPANT_PASSWORD` in `backend/.env` only. It is hashed with the existing bcrypt code and never printed or committed.
+  - Existing emails are skipped.
+  - Display names need not be unique, so no number is appended.
+- **No email is ever sent** to these addresses. The system has no verification, password reset or notification mail; its only outbound calls go to OpenAI.
+- **Files (gitignored `backend/private/`):**
+  - `participants-<date>.csv`: email and participant code;
+  - `slips-<date>.html`: 10 slips per A4 page with the site URL, the email, the password and the instruction "Sign in, tick the consent box, then start the pre-test. Use Student__ (your number) as your Respondent code in the questionnaire."
+- **Consent:** the existing consent gate applies. With `RESEARCH_CONSENT_MODE=required`, a new participant cannot reach the pre-test before accepting consent.
+- **`STUDENT_SELF_REGISTRATION`** (default `true`): when `false`, sign-up is rejected (403 `REGISTRATION_CLOSED`) and the register page says "Use the account on your slip."
+- **Still to set for the study:** `STUDENT_SELF_REGISTRATION=false` on the deployed backend. It is not yet in `render.yaml`.
+
 ## Practice items retired (decision C1)
 
 | Retired | Item | Reason | Decided |

@@ -72,3 +72,6 @@ Desktop.ini
 *.tmp
 *.bak
 /backend/q'
+
+# Participant account list and printable slips (contain the shared password)
+backend/private/

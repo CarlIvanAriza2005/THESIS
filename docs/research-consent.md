@@ -13,6 +13,8 @@ The implementation is prepared; participant information has not been supplied or
 
 The default `disabled` mode keeps current development behavior available and refuses consent writes. **Do not begin participant evaluation with consent mode disabled.** The disabled status does not represent participant consent. Registration itself still stores account credentials before the post-login information step; this implementation is a gate for research/learning activity, not a replacement for any privacy information needed when collecting registration details.
 
+Participants use pre-created accounts (author decision 2026-11-25; `npm run participants:create`). These accounts carry no consent record. At first sign-in, with required mode, the gate shows the information step before anything else, the pre-test included.
+
 ## API and storage
 
 Authenticated `GET /api/v1/research/consent` returns:

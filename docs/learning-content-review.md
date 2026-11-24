@@ -246,3 +246,12 @@ Only the labels around the CTA. The tasks, questions and options come from `docs
 | `CTA_SCREEN.doneTitle` / `submit` / `submitting` | You have answered all 12 questions. / Submit my answers / Submitting… | pending |
 | `CTA_SCREEN.submitted` | Your answers have been submitted. Thank you. | pending |
 | `CTA_SCREEN.contentPending` | The tasks are not available yet. Please ask your facilitator. | pending |
+
+## Sign-up switched off (added 2026-11-25)
+
+Shown when `STUDENT_SELF_REGISTRATION=false` (participants use pre-created accounts).
+
+| Key | Text | Shown on | Review |
+|---|---|---|---|
+| `REGISTRATION.closed` | Use the account on your slip. | Register page, instead of the form | pending |
+| `REGISTRATION.signIn` | Go to sign in | Register page (link to sign in) | pending |

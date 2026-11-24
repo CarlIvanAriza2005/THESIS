@@ -6,7 +6,8 @@
     "test": "node --test tests/unit/*.test.js tests/integration/*.test.js",
     "start": "node --env-file-if-exists=.env src/server.js",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.js",
-    "start:prod": "node src/server.js"
+    "start:prod": "node src/server.js",
+    "participants:create": "node --env-file-if-exists=.env scripts/create-participants.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -387,3 +387,11 @@ export const CTA_SCREEN = Object.freeze({
   submitted: 'Your answers have been submitted. Thank you.',
   contentPending: 'The tasks are not available yet. Please ask your facilitator.',
 });
+
+// ---------------------------------------------------------------------------------------
+// Sign-up switched off (STUDENT_SELF_REGISTRATION=false, author decision 2026-11-25):
+// participants sign in with the pre-created account printed on their slip.
+export const REGISTRATION = Object.freeze({
+  closed: 'Use the account on your slip.',
+  signIn: 'Go to sign in',
+});

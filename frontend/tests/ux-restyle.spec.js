@@ -45,7 +45,9 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
   await page.getByRole('link',{name:'Progress',exact:true}).click();
+  await expect(page).toHaveURL(/\/progress$/);   // leave the exercise before going back (else goBack can race the click)
   await page.goBack();
+  await expect(page).toHaveURL(/\/exercises\/exercise-demo$/);
   await expect(page.locator('input[name="/right"][value="true"]')).toBeChecked();
   await page.getByRole('button',{name:'Next step'}).click();
   await expect(page.locator('input[name="final"][value="false"]')).toBeChecked();
