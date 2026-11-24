@@ -43,7 +43,7 @@ This supersedes earlier plans in this file wherever they differ.
 | 11 | 35-word cap on AI feedback undocumented | **Manuscript** | Add one sentence. It is a design decision worth owning, and it bears on the rubric's Clarity criterion. |
 | 12 | Pre/post use the same ten formulas | **Manuscript** | State it plainly: same ten structures, different variable assignments, which holds difficulty constant between occasions. |
 | 13 | All twenty test items are Level 2 | **Manuscript** | Defensible as designed: mastery evidence only counts Level 2 and above, so testing at Level 2 is coherent. Say that instead of implying a spread across levels. |
-| 14 | Two items per connective | **System (author decisions 2026-11-23, 2026-11-25)** | **Superseded 2026-11-25 (author decision):** the forms are now 15 items, Level 2 only, three per connective, because the adviser said the 25-item tests were too long: the ten v1 items plus five new Level 2 items (`src/config/test-items-v3.js`, `docs/test-sets-v3.md`), published as `pretest-v3` / `posttest-v3` on local `thesis_dev`, retiring v2. **15-item Level 2 tests published by the author on 2026-11-25 (tests were too long).** No adviser approval is recorded for the five new items. The planned English test section is cancelled. Earlier: extended to 25 items per form, five per connective: the ten v1 items plus fifteen Level 3 items (`src/config/test-items-v2.js`, `docs/test-sets-v2.md`). Both 25-item forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. Published as `pretest-v2` / `posttest-v2` on local `thesis_dev` on 2026-11-24; v1 retired there. Under the adopted design the adviser's content review is the instrument review (no CVI); the 10-student pilot (KR-20) is still pending. See "Test sets v2: approval record" below. |
+| 14 | Two items per connective | **System (author decisions 2026-11-23, 2026-11-25)** | **Superseded 2026-11-25 (author decision):** the forms are now 15 items, Level 2 only, three per connective, because the adviser said the 25-item tests were too long: the ten v1 items plus five new Level 2 items (`src/config/test-items-v3.js`, `docs/test-sets-v3.md`), published as `pretest-v3` / `posttest-v3` on local `thesis_dev`, retiring v2. **15-item Level 2 tests published by the author on 2026-11-25 (tests were too long).** No adviser approval is recorded for the five new items. The planned English test section is cancelled. Earlier: extended to 25 items per form, five per connective: the ten v1 items plus fifteen Level 3 items (`src/config/test-items-v2.js`, `docs/test-sets-v2.md`). Both 25-item forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. Published as `pretest-v2` / `posttest-v2` on local `thesis_dev` on 2026-11-24; v1 retired there. Under the adopted design the adviser's content review is the instrument review (no CVI); the 10-student pilot is cancelled (author decision 2026-11-25: no pilot group); KR-20 and Cronbach's alpha come from the study sample. See "Test sets v2: approval record" below. |
 | 15 | CTA percentage floor | **Done (system)** | Rescaled from the floor, committed as `5b22b19` and `b9f021f`. Manuscript 3.8.3 already matches. |
 | 16 | CTA omits the biconditional | **Manuscript** | Scope the claim: the transfer task samples four of the five connectives. Changing the instrument means another adviser content review. |
 | 17 | CTA instrument is `pending-expert-review` | **System / process** | **Updated 2026-11-24 (adopted design):** the thesis adviser does the CTA content review; there is no CVI. **Status added 2026-11-24:** `adviser-approved` (migration 013) is accepted for research use exactly like `expert-approved`, by `publish-cta-instrument.js`, the student and submission filters, and the status stored on submissions. `pending-expert-review` stays the pilot status, with the neutral student notice "Pilot task content: pending review". **Published 2026-11-24 on local `thesis_dev`:** `cta-adviser-v1` (`docs/cta-adviser-v1.json`), the draft's three tasks and descriptors unchanged, `reviewStatus: adviser-approved`. Its reviewReference reads "Content review by thesis adviser Joanna Victoria Saga Pitao, 2026-11-24, as reported by the author". `cta-author-draft-v1` keeps `pending-expert-review` but has `pilot_enabled=false`, so students are offered only `cta-adviser-v1`; its one earlier pilot submission is kept and stays pilot data. Production gets both through the content copy. Pilot-flagged data is not research data. |
@@ -83,7 +83,7 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 - **By whom and when:** Approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. No written sign-off is held in the repository.
 - **What it is:** adviser approval of the forms. It is **not** an expert review: no item is marked expert-reviewed and no item version changed. Pre-test items 1, 4 and 7 keep their `ai-rule-validated-v2` / `manual-test-v1` versions (finding 2).
 - **Reviewers (adopted design, 2026-11-24):** the thesis adviser's content review is the review of these forms. There is no CVI, and the five IT experts answer only the ISO/IEC 25010 expert questionnaire.
-- **Still pending:** pilot with 10 students to estimate internal consistency (KR-20).
+- **Pilot cancelled (author decision 2026-11-25):** no pilot group; internal consistency (KR-20) comes from the study sample.
 - **Publication:** `publish-test-sets-v2.js --write --allow-v1-sessions` on local `thesis_dev` only, 2026-11-24 (the four v1 sessions there are the author's development accounts). `reserved_test_items` now covers all 50 items, and none appears in practice. Production gets them through the content copy.
 
 ## Test sets v3: 15 items (author decision 2026-11-25)
@@ -96,11 +96,11 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 - **Consent:** `consent-v2` (2026-11-25) replaces only the procedures text (15-question tests, short guide first); every other field is unchanged; still published. Students who accepted consent-v1 are asked to accept again.
 - **Analysis:** `scripts/analyze-study.js` reads each form's item count and items per connective from the data; per-connective results are descriptive only (no significance tests with 3 items each).
 
-## Effort screening (author decisions 2026-11-25)
+## No pilot; rule-based effort thresholds (author decision 2026-11-25)
 
-- Pilot students are separate from the study participants (the manuscript excludes them from the final respondent group): their timings set the Response Time Effort thresholds and they are not analysed as participants.
-- Pilot students accept the same research consent as everyone else; same export rule.
-- RTE uses active on-screen time per question. Method and implementation: `docs/chapter4-effort-screening.md`.
+- **No pilot group.** The 10-student pilot is cancelled. KR-20 (tests) and Cronbach's alpha (questionnaires) come from the study sample.
+- **Response Time Effort thresholds are rule-based:** a response is a rapid guess when its active time is under 3 seconds plus 1 second per intermediate step of that item. RTE = share of a participant's timed items at or above the threshold; flagged when RTE < 0.90 on either test, or when a test's answers are all the same or strictly alternating.
+- RTE uses active on-screen time per question. The export no longer takes `--pilot-accounts`, and `analyze-study.js` no longer takes `--pilot`; `--test-accounts` stays. Method: `docs/chapter4-effort-screening.md`.
 
 ## Practice items retired (decision C1)
 
@@ -125,7 +125,7 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 
    Separately, the five IT experts answer only the ISO/IEC 25010 expert questionnaire.
 3. Fix the evaluation session date and set the authentication window for it (`docs/deployment.md`, "Evaluation day checklist").
-4. Run the 10-student pilot of `pretest-v2` / `posttest-v2` and compute KR-20 before the main administration.
+4. ~~Run the 10-student pilot and compute KR-20 before the main administration.~~ Cancelled (author decision 2026-11-25): no pilot; KR-20 and alpha come from the study sample.
 
 ## Manuscript edits still outstanding
 

@@ -115,10 +115,12 @@ test('error log counts only analysed participants', () => {
     [['IMP_COUNTEREXAMPLE_ACCEPTED', 2, 1, 1, 4]]);
 });
 
-test('questionnaires: weighted means per item, sub-characteristic and dimension; pilot alpha per form', () => {
+test('questionnaires: weighted means per item, sub-characteristic and dimension; alpha from the study sample', () => {
   const questionnaire = parseCsv(toCsv([
     { respondent: 's1', form: 'student', A1: 5, A2: 4 },
     { respondent: 's2', form: 'student', A1: 4, A2: 4 },
+    { respondent: 's3', form: 'student', A1: 3, A2: 3 },
+    { respondent: 's4', form: 'student', A1: 4, A2: '' },
     { respondent: 'e1', form: 'expert', B1: 3, B2: 4 },
   ]));
   const questionnaireMap = [
@@ -126,19 +128,21 @@ test('questionnaires: weighted means per item, sub-characteristic and dimension;
     { item: 'A2', subcharacteristic: 'Sub two', dimension: 'Dim' },
     { item: 'B1', subcharacteristic: 'Sub one', dimension: 'Dim' },
   ];
-  const pilot = parseCsv(toCsv([{ A1: 5, A2: 4 }, { A1: 4, A2: 4 }, { A1: 3, A2: 3 }, { A1: 4, A2: '' }]));
-  const { questionnaires: q } = analyzeStudy({ ...fixture(), questionnaire, questionnaireMap, pilot });
+  const { questionnaires: q } = analyzeStudy({ ...fixture(), questionnaire, questionnaireMap });
   const student = q.byForm.student, expert = q.byForm.expert;
-  assert.equal(student.respondents, 2);
-  assert.deepEqual(student.items.map(i => [i.item, i.n, i.mean, i.verbal]), [['A1', 2, 4.5, 'Strongly Agree'], ['A2', 2, 4, 'Agree']]);
-  assert.deepEqual(student.dimensions.map(d => [d.dimension, d.nResponses, d.mean, d.qualitative]), [['Dim', 4, 4.25, 'Highly Acceptable']]);
+  assert.equal(student.respondents, 4);
+  assert.deepEqual(student.items.map(i => [i.item, i.n, i.mean, i.verbal]), [['A1', 4, 4, 'Agree'], ['A2', 3, 3.67, 'Agree']]);
+  assert.deepEqual(student.dimensions.map(d => [d.dimension, d.nResponses, d.mean, d.qualitative]), [['Dim', 7, 3.86, 'Acceptable']]);
   assert.deepEqual(expert.items.map(i => [i.item, i.mean]), [['B1', 3], ['B2', 4]]);
   assert.deepEqual(expert.unmappedItems, ['B2']);
   assert.deepEqual(expert.dimensions.map(d => [d.dimension, d.mean, d.verbal]), [['Dim', 3, 'Moderately Agree']]);
-  assert.equal(q.reliability.length, 1);
-  const [alpha] = q.reliability;
-  assert.deepEqual([alpha.form, alpha.dimension, alpha.items, alpha.respondents, alpha.excludedIncomplete], ['student', 'Dim', 2, 3, 1]);
-  close(alpha.alpha, 6 / 7);
+  // Alpha from the study respondents (no pilot): complete student responses s1-s3 (s4 incomplete).
+  const studentAlpha = q.reliability.find(r => r.form === 'student');
+  assert.deepEqual([studentAlpha.dimension, studentAlpha.items, studentAlpha.respondents, studentAlpha.excludedIncomplete], ['Dim', 2, 3, 1]);
+  close(studentAlpha.alpha, 6 / 7);
+  // The expert dimension has one mapped item: alpha is not computable.
+  const expertAlpha = q.reliability.find(r => r.form === 'expert');
+  assert.deepEqual([expertAlpha.items, expertAlpha.alpha, expertAlpha.interpretation], [1, null, 'not computable']);
 });
 
 test('AI output quality: per-criterion means, AOQS, fallback comparison, one rater', () => {
@@ -160,22 +164,23 @@ test('AI output quality: per-criterion means, AOQS, fallback comparison, one rat
   assert.equal(round.fallbackComparison.clarity.mean, 2);
 });
 
-test('effort screening: pilot timings set thresholds, flagged participants are reported, and pre/post is repeated without them', () => {
+test('effort screening: rule-based thresholds (3 s + 1 s per step), flagged participants, and pre/post repeated without them', () => {
   const base = fixture();
-  const time = (pseudonym, kind, ms) => Array.from({ length: 25 }, (_, i) => ({ pseudonym, kind, testSetId: `${kind}-v2`, position: i + 1, activeMs: ms(i + 1) }));
-  const students = [...base.students, { pseudonym: 'S-pilot', testAccount: false, pilotAccount: 'true' }];
+  // Item 1 has two intermediate steps (threshold 5 s); the others none (3 s).
+  const testItems = base.testItems.map(t => ({ ...t, steps: Number(t.position) === 1 ? 2 : 0 }));
+  const time = (pseudonym, kind, ms) => Array.from({ length: 25 }, (_, i) => ({ pseudonym, kind, testSetId: kind + '-v2', position: i + 1, activeMs: ms(i + 1) }));
   const timings = [
-    { pseudonym: 'S-pilot', kind: 'posttest', testSetId: 'posttest-v2', position: 1, activeMs: 60000 },   // item 1 threshold: 6 s
-    ...time('S-p1', 'posttest', p => (p === 1 ? 5000 : p <= 3 ? 1000 : 10000)),   // 22 of 25 = 0.88 -> flagged
-    ...time('S-p3', 'pretest', () => 10000), ...time('S-p3', 'posttest', p => (p === 1 ? 6000 : 10000)),   // all at or above
+    ...time('S-p1', 'posttest', p => (p === 1 ? 4500 : p <= 3 ? 2000 : 10000)),   // 22 of 25 = 0.88 -> flagged
+    ...time('S-p3', 'pretest', () => 10000), ...time('S-p3', 'posttest', p => (p === 1 ? 5000 : 10000)),   // all at or above
     ...time('S-t1', 'posttest', () => 100),                                       // a test account: ignored
   ];
   const testFlags = [{ pseudonym: 'S-p2', kind: 'pretest', testSetId: 'pretest-v2', items: 25, allSame: 'true', alternating: 'false' }];
-  const r = analyzeStudy({ ...base, students, timings, testFlags });
-  assert.equal(r.sample.pilotAccountsExcluded, 1);
-  assert.equal(r.sample.analysed, 4, 'the pilot account is not a participant');
-  assert.equal(r.effort.thresholds.find(t => t.kind === 'posttest' && t.position === 1).thresholdMs, 6000);
-  assert.equal(r.effort.thresholds.find(t => t.kind === 'posttest' && t.position === 2).thresholdMs, 2000);
+  const r = analyzeStudy({ ...base, testItems, timings, testFlags });
+  assert.equal(r.sample.analysed, 4);
+  assert.equal(r.sample.pilotAccountsExcluded, undefined, 'no pilot group');
+  assert.deepEqual([r.effort.baseMs, r.effort.perStepMs, r.effort.flagBelow], [3000, 1000, 0.9]);
+  assert.equal(r.effort.thresholds.find(t => t.kind === 'posttest' && t.position === 1).thresholdMs, 5000);
+  assert.equal(r.effort.thresholds.find(t => t.kind === 'posttest' && t.position === 2).thresholdMs, 3000);
   const p1 = r.effort.perStudent.find(e => e.pseudonym === 'S-p1');
   assert.deepEqual([p1.posttest.timedItems, p1.posttest.solutionBehaviour, p1.posttest.flagged], [25, 22, true]);
   assert.deepEqual(p1.reasons, ['posttest RTE < 0.90']);

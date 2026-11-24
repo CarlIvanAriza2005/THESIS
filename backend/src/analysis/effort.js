@@ -1,46 +1,37 @@
-// Test-taking effort (Chapter 4 data screening).
+// Test-taking effort (Chapter 4 data screening). Author decision of 2026-11-25: no pilot group,
+// so thresholds are rule-based instead of pilot-derived.
 //
-// Response Time Effort (Wise & Kong, 2005). Each item has a time threshold below which a response
-// counts as a rapid guess. Here the threshold is NT10: 10% of the mean pilot response time for
-// that item, with a floor of 2 seconds; without pilot times for an item, the floor alone. A
-// response counts as solution behaviour when its time is at or above the threshold. RTE is a
-// student's share of timed items with solution behaviour on a test; RTE < 0.90 is flagged.
-// The response time used is the active visible time on the question (test_response_timings).
+// Response Time Effort (Wise & Kong, 2005). A response is a rapid guess when its active time is
+// under the item's threshold: 3 seconds plus 1 second per intermediate step of that item. A
+// response at or above the threshold is solution behaviour. RTE is a student's share of timed
+// items with solution behaviour on a test; RTE < 0.90 is flagged. The response time is the active
+// on-screen time on the question (test_response_timings).
 //
 // Answer patterns: the final answers across a test all the same, or strictly alternating
 // (T, F, T, F, ...). Computed where the answers are (the export); only the flags leave.
-export const RTE_FLOOR_MS = 2000;
-export const NT_FRACTION = 0.10;
+export const RTE_BASE_MS = 3000;
+export const RTE_PER_STEP_MS = 1000;
 export const RTE_FLAG_BELOW = 0.90;
 export const itemKey = ({ kind, testSetId, position }) => `${kind}|${testSetId}|${Number(position)}`;
+export const thresholdMs = steps => RTE_BASE_MS + RTE_PER_STEP_MS * Math.max(0, Number(steps) || 0);
 
-// pilotTimings: [{ kind, testSetId, position, activeMs }] from pilot accounts.
-// Returns a Map itemKey -> { thresholdMs, pilotN, pilotMeanMs, source: 'NT10' | 'floor' }.
-export function itemThresholds(pilotTimings, itemKeys = [], { floorMs = RTE_FLOOR_MS, fraction = NT_FRACTION } = {}) {
-  const byItem = new Map();
-  for (const t of pilotTimings) {
-    const ms = Number(t.activeMs);
-    if (!Number.isFinite(ms) || ms < 0) continue;
-    const key = itemKey(t);
-    if (!byItem.has(key)) byItem.set(key, []);
-    byItem.get(key).push(ms);
-  }
+// items: [{ kind, testSetId, position, steps }] (e.g. test-items.csv rows; duplicates are fine).
+// Returns a Map itemKey -> { steps, thresholdMs }.
+export function itemThresholds(items) {
   const out = new Map();
-  for (const key of new Set([...itemKeys, ...byItem.keys()])) {
-    const times = byItem.get(key) ?? [];
-    const mean = times.length ? times.reduce((a, b) => a + b, 0) / times.length : null;
-    const nt = mean === null ? null : fraction * mean;
-    out.set(key, { thresholdMs: nt === null ? floorMs : Math.max(floorMs, nt), pilotN: times.length, pilotMeanMs: mean,
-      source: nt !== null && nt > floorMs ? 'NT10' : 'floor' });
+  for (const item of items) {
+    const key = itemKey(item);
+    if (!out.has(key)) out.set(key, { steps: Math.max(0, Number(item.steps) || 0), thresholdMs: thresholdMs(item.steps) });
   }
   return out;
 }
 
 // timings: one student's rows for one test [{ kind, testSetId, position, activeMs }].
+// An item missing from thresholds uses the 0-step threshold (3 s).
 // Returns { timedItems, solutionBehaviour, rte, flagged } (rte null when nothing is timed).
-export function responseTimeEffort(timings, thresholds, { floorMs = RTE_FLOOR_MS, flagBelow = RTE_FLAG_BELOW } = {}) {
-  const timed = timings.filter(t => Number.isFinite(Number(t.activeMs)) && t.activeMs !== '' && t.activeMs !== null);
-  const solution = timed.filter(t => Number(t.activeMs) >= (thresholds.get(itemKey(t))?.thresholdMs ?? floorMs)).length;
+export function responseTimeEffort(timings, thresholds, { flagBelow = RTE_FLAG_BELOW } = {}) {
+  const timed = timings.filter(t => t.activeMs !== '' && t.activeMs !== null && t.activeMs !== undefined && Number.isFinite(Number(t.activeMs)));
+  const solution = timed.filter(t => Number(t.activeMs) >= (thresholds.get(itemKey(t))?.thresholdMs ?? RTE_BASE_MS)).length;
   const rte = timed.length ? solution / timed.length : null;
   return { timedItems: timed.length, solutionBehaviour: solution, rte, flagged: rte !== null && rte < flagBelow };
 }

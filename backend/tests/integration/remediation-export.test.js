@@ -182,13 +182,13 @@ test('accounts with an "e2e-test-" email are always test accounts, besides the t
   }
 });
 
-test('timing rows, answer-pattern flags and the pilot flag are exported; answers, emails and IDs never are', async () => {
-  const pilot = randomUUID(), session = randomUUID();
-  await pool.query('INSERT INTO students (id, email, password_hash) VALUES ($1,$2,$3)', [pilot, 'pilot-one@example.test', '$2a$12$' + 'x'.repeat(53)]);
+test('timing rows, answer-pattern flags and item step counts are exported; answers, emails and IDs never are', async () => {
+  const student = randomUUID(), session = randomUUID();
+  await pool.query('INSERT INTO students (id, email, password_hash) VALUES ($1,$2,$3)', [student, 'timed-one@example.test', '$2a$12$' + 'x'.repeat(53)]);
   await pool.query('INSERT INTO research_acknowledgments (id, student_id, document_version, document_hash, document_snapshot, research_consent, privacy_acknowledged) VALUES ($1,$2,$3,$4,$5,true,true)',
-    [randomUUID(), pilot, 'v1', 'c'.repeat(64), JSON.stringify({ title: 'fixture' })]);
+    [randomUUID(), student, 'v1', 'c'.repeat(64), JSON.stringify({ title: 'fixture' })]);
   await pool.query(`INSERT INTO test_sessions (id, student_id, test_set_id, kind, items, submitted_at) VALUES ($1,$2,'export-pre','pretest',$3,now())`,
-    [session, pilot, JSON.stringify([{ exerciseId: cx }])]);
+    [session, student, JSON.stringify([{ exerciseId: cx }])]);
   for (const position of [0, 1, 2]) {
     await pool.query('INSERT INTO test_responses VALUES ($1,$2,$3,$4,$5,$6)', [session, position, cx,
       JSON.stringify({ finalValue: 'true', intermediateValues: [] }), JSON.stringify({ isCorrect: position === 0 }), 'rules-v1']);
@@ -196,21 +196,23 @@ test('timing rows, answer-pattern flags and the pilot flag are exported; answers
       VALUES ($1,$2,$3,$4,$5,'test-timing-v1')`, [session, position, 1000 * (position + 1), 500, position]);
   }
   try {
-    const data = await collectRemediationExport(pool, { pseudonymKey: 'a-stable-test-key-123', pilotAccounts: ['PILOT-ONE@example.test'] });
-    const row = data.students.find(s => s.pilotAccount);
-    assert.ok(row, 'the listed pilot account is flagged (case-insensitive email match)');
-    assert.equal(data.students.filter(s => s.pilotAccount).length, 1);
-    assert.deepEqual(data.summary.pilotAccounts, { listed: 1, matched: 1 });
-    assert.deepEqual(data.timings.filter(t => t.pseudonym === row.pseudonym).map(t => [t.kind, t.testSetId, t.position, t.activeMs, t.firstAnswerMs, t.answerChanges]),
+    const data = await collectRemediationExport(pool, { pseudonymKey: 'a-stable-test-key-123' });
+    assert.equal(data.summary.pilotAccounts, undefined, 'no pilot group');
+    assert.ok(data.students.every(s => !('pilotAccount' in s)));
+    const p = data.testFlags.find(t => t.allSame)?.pseudonym;
+    assert.ok(p, 'the all-same test is flagged');
+    assert.deepEqual(data.timings.filter(t => t.pseudonym === p).map(t => [t.kind, t.testSetId, t.position, t.activeMs, t.firstAnswerMs, t.answerChanges]),
       [['pretest', 'export-pre', 1, 1000, 500, 0], ['pretest', 'export-pre', 2, 2000, 500, 1], ['pretest', 'export-pre', 3, 3000, 500, 2]]);
-    assert.deepEqual(data.testFlags.filter(t => t.pseudonym === row.pseudonym), [{ pseudonym: row.pseudonym, kind: 'pretest', testSetId: 'export-pre', items: 3, allSame: true, alternating: false }]);
-    const text = JSON.stringify({ students: data.students, timings: data.timings, testFlags: data.testFlags });
-    for (const leaked of [pilot, session, 'pilot-one@example.test', 'finalValue']) assert.equal(text.toLowerCase().includes(leaked.toLowerCase()), false, leaked);
+    assert.deepEqual(data.testFlags.filter(t => t.pseudonym === p), [{ pseudonym: p, kind: 'pretest', testSetId: 'export-pre', items: 3, allSame: true, alternating: false }]);
+    // (p→q)→p has two operations: one intermediate step, so a 4 s RTE threshold.
+    assert.ok(data.testItems.filter(t => t.pseudonym === p).every(t => t.steps === 1));
+    const text = JSON.stringify({ students: data.students, timings: data.timings, testFlags: data.testFlags, testItems: data.testItems });
+    for (const leaked of [student, session, 'timed-one@example.test', 'finalValue']) assert.equal(text.toLowerCase().includes(leaked.toLowerCase()), false, leaked);
   } finally {
     await pool.query('DELETE FROM test_response_timings WHERE session_id = $1', [session]);
     await pool.query('DELETE FROM test_responses WHERE session_id = $1', [session]);
     await pool.query('DELETE FROM test_sessions WHERE id = $1', [session]);
-    await pool.query('DELETE FROM research_acknowledgments WHERE student_id = $1', [pilot]);
-    await pool.query('DELETE FROM students WHERE id = $1', [pilot]);
+    await pool.query('DELETE FROM research_acknowledgments WHERE student_id = $1', [student]);
+    await pool.query('DELETE FROM students WHERE id = $1', [student]);
   }
 });

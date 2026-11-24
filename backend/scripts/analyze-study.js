@@ -1,16 +1,15 @@
 // Chapter 4 analysis (manuscript 3.8.3). Read-only: reads files, never a database.
 //   node scripts/analyze-study.js --export DIR [--questionnaire FILE] [--questionnaire-map FILE]
-//        [--pilot FILE] [--ai-ratings FILE] [--out DIR] [--title TEXT] [--banner TEXT]
+//        [--ai-ratings FILE] [--out DIR] [--title TEXT] [--banner TEXT]
 // --export: a research export (scripts/export-remediation-metrics.js): students.csv,
 //   test-items.csv, cta.csv, violations.csv, episodes.csv, and (optional) timings.csv and
-//   test-flags.csv for the effort screening; pilot accounts (export --pilot-accounts) set the
-//   timing thresholds and are not analysed as participants. Test accounts are flagged there
+//   test-flags.csv for the effort screening (thresholds: 3 s + 1 s per intermediate step, from
+//   test-items.csv). Test accounts are flagged there
 //   (export --test-accounts test-accounts.txt, plus every account whose email starts with
 //   "e2e-test-", the browser specs' accounts) and dropped here.
 // --questionnaire: respondent,form,A1..A30,B1..B60 (form = student or expert; 1-5, blank if not asked).
 // --questionnaire-map: item,subcharacteristic,dimension (from the instrument; needed for
 //   sub-characteristic and dimension means and for alpha).
-// --pilot: pilot questionnaire responses, same format (Cronbach's alpha per dimension).
 // --ai-ratings: round,item,kind,source,clarity,accuracy,relevance,variety
 //   (round e.g. pre-deployment or audit; kind explanation|exercise; source ai|fallback; NA where n/a).
 // Writes chapter4-report.md and chapter4-results.json (default: <repo>/exports/analysis-<timestamp>/).
@@ -22,7 +21,7 @@ import { analyzeStudy } from '../src/analysis/study-analysis.js';
 import { renderStudyReport } from '../src/analysis/study-report.js';
 
 const args = process.argv.slice(2);
-const valued = ['--export', '--questionnaire', '--questionnaire-map', '--pilot', '--ai-ratings', '--out', '--title', '--banner'];
+const valued = ['--export', '--questionnaire', '--questionnaire-map', '--ai-ratings', '--out', '--title', '--banner'];
 const valueOf = flag => { const i = args.indexOf(flag); return i === -1 ? undefined : args[i + 1]; };
 for (const flag of valued) if (args.includes(flag) && !valueOf(flag)) throw new Error(`${flag} requires a value.`);
 const unknown = args.filter((a, i) => !valued.includes(a) && !valued.includes(args[i - 1]));
@@ -45,7 +44,6 @@ const inputs = {
   testFlags: csvIn(join(exportDir, 'test-flags.csv')),
   questionnaire: optional('--questionnaire'),
   questionnaireMap: optional('--questionnaire-map'),
-  pilot: optional('--pilot'),
   aiRatings: optional('--ai-ratings'),
 };
 if (!inputs.students.length) throw new Error('students.csv has no rows.');
@@ -54,13 +52,13 @@ if (inputs.students[0].testAccount === undefined) {
 }
 
 const results = analyzeStudy(inputs);
-const used = ['export', ...['questionnaire', 'questionnaireMap', 'pilot', 'aiRatings'].filter(k => inputs[k])];
+const used = ['export', ...['questionnaire', 'questionnaireMap', 'aiRatings'].filter(k => inputs[k])];
 const report = renderStudyReport(results, { title: valueOf('--title') ?? 'Chapter 4 results', banner: valueOf('--banner') ?? null, inputs: used });
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const out = resolve(valueOf('--out') ?? join(fileURLToPath(new URL('../../exports/', import.meta.url)), `analysis-${stamp}`));
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'chapter4-report.md'), report);
 writeFileSync(join(out, 'chapter4-results.json'), JSON.stringify({ generatedAt: new Date().toISOString(), inputs: used, results }, null, 2) + '\n');
-console.log(`Analysed ${results.sample.analysed} participants (${results.sample.testAccountsExcluded} test accounts and ${results.sample.pilotAccountsExcluded} pilot accounts excluded; ` +
+console.log(`Analysed ${results.sample.analysed} participants (${results.sample.testAccountsExcluded} test accounts excluded; ` +
   `${results.effort.flagged.length} flagged by the effort screening); ` +
   `${results.sample.completeDatasets} complete datasets. Wrote ${join(out, 'chapter4-report.md')} and chapter4-results.json.`);

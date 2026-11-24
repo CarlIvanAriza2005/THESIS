@@ -61,7 +61,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
   // 4.1 Sample
   const s = r.sample;
   out.push('## 4.1 Respondents and data completeness', '',
-    ...table(['', 'n'], [['Accounts in the export', s.accountsInExport], ['Test accounts excluded', s.testAccountsExcluded], ...(s.pilotAccountsExcluded ? [['Pilot accounts excluded (timing reference only)', s.pilotAccountsExcluded]] : []), ['Participants analysed', s.analysed],
+    ...table(['', 'n'], [['Accounts in the export', s.accountsInExport], ['Test accounts excluded', s.testAccountsExcluded], ['Participants analysed', s.analysed],
       [`Took the pre-test (${formLabel(s.forms?.pretest)})`, s.withPretest], [`Took the post-test (${formLabel(s.forms?.posttest)})`, s.withPosttest], ['Pre-test and post-test (paired)', s.paired],
       ['CTA final score (research instrument)', s.withCTA], [`**Complete datasets** (pre-test, post-test, CTA; target ${s.targetCompleteDatasets})`, `**${s.completeDatasets}**`],
       ...(s.questionnaireStudentResponses !== null ? [['Student questionnaire responses', s.questionnaireStudentResponses]] : [])]));
@@ -98,9 +98,9 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
       out.push(...table(['Item', 'n', 'Weighted mean', 'Verbal interpretation', 'Qualitative description'], data.items.map(i => row(i.item, i))));
       if (data.unmappedItems?.length) out.push(`Items not in the map: ${data.unmappedItems.join(', ')}.`, '');
     }
-    if (q.reliability) out.push('### Reliability (pilot, Cronbach\'s alpha per dimension)', '', ...table(['Questionnaire', 'Dimension', 'Items', 'Complete responses', 'Alpha', 'Interpretation'],
+    if (q.reliability) out.push('### Reliability (study sample, Cronbach\'s alpha per dimension)', '', ...table(['Questionnaire', 'Dimension', 'Items', 'Complete responses', 'Alpha', 'Interpretation'],
       q.reliability.map(x => [cap(x.form), x.dimension, x.items, x.respondents, f(x.alpha, 3), x.interpretation])),
-      'Alpha uses complete pilot responses only (listwise). 0.70 acceptable, 0.80 good.', '');
+      'Alpha uses the study respondents\' complete responses (listwise) for each questionnaire. 0.70 acceptable, 0.80 good.', '');
     if (q.problems.length) out.push(`**Data problems:** ${q.problems.join('; ')}.`, '');
   }
 
@@ -125,9 +125,8 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
   const effortSection = () => {
     const ef = r.effort, x = r.excludingFlagged;
     out.push('## 4.12 Test-taking effort and answer patterns', '',
-      `Response Time Effort (Wise & Kong, 2005): an item's threshold is 10% of its mean pilot response time (NT10), at least ${ef.floorMs / 1000} s; items without pilot times use ${ef.floorMs / 1000} s. RTE is the share of a participant's timed items answered at or above the threshold; RTE < ${ef.flagBelow.toFixed(2)} is flagged. A test whose answers are all the same or strictly alternating is flagged too. Response time = active time with the question on screen.`, '',
-      ...table(['', 'n'], [['Pilot accounts (timing reference)', ef.pilotAccounts], ['Pilot timing rows', ef.pilotTimingRows],
-        ['Participants with timing', ef.timedParticipants], ['Items with an NT10 threshold (rest at the floor)', ef.thresholds.filter(t => t.source === 'NT10').length],
+      `Response Time Effort (Wise & Kong, 2005): a response is a rapid guess when its active time is under ${ef.baseMs / 1000} s plus ${ef.perStepMs / 1000} s per intermediate step of the item. RTE is the share of a participant's timed items answered at or above that threshold; RTE < ${ef.flagBelow.toFixed(2)} on either test is flagged. A test whose answers are all the same or strictly alternating is flagged too. Response time = active time with the question on screen.`, '',
+      ...table(['', 'n'], [['Participants with timing', ef.timedParticipants], ['Item thresholds (3 s + 1 s per step)', [...new Set(ef.thresholds.map(t => t.thresholdMs))].sort((x, y) => x - y).map(ms => `${ms / 1000} s`).join(', ') || 'n/a'],
         ['**Flagged participants**', `**${ef.flagged.length}**`]]));
     const flagged = ef.perStudent.filter(e => e.flagged);
     if (flagged.length) out.push(...table(['Participant', 'Pre-test RTE', 'Post-test RTE', 'Reasons'],

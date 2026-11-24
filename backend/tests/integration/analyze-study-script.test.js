@@ -27,15 +27,14 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     run('generate-fake-study-data.js', ['--out', dir]);
     const out = join(dir, 'report');
     run('analyze-study.js', ['--export', dir, '--questionnaire', join(dir, 'questionnaire.csv'),
-      '--questionnaire-map', join(dir, 'synthetic-questionnaire-map.csv'), '--pilot', join(dir, 'pilot.csv'),
+      '--questionnaire-map', join(dir, 'synthetic-questionnaire-map.csv'),
       '--ai-ratings', join(dir, 'ai-ratings.csv'), '--out', out, '--banner', 'SYNTHETIC DATA']);
     const { results } = JSON.parse(readFileSync(join(out, 'chapter4-results.json'), 'utf8'));
-    assert.equal(results.sample.accountsInExport, 40);   // 35 + 5 pilot accounts (timing reference only)
+    assert.equal(results.sample.accountsInExport, 35);
     assert.equal(results.sample.testAccountsExcluded, 2);
-    assert.equal(results.sample.pilotAccountsExcluded, 5);
     // Effort screening: two rapid-guessers (RTE 0.67) and one all-same pattern; pre/post repeated without them.
     assert.equal(results.effort.flagged.length, 3);
-    assert.equal(results.effort.pilotTimingRows, 150);
+    assert.deepEqual([...new Set(results.effort.thresholds.map(t => t.thresholdMs))].sort(), [3000, 4000, 5000]);
     assert.equal(results.excludingFlagged.paired, 29);
     assert.ok(results.excludingFlagged.prePost && results.excludingFlagged.objective5);
     assert.equal(results.sample.completeDatasets, 30);
@@ -49,7 +48,7 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     assert.deepEqual(results.reliability.map(r => r.k), [15, 15]);
     assert.equal(results.cta.basis.thirdRaterResolution, 2);
     assert.deepEqual(Object.keys(results.questionnaires.byForm).sort(), ['expert', 'student']);
-    assert.equal(results.questionnaires.reliability.length, 2);
+    assert.equal(results.questionnaires.reliability.length, 7);   // alpha from the study sample: 2 student + 5 expert dimensions
     assert.deepEqual(results.aiOutputQuality.byRound.map(r => r.round), ['pre-deployment', 'audit']);
     const report = readFileSync(join(out, 'chapter4-report.md'), 'utf8');
     assert.match(report, /^# Chapter 4 results\n\n> \*\*SYNTHETIC DATA\*\*/);

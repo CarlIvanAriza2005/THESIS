@@ -5,25 +5,30 @@
 ## Export (`scripts/export-remediation-metrics.js`)
 
 - `timings.csv`: per question, `activeMs` (active time with the question on screen, paused while the tab is hidden), `firstAnswerMs`, `answerChanges` (from `test_response_timings`, migration 014; position 1-based like `test-items.csv`).
+- `test-items.csv` gives each item's `steps`: its number of intermediate steps (operations below the root), which sets its threshold. A structural count, not an answer.
 - `test-flags.csv`: per submitted test, `allSame` (every final answer the same) and `alternating` (strictly alternating), needing at least 3 answers. Computed inside the export transaction; the answers themselves are never exported.
-- `--pilot-accounts FILE`: the pilot's emails or student IDs, one per line (`#` comments allowed), matched inside the database; only `students.csv` `pilotAccount=true` leaves. Pilot accounts must have a research-consent record to be in a research export.
+- `--test-accounts FILE` stays (plus every `e2e-test-` email). There is no pilot input.
 
-## Response Time Effort (Wise & Kong, 2005)
+## Response Time Effort (Wise & Kong, 2005), rule-based thresholds
 
-- **Threshold per item (NT10):** 10% of the mean pilot response time for that item, with a floor of 2 seconds; an item without pilot times uses the floor.
-- **Solution behaviour:** a response whose time is at or above the item's threshold.
-- **RTE:** a participant's share of timed items with solution behaviour on a test. RTE < 0.90 is flagged; a test with no timing gives no RTE and no flag.
+- **Threshold per item:** 3 seconds plus 1 second per intermediate step of that item (no steps: 3 s; one step: 4 s; two steps: 5 s).
+- **Rapid guess:** a response whose active time is under the item's threshold; at or above it is solution behaviour.
+- **RTE:** a participant's share of timed items with solution behaviour on a test. RTE < 0.90 on either test is flagged; a test with no timing gives no RTE and no flag.
 - **Pattern flags:** a test whose answers are all the same or strictly alternating.
 - A participant is flagged if any of these applies to their pre-test or post-test on the study form.
 
-Pilot accounts are timing reference only: they are not analysed as participants. Implementation: `backend/src/analysis/effort.js`; known-answer tests in `backend/tests/unit/effort.test.js` (thresholds, floor, fallback, RTE including the boundary at exactly the threshold and at exactly 0.90, patterns) and `backend/tests/unit/study-analysis.test.js`.
+Implementation: `backend/src/analysis/effort.js`. Known-answer tests: `backend/tests/unit/effort.test.js` (3 s / 4 s / 5 s thresholds, a missing step count, RTE 14/15 not flagged and 13/15 flagged, the boundaries at exactly the threshold and at exactly 0.90, untimed responses, patterns) and `backend/tests/unit/study-analysis.test.js`.
 
 ## What is reported twice
 
-Normality, pre/post test (paired t or Wilcoxon), mean gain with 95% CI, Hake's g, per-connective descriptives, KR-20 per form, and Objective 5 (gain vs CTA): once for all participants (4.2-4.6, 4.8) and once without flagged participants (4.12). The synthetic demo (`docs/analysis-demo/`) includes 5 pilot accounts, two rapid-guessers and one all-same pattern.
+Normality, pre/post test (paired t or Wilcoxon), mean gain with 95% CI, Hake's g, per-connective descriptives, KR-20 per form, and Objective 5 (gain vs CTA): once for all participants (4.2-4.6, 4.8) and once without flagged participants (4.12). The synthetic demo (`docs/analysis-demo/`) includes two rapid-guessers and one all-same pattern.
+
+## Reliability from the study sample
+
+There is no pilot group. KR-20 for each test form and Cronbach's alpha for each questionnaire dimension (per questionnaire: students A1-A30, experts B1-B60) are computed from the study respondents, using complete responses (listwise). With five experts, alpha for the expert dimensions rests on very few respondents and should be read with caution.
 
 ## Decisions (author, 2026-11-25)
 
-1. Pilot students are separate from the study participants (the manuscript excludes them from the final respondent group), so they are timing reference only and are not analysed as participants.
-2. Pilot students accept the same research consent as everyone else; the export includes them only with a consent record, like every other student.
-3. The response time for RTE is the active on-screen time per question (paused while the tab is hidden), the closest available measure to the response time the RTE method uses.
+1. No pilot group: thresholds are rule-based (3 s + 1 s per intermediate step), and KR-20 and Cronbach's alpha come from the study sample. This replaces the earlier pilot-based NT10 thresholds.
+2. RTE uses the active on-screen time per question (paused while the tab is hidden), the closest available measure to the response time the RTE method uses.
+3. Flags as before: RTE < 0.90 on either test, or an all-same / strictly alternating pattern.

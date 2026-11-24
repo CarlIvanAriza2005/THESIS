@@ -5,7 +5,7 @@ import { interpretMean, round2, ACCEPTABILITY_THRESHOLD } from './rating-rubric.
 import { ctaPercentage, ctaBand } from '../domain/cta/rubric.js';
 import { RESEARCH_REVIEW_STATUSES } from '../domain/cta/review-status.js';
 import { VIOLATION_IDENTIFIERS } from '../domain/diagnostics/rule-violation-identifier.js';
-import { itemThresholds, responseTimeEffort, itemKey, RTE_FLOOR_MS, NT_FRACTION, RTE_FLAG_BELOW } from './effort.js';
+import { itemThresholds, responseTimeEffort, RTE_BASE_MS, RTE_PER_STEP_MS, RTE_FLAG_BELOW } from './effort.js';
 
 export const CONNECTIVES = Object.freeze(['negation', 'conjunction', 'disjunction', 'implication', 'biconditional']);
 export const CTA_BANDS = Object.freeze(['High Transfer', 'Moderate', 'Partial', 'Minimal']);
@@ -102,7 +102,7 @@ function ctaScores(rows, included) {
 
 // Rule 8: questionnaire weighted means, mapped to Table 3-9.
 const label = m => (m === null ? null : { mean: round2(m), ...interpretMean(m) });
-function questionnaires(rows, map, pilot) {
+function questionnaires(rows, map) {
   if (!rows?.length) return null;
   const itemCols = Object.keys(rows[0]).filter(c => /^[AB]\d+$/i.test(c));
   const mapByItem = new Map((map ?? []).map(m => [m.item.toUpperCase(), m]));
@@ -134,12 +134,13 @@ function questionnaires(rows, map, pilot) {
       unmappedItems: map ? items.map(i => i.item).filter(i => !mapByItem.has(i)) : null,
     };
   }
-  // Alpha per questionnaire (A = student, B = expert) and dimension, over the items the pilot
-  // actually answered; the two questionnaires share dimension names but not items.
+  // Cronbach's alpha from the study sample (author decision 2026-11-25: no pilot group), per
+  // questionnaire (A = student, B = expert) and dimension, over that questionnaire's respondents
+  // and the items they answered; the two questionnaires share dimension names but not items.
   let reliability = null;
-  if (pilot?.length && map?.length) {
-    const answered = new Set(Object.keys(pilot[0]).filter(c => /^[AB]\d+$/i.test(c) && pilot.some(r => num(r[c]) !== null)).map(c => c.toUpperCase()));
-    const column = item => Object.keys(pilot[0]).find(c => c.toUpperCase() === item);
+  if (map?.length) {
+    const answered = new Set(Object.keys(rows[0]).filter(c => /^[AB]\d+$/i.test(c) && rows.some(r => num(r[c]) !== null)).map(c => c.toUpperCase()));
+    const column = item => Object.keys(rows[0]).find(c => c.toUpperCase() === item);
     const groups = new Map();
     for (const m of map) {
       const item = m.item.toUpperCase();
@@ -149,9 +150,10 @@ function questionnaires(rows, map, pilot) {
       groups.get(key).items.push(column(item));
     }
     reliability = [...groups.values()].map(({ form, dimension, items }) => {
-      const complete = pilot.map(r => items.map(c => num(r[c]))).filter(v => v.every(x => x !== null));
+      const respondents = rows.filter(r => (r.form ?? '').toLowerCase() === form);
+      const complete = respondents.map(r => items.map(c => num(r[c]))).filter(v => v.every(x => x !== null));
       const alpha = items.length >= 2 && complete.length >= 2 ? S.cronbachAlpha(complete) : null;
-      return { form, dimension, items: items.length, respondents: complete.length, excludedIncomplete: pilot.length - complete.length,
+      return { form, dimension, items: items.length, respondents: complete.length, excludedIncomplete: respondents.length - complete.length,
         alpha, interpretation: alpha === null ? 'not computable' : S.reliabilityLabel(alpha) };
     });
   }
@@ -184,21 +186,17 @@ function aiQuality(rows) {
 }
 
 export function analyzeStudy({ students = [], testItems = [], cta = [], violations = [], episodes = [],
-  questionnaire = null, questionnaireMap = null, pilot = null, aiRatings = null, timings = [], testFlags = [] } = {}) {
-  // Rule 11: exclusions. Test accounts and pilot accounts (timing reference only) are not participants.
+  questionnaire = null, questionnaireMap = null, aiRatings = null, timings = [], testFlags = [] } = {}) {
+  // Rule 11: exclusions.
   const testAccounts = students.filter(s => bool(s.testAccount)).map(s => s.pseudonym);
-  const pilotAccounts = students.filter(s => bool(s.pilotAccount) && !bool(s.testAccount)).map(s => s.pseudonym);
-  const included = new Set(students.filter(s => !bool(s.testAccount) && !bool(s.pilotAccount)).map(s => s.pseudonym));
+  const included = new Set(students.filter(s => !bool(s.testAccount)).map(s => s.pseudonym));
   const f = forms(testItems, included);
   const ctaResult = ctaScores(cta, included);
 
-  // Test-taking effort: Response Time Effort and answer patterns (effort.js). Pilot accounts'
-  // timings set each item's threshold; a participant is flagged when RTE < 0.90 on a study form or
-  // the answers on it are all the same or strictly alternating.
-  const pilotTimings = timings.filter(t => pilotAccounts.includes(t.pseudonym));
-  const studyItemKeys = ['pretest', 'posttest'].flatMap(kind => f.info[kind]
-    ? Array.from({ length: f.info[kind].items }, (_, i) => itemKey({ kind, testSetId: f.info[kind].testSetId, position: i + 1 })) : []);
-  const thresholds = itemThresholds(pilotTimings, studyItemKeys);
+  // Test-taking effort: Response Time Effort and answer patterns (effort.js). Each item's threshold
+  // is 3 s + 1 s per intermediate step (its steps come from test-items.csv); a participant is flagged
+  // when RTE < 0.90 on a study form or the answers on it are all the same or strictly alternating.
+  const thresholds = itemThresholds(testItems.filter(t => ['pretest', 'posttest'].some(kind => t.kind === kind && t.testSetId === f.info[kind]?.testSetId)));
   const effortPerStudent = [...included].sort().map(p => {
     const entry = { pseudonym: p, flagged: false, reasons: [] };
     for (const kind of ['pretest', 'posttest']) {
@@ -215,8 +213,8 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
     return entry;
   });
   const flaggedSet = new Set(effortPerStudent.filter(e => e.flagged).map(e => e.pseudonym));
-  const effort = { method: 'Response Time Effort (Wise & Kong, 2005); NT10 thresholds from pilot timings', floorMs: RTE_FLOOR_MS,
-    fraction: NT_FRACTION, flagBelow: RTE_FLAG_BELOW, pilotAccounts: pilotAccounts.length, pilotTimingRows: pilotTimings.length,
+  const effort = { method: 'Response Time Effort (Wise & Kong, 2005); rule-based thresholds: 3 s + 1 s per intermediate step', baseMs: RTE_BASE_MS,
+    perStepMs: RTE_PER_STEP_MS, flagBelow: RTE_FLAG_BELOW,
     timedParticipants: effortPerStudent.filter(e => (e.pretest?.timedItems ?? 0) + (e.posttest?.timedItems ?? 0) > 0).length,
     thresholds: [...thresholds.entries()].map(([key, t]) => { const [kind, testSetId, position] = key.split('|'); return { kind, testSetId, position: Number(position), ...t }; })
       .sort((a, b) => a.kind.localeCompare(b.kind) || a.position - b.position),
@@ -292,7 +290,7 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
 
   return {
     sample: {
-      accountsInExport: students.length, testAccountsExcluded: testAccounts.length, pilotAccountsExcluded: pilotAccounts.length, analysed: included.size,
+      accountsInExport: students.length, testAccountsExcluded: testAccounts.length, analysed: included.size,
       withPretest: [...included].filter(p => f.pretest.has(p)).length, withPosttest: [...included].filter(p => f.posttest.has(p)).length,
       paired: paired.length, withCTA: ctaStudents.length, completeDatasets: complete, targetCompleteDatasets: 30,
       forms: f.info, otherForms: f.otherForms.length, missing: attrition.filter(a => a.missing.length),
@@ -303,7 +301,7 @@ export function analyzeStudy({ students = [], testItems = [], cta = [], violatio
       reliability: clean.reliability, objective5: clean.objective5 },
     cta: { n: ctaStudents.length, percentage: S.describe(ctaPct), bands, basis: ctaResult.basis, icc: ctaResult.icc },
     objective5,
-    questionnaires: questionnaires(questionnaire, questionnaireMap, pilot),
+    questionnaires: questionnaires(questionnaire, questionnaireMap),
     aiOutputQuality: aiQuality(aiRatings),
     errorLog: { totalViolations, perMisconception, perConnective: perConnectiveErrors,
       timeOnTaskMinutes: S.describe(numbers('sessionMinutes')), practiceAttempts: S.describe(numbers('practiceAttempts')),

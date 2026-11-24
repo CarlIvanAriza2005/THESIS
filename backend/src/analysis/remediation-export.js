@@ -24,18 +24,17 @@ export const CAVEATS = Object.freeze([
 // identities are, and only a testAccount flag leaves the database. Every account whose email
 // starts with TEST_EMAIL_PREFIX (the browser specs' throwaway accounts) is a test account too.
 export const TEST_EMAIL_PREFIX = 'e2e-test-';
-// pilotAccounts: emails or student IDs of the pilot (a file, matched here like testAccounts); their
-// timings give the Response Time Effort thresholds. Only a pilotAccount flag leaves the database.
+const operationCount = node => (node.type === 'variable' ? 0
+  : 1 + (node.type === 'negation' ? operationCount(node.operand) : operationCount(node.left) + operationCount(node.right)));
 // Per-question timing (test_response_timings) is exported as rows; answer patterns are computed
 // here from the final answers, and only the flags leave (no answers are exported).
-export async function collectRemediationExport(pool, { pseudonymKey, includeAllStudents = false, testAccounts = [], pilotAccounts = [] } = {}) {
+export async function collectRemediationExport(pool, { pseudonymKey, includeAllStudents = false, testAccounts = [] } = {}) {
   const key = pseudonymKey ?? randomBytes(32).toString('hex');
   const hashed = (prefix, id) => `${prefix}-${createHmac('sha256', key).update(id).digest('hex').slice(0, 12)}`;
   const pseudonym = id => hashed('S', id);
   const testSet = new Set(testAccounts.map(a => a.trim().toLowerCase()).filter(Boolean));
-  const pilotSet = new Set(pilotAccounts.map(a => a.trim().toLowerCase()).filter(Boolean));
   const testItems = [], cta = [], violations = [], timings = [], testFlags = [];
-  let testAccountsMatched = 0, testAccountsByPrefix = 0, pilotAccountsMatched = 0;
+  let testAccountsMatched = 0, testAccountsByPrefix = 0;
   const client = await pool.connect();
   try {
     await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
@@ -73,17 +72,16 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
       const testAccount = listed || byPrefix;
       if (listed) testAccountsMatched++;
       if (byPrefix) testAccountsByPrefix++;
-      const pilotAccount = pilotSet.has(id.toLowerCase()) || (email !== null && pilotSet.has(email.toLowerCase()));
-      if (pilotAccount) pilotAccountsMatched++;
       const distinctExercises = (await client.query(
         'SELECT count(DISTINCT exercise_id)::int AS n FROM attempts WHERE student_id = $1 AND adaptive_result IS NOT NULL', [id])).rows[0].n;
-      // Item-level test results (no formulas or answers): connective is the item's root connective.
+      // Item-level test results (no formulas or answers): connective is the item's root connective;
+      // steps is its number of intermediate steps (operations below the root), for the RTE threshold.
       for (const r of (await client.query(`SELECT s.kind, s.test_set_id AS "testSetId", r.position, e.formula,
           (r.diagnostic->>'isCorrect')::boolean AS correct
         FROM test_sessions s JOIN test_responses r ON r.session_id = s.id JOIN exercises e ON e.id = r.exercise_id
         WHERE s.student_id = $1 AND s.submitted_at IS NOT NULL ORDER BY s.kind, s.test_set_id, r.position`, [id])).rows) {
         testItems.push({ pseudonym: p, kind: r.kind, testSetId: r.testSetId, position: r.position + 1,
-          connective: parseFormula(r.formula).type, isCorrect: r.correct === true });
+          connective: parseFormula(r.formula).type, steps: operationCount(parseFormula(r.formula)) - 1, isCorrect: r.correct === true });
       }
       // Per-question timing (optional, browser-recorded; position 1-based like testItems).
       if (hasTimingTable) for (const t of (await client.query(`SELECT s.kind, s.test_set_id AS "testSetId", t.position, t.active_ms AS "activeMs",
@@ -121,13 +119,13 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
         episodesResolved: metrics.filter(m => m.status === 'resolved').length,
         pretestCorrect: score('pretest').correct, pretestTotal: score('pretest').total,
         posttestCorrect: score('posttest').correct, posttestTotal: score('posttest').total, ...sessionColumns(sessions),
-        distinctExercises, testAccount, pilotAccount });
+        distinctExercises, testAccount });
       for (const m of metrics) episodes.push({ pseudonym: p, ...m });
     }
     await client.query('ROLLBACK');
     return { students, episodes, testItems, cta, violations, timings, testFlags, summary: {
       testAccounts: { listed: testSet.size, matched: testAccountsMatched, emailPrefix: TEST_EMAIL_PREFIX, byEmailPrefix: testAccountsByPrefix },
-      pilotAccounts: { listed: pilotSet.size, matched: pilotAccountsMatched }, timingTable: hasTimingTable,
+      timingTable: hasTimingTable,
       generatedAt: new Date().toISOString(),
       cohort: includeAllStudents ? 'ALL STUDENTS (TESTING ONLY, NOT FOR RESEARCH USE)' : 'students with recorded research consent',
       pseudonyms: pseudonymKey ? 'keyed (EXPORT_PSEUDONYM_KEY): stable across exports with the same key' : 'random key: not linkable across exports',
