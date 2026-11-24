@@ -56,3 +56,103 @@ Mistake types (`MISTAKES`, one per rule-engine code). These describe what the an
 | `IMP_COUNTEREXAMPLE_ACCEPTED` | With →, answering true when the "if" part is true and the "then" part is false. | pending |
 | `IFF_MATCH_REJECTED` | With ↔, answering false when both parts have the same value. | pending |
 | `IFF_MISMATCH_ACCEPTED` | With ↔, answering true when the two parts have different values. | pending |
+
+## Content module (added 2026-11-25)
+
+Text only for now: the guide page, symbol-sheet route, lesson-card display and home-page section are built in later prompts. Everything in `learning-content.js` ships in the public site bundle, which anyone can read before the pre-test, so it states no truth rules; a test (`backend/tests/unit/learning-content.test.js`) checks the guide, symbol sheet, home section, step notes, operation table and landing sentences for rule wording.
+
+### Logic operations (`OPERATIONS`; used by the guide, symbol sheet, home section and all labels)
+
+| Symbol | Name | Formal name | How to read it | In code | Review |
+|---|---|---|---|---|---|
+| ¬ | Not | negation | not p ("it is not the case that p") | `!p` | pending |
+| ∧ | And | conjunction | p and q | `p && q` | pending |
+| ∨ | Or | disjunction | p or q | `p \|\| q` | pending |
+| → | If … then | implication | if p, then q | none: "No single operator; read it as "if …, then …"" | pending |
+| ↔ | If and only if | biconditional | p if and only if q | none: "No single operator in most languages" | pending |
+
+Questions for the adviser: (a) `==` is the usual code form of ↔ for true/false values, and `!p || q` of →, but both give away the rule, so the sheet shows none for them; (b) ∨ reads "p or q" here, while the English wording rule below adds "or both", which also tells the reader the rule.
+
+### "Before you start" guide (`GUIDE`)
+
+| Section | Text | Review |
+|---|---|---|
+| What is a proposition? | A proposition is a statement that is either true or false. / "It is raining" is a proposition: right now it is either true or false. "Close the door" is not a proposition, because it is neither true nor false. | pending |
+| p, q and r | Letters such as p, q and r stand for propositions, so that long statements stay short. Each letter is a placeholder for one statement. Examples: p = It is raining. q = The ground is wet. r = The class has started. | pending |
+| Logic operations | A logic operation joins propositions, or changes one, to make a bigger statement. There are five, each with its own symbol: ¬ ∧ ∨ → ↔. Textbooks call them "connectives"; on this site we say "logic operation". / The table shows each symbol, its name, how to read it aloud, and how it is written in code where a programming language has it. (+ the operations table) | pending |
+| T and F | Every proposition has a truth value: true (T) or false (F). / Each question tells you the values of p, q and r. You work out whether the whole statement is true or false. | pending |
+| How to answer | Choose True or False for each step, then for the final answer. / In the pre-test and post-test, only the final answer is scored. No feedback is shown until you submit the whole test. | pending |
+| Why steps? | Solve the smaller parts first, then use their values for the whole statement. / It works like brackets in math, where you work out what is inside the brackets before the rest. A program does the same when it checks a condition piece by piece. | pending |
+| Example: the order of steps for (p → q) ∧ r | This example shows only the order. Each question gives you the values to use. 1. Find the part inside the brackets: p → q. 2. Step 1: work out p → q, using the values of p and q. 3. Step 2: use your answer from step 1 together with r to work out the ∧. 4. Final answer: the result of step 2 is the value of the whole statement. | pending |
+
+### Symbol sheet (`SYMBOL_SHEET`; rows from `OPERATIONS`)
+
+Title "Symbol sheet"; subtitle "The five logic operations"; columns Symbol / Name / How to read it / In code; footer "p, q and r stand for statements that are either true (T) or false (F)." Review: pending.
+
+### Home page "What is this?" (`HOME_ABOUT`)
+
+| Part | Text | Review |
+|---|---|---|
+| Propositions | Logic Lab is practice for propositional logic: statements that are either true or false, and how they combine. | pending |
+| Letters | Letters such as p, q and r stand for statements, for example p = "It is raining" and q = "The ground is wet". | pending |
+| Operations | Five logic operations join or change statements: (+ the operations table) | pending |
+| Session flow | How the session works: Pre-test: 25 questions that record where you start. No feedback during the test. / Practice: Questions with instant feedback and explanations of any mistakes. / Post-test: 25 questions that record where you finish. / Tasks: Three short written reasoning tasks. / Questionnaire: Tell us what you think of the system. | pending |
+
+### Step notes (`STEP_NOTES`; already shown on the existing screens)
+
+| Where | Text | Review |
+|---|---|---|
+| Every test page, pre-test and post-test alike | Why steps? Solve the smaller parts first, then use their values for the whole statement. | pending |
+| Practice exercise page (replaces "First, evaluate the smaller operations. Then choose your final answer.") | Why steps? Solve the smaller parts first, then use their values for the whole statement. If you get a step wrong, the system can see exactly where, so the explanation focuses on that part. | pending |
+
+### English wording rules and sentence bank (`ENGLISH`; for the English renderer, a later prompt)
+
+Wording: ¬ "it is not the case that …"; ∧ "… and …"; ∨ "… or …, or both"; → "if …, then …"; ↔ "… if and only if …". Every sentence is a simple present-tense statement, never a question or a command. Question: if the renderer is used inside tests, "or both" tells students the ∨ rule; please confirm.
+
+Sentences (24). Everyday: It is raining. The ground is wet. The bus is late. The store is open. I bring an umbrella. The class has started. The light is on. The door is locked. Today is a holiday. The team wins the game. The phone is charged. Maria passes the exam. Computing: The user is logged in. The account is verified. The password is correct. The file exists. The server is online. The battery is low. The input is a number. The list is empty. The download is complete. The Wi-Fi is connected. The program has an error. The cache is full. Review: pending.
+
+### Lesson cards (practice only; `backend/src/content/lesson-cards.js`)
+
+These state truth rules, so they are kept on the server and served only by `GET /api/v1/exercises/lessons`, which is locked until the pre-test is submitted. They are listed here for review but are not in `learning-content.js`. Truth tables are computed by the rule engine. The common mistake is shown with the "Where to focus" text for its code; which mistake to show is the author's choice per operation, not a measured frequency.
+
+| Operation | Meaning | Everyday example | Code example | Common mistake (code and note) | Review |
+|---|---|---|---|---|---|
+| ¬ | ¬p has the opposite value of p. If p is true, ¬p is false; if p is false, ¬p is true. | p: "It is raining." ¬p: "It is not the case that it is raining", that is, "It is not raining." | `if (!isLoggedIn) { showLoginButton(); }` | NEG_TRUE_NOT_INVERTED: ¬ always flips the value: when p is true, ¬p is false. | pending |
+| ∧ | p ∧ q is true only when p and q are both true. If either part is false, the whole statement is false. | "It is a holiday and the store is open" is true only on a holiday when the store is also open. | `if (isLoggedIn && isVerified) { openDashboard(); }` | AND_FALSE_OPERAND_ACCEPTED: One false part is enough to make p ∧ q false. | pending |
+| ∨ | p ∨ q is true when at least one of p and q is true, including when both are. It is false only when both are false. | "I bring an umbrella or I wear a jacket" is true if I do either one, or both. | `if (isAdmin \|\| isOwner) { allowEdit(); }` | OR_TRUE_OPERAND_REJECTED: In logic, "or" means "or both": one true part is enough to make p ∨ q true. | pending |
+| → | p → q is false only when p is true and q is false. In every other case it is true, including whenever p is false. | "If it is raining, then the ground is wet" is broken only when it rains and the ground stays dry. On a dry day the statement is not broken, so it counts as true. | `const promiseKept = !isRaining \|\| hasUmbrella;` | IMP_TRUE_CASE_REJECTED: When the "if" part is false, p → q is true, whatever q is. | pending |
+| ↔ | p ↔ q is true when p and q have the same value: both true or both false. It is false when they differ. | "The light is on if and only if the switch is up" is true when both happen, and also when neither happens. | `const inSync = (isSwitchUp === isLightOn);` | IFF_MATCH_REJECTED: Both false is also a match, so p ↔ q is true. | pending |
+
+### Plain-language replacements on existing screens (`LEVELS`, `STATUS`, `NEXT_ACTIONS`, `DASHBOARD`, `PROGRESS`, `PRACTICE`, `HISTORY`, `STUDY_PLAN`, `TEST_RESULTS`, `LANDING`)
+
+Display text only: the data, API codes (`mastered`, `negation`, `difficultyLevel` 1-3 and so on), export columns and manuscript terms are unchanged. The dashboard API now returns codes only (`nextAction.action`; needs-attention `kind` and `connective`), worded in the frontend.
+
+| Before | After | Where | Review |
+|---|---|---|---|
+| Level 1 / Level 2 / Level 3 | Warm-up / Standard / Challenge | practice header, exercise cards, suggested practice, progress, learning history, study plan | pending |
+| Level not assigned | No level yet | progress | pending |
+| Mastered (status) | Got it ✓ | progress | pending |
+| Not mastered | Keep practising | progress | pending |
+| negation, conjunction, and so on (shown as names) | Not (¬), And (∧), Or (∨), If … then (→), If and only if (↔) | practice header, exercise cards, progress, learning history, study plan, messages | pending |
+| You've mastered all 5 connectives. / You've mastered X of 5 connectives, and practiced Y. | Got it ✓ on all 5 logic operations. / Got it ✓ on X of 5 logic operations, and practiced Y. | dashboard | pending |
+| Connectives mastered | Logic operations: Got it ✓ | dashboard, progress | pending |
+| Keep practicing {connective} (from the server) | Keep practising {operation} | dashboard, needs attention | pending |
+| {study-plan title} (from the server) | Study plan: {operation} | dashboard, needs attention | pending |
+| Take the pre-test, Continue your test, and the other main buttons (from the server) | same wording, now in `NEXT_ACTIONS` | dashboard main button | pending |
+| Mastery means at least 4 correct answers in your latest 5 scored Level 2-3 attempts for a connective. Every question is a chance to build understanding. | "Got it ✓" means at least 4 of your latest 5 answers at Standard or Challenge level are correct for that logic operation. Every question is a chance to build understanding. | progress | pending |
+| X correct out of Y recent scored Level 2-3 attempts. Complete 5 scored Level 2-3 attempts to assess mastery. | X correct out of your latest Y answers at Standard or Challenge level. Answer 5 at Standard or Challenge level to see whether you have got it. | progress | pending |
+| Start practicing to build your first evidence window. Level 1 practice does not count toward mastery. | Start practicing to build your first set of answers. Warm-up questions do not count toward "Got it ✓". | progress | pending |
+| X of your last Y Level 2-3 answers correct. Mastery reached. / Keep practicing. | X of your last Y answers at Standard or Challenge level are correct. Got it ✓ / Keep practising. | practice result | pending |
+| Building your progress: X of 5 scored Level 2-3 attempts. | Building your progress: X of 5 answers at Standard or Challenge level. | practice result | pending |
+| Level 1 practice builds foundations and does not count toward mastery. | Warm-up questions build foundations and do not count toward "Got it ✓". | practice result | pending |
+| Let us take a smaller step. Practice Level N next. | Let us take a smaller step. Practice at {Warm-up/Standard/Challenge} level next. | practice result | pending |
+| Try 2-3 more {connective} exercises at Level N. | Try 2-3 more {operation} questions at {level} level. | practice result | pending |
+| You reached mastery of {connective} before. A short refresher on this rule should help. | You had "Got it ✓" for {operation} before. A short refresher on this rule should help. | practice result | pending |
+| recent {connective} answers / how {connective} works | recent {operation} answers / how {operation} works | practice result | pending |
+| Practice exercise N ({connective}, Level N) | Practice exercise N ({operation}, {level}) | suggested practice | pending |
+| Refresher after earlier mastery | Refresher after you had "Got it ✓" | learning history | pending |
+| (from Level N, the nearest level with matching exercises) / Practice exercise N (Level N) | (from {level} level, the nearest level with matching exercises) / Practice exercise N ({level}) | study plan | pending |
+| This score is separate from practice mastery. | This score is separate from your practice progress. | test results | pending |
+| Connectives such as not, and, or, if-then, and if-and-only-if combine propositions into larger ones. / the connectives you practice here / Practice the five connectives with instant feedback and explanations. | Logic operations such as not, and, or, if … then, and if and only if combine propositions into larger ones. / the logic operations you practice here / Practice the five logic operations (¬ ∧ ∨ → ↔) with instant feedback and explanations. | landing page | pending |
+
+Notes for the adviser: the proposal's "Keep practising" uses British spelling, while the rest of the site uses "practice/practicing"; please choose one. The Study Plan screen's own episode titles and the researcher-only CTA scoring page were not changed (the Study Plan is off by default). Server error messages shown on the Tests page are unchanged. The landing page's Section 1 rule example ("if it rains …") changes in the next prompt.

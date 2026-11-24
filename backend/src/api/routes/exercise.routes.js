@@ -6,6 +6,7 @@ import { ApplicationError } from '../../application/errors.js';
 import { templateAnnotationFor, aboutFormulaView } from '../../domain/logic/template-association.js';
 import { selectFocusedPractice } from '../../domain/logic/focused-practice.js';
 import { violationOperation } from '../../domain/logic/pretest-focus.js';
+import { lessonCards, LESSON_CARDS_STATUS, LESSON_CARDS_VERSION } from '../../content/lesson-cards.js';
 
 const operators = { conjunction: '\\land', disjunction: '\\lor', implication: '\\rightarrow', biconditional: '\\leftrightarrow' };
 function tex(node) {
@@ -38,6 +39,8 @@ export function createExerciseRouter({ exerciseReader, exerciseCatalog, feedback
   // "Practice this" from Where to focus: practice exercises for one operation that can reveal the
   // pre-test's detected mistake (selectFocusedPractice, the remediation-v2 exposure rule, from
   // Level 1 up). Suggestions only: the full library stays open. Behind the practice lock.
+  // Practice-only lesson cards (they state truth rules): served only here, behind the practice lock.
+  router.get('/exercises/lessons', (_req, res) => res.json({ version: LESSON_CARDS_VERSION, status: LESSON_CARDS_STATUS, cards: lessonCards() }));
   router.get('/exercises/focus', async (req, res, next) => {
     try {
       const { operation, mistake } = req.query;

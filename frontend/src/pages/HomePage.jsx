@@ -4,6 +4,7 @@ import {assessmentApi} from '../api/client.js';
 import PracticeShell from '../components/PracticeShell.jsx';
 import PracticeLocked from '../components/PracticeLocked.jsx';
 import FocusAreas from '../components/FocusAreas.jsx';
+import {DASHBOARD,NEXT_ACTIONS} from '../content/learning-content.js';
 
 // Home dashboard. The main action is chosen by server-side rules (/dashboard);
 // this page only displays it. Practice is locked by the server until the pre-test is
@@ -19,21 +20,21 @@ export default function HomePage(){
     {!data&&!error&&<p role="status" className="notice mt-8">Loading your dashboard...</p>}
     {error&&<div className="mt-8 rounded-2xl border border-stone-200 bg-white p-6"><p className="text-stone-600">We could not load your dashboard right now.</p><Link className="primary max-w-xs" to="/exercises">Go to practice</Link></div>}
     {data&&<>
-      <p className="mt-3 text-stone-600" data-testid="status-line">{s.mastered===s.total?`You've mastered all ${s.total} connectives.`:`You've mastered ${s.mastered} of ${s.total} connectives${s.practiced?`, and practiced ${s.practiced}`:''}.`}</p>
+      <p className="mt-3 text-stone-600" data-testid="status-line">{s.mastered===s.total?DASHBOARD.statusAll(s.total):DASHBOARD.status(s.mastered,s.total,s.practiced)}</p>
       <section className="mt-8 rounded-2xl border border-stone-200 bg-white p-8">
         <p className="text-sm font-semibold text-stone-500">Your next step</p>
-        <Link data-testid="main-action" className="primary max-w-xs" to={data.nextAction.to}>{data.nextAction.label} <span aria-hidden="true">&#8594;</span></Link>
+        <Link data-testid="main-action" className="primary max-w-xs" to={data.nextAction.to}>{NEXT_ACTIONS[data.nextAction.action]??data.nextAction.action} <span aria-hidden="true">&#8594;</span></Link>
         {data.practiceOpen===false&&<PracticeLocked action={false}/>}
       </section>
       <FocusAreas areas={data.focus}/>
       <section className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-3xl font-semibold">{s.mastered}/{s.total}</p><p className="text-sm text-stone-500">Connectives mastered</p></div>
+        <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-3xl font-semibold">{s.mastered}/{s.total}</p><p className="text-sm text-stone-500">{DASHBOARD.gotItCount}</p></div>
         <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-3xl font-semibold">{data.needsAttention.length}</p><p className="text-sm text-stone-500">Topics to review</p></div>
         <div className="rounded-xl border border-stone-200 bg-white p-5"><p className="text-sm">Pre-test: <strong>{s.tests.pretest?'Done':'Not taken'}</strong></p><p className="mt-1 text-sm">Post-test: <strong>{s.tests.posttest?'Done':'Not taken'}</strong></p><Link className="mt-2 inline-block text-sm text-emerald-800 underline" to="/tests">Tests</Link></div>
       </section>
       {data.needsAttention.length>0&&<section className="mt-6 rounded-xl border border-stone-200 bg-white p-6" data-testid="needs-attention">
         <h2 className="font-semibold">Needs attention</h2>
-        <ul className="mt-3 space-y-2">{data.needsAttention.map((item,i)=><li key={i}><Link className="text-emerald-800 underline capitalize" to={item.to}>{item.label}</Link>{item.accuracy!=null&&<span className="ml-2 text-sm text-stone-500">({Math.round(item.accuracy*100)}% recent accuracy)</span>}</li>)}</ul>
+        <ul className="mt-3 space-y-2">{data.needsAttention.map((item,i)=><li key={i}><Link className="text-emerald-800 underline" to={item.to}>{DASHBOARD.needsAttention(item)}</Link>{item.accuracy!=null&&<span className="ml-2 text-sm text-stone-500">({Math.round(item.accuracy*100)}% recent accuracy)</span>}</li>)}</ul>
       </section>}
       <Link className="mt-6 inline-block text-sm text-emerald-800 underline" to="/progress">See your full progress</Link>
     </>}

@@ -87,7 +87,7 @@ test('the dashboard greets by name and suggests the next step, even during an ac
     JSON.stringify([{ exerciseId, version: 'v1', formula: '¬p', variableAssignment: { p: true } }])]);
   const first = (await request('/dashboard', { token: student.token })).body;
   assert.equal(first.fullName, 'Cara Diaz');
-  assert.deepEqual(first.nextAction, { action: 'take-pretest', label: 'Take the pre-test', to: '/tests' });
+  assert.deepEqual(first.nextAction, { action: 'take-pretest', to: '/tests' });
   assert.deepEqual(first.summary, { mastered: 0, total: 5, practiced: 0, tests: { pretest: false, posttest: false } });
   const started = await request('/tests/sessions', { token: student.token, body: { testSetId: 'dash-pre' } });
   assert.equal((await request('/progress', { token: student.token })).status, 409);

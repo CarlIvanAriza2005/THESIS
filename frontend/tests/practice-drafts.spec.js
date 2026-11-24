@@ -49,7 +49,7 @@ test('renewing keeps practice drafts and the page mounted; another student never
   await page.getByRole('button',{name:'Sign in'}).click();
   await expect(page).toHaveURL(/\/app/);
   await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Learn',exact:true}).click();
-  await page.getByRole('link',{name:/conjunction \/ Level 2/i}).click();
+  await page.getByRole('link',{name:/And \(∧\) \/ Standard/}).click();
   await expect(page.getByTestId('exercise-formula')).toBeVisible();
   await expect(page.locator('input[name="/right"][value="true"]')).not.toBeChecked();
   await expect(page.locator('input[name="/right"][value="false"]')).not.toBeChecked();

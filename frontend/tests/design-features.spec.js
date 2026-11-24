@@ -6,7 +6,7 @@ const root=process.env.ANNOTATION_UI_ROOT||'http://127.0.0.1:5175';
 const token=seconds=>`test.${Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+seconds})).toString('base64url')}.test`;
 const rows=['negation','conjunction','disjunction','implication','biconditional'].map((connectiveType,i)=>({connectiveType,hasAttempts:i<2,masteryStatus:i===0?'mastered':'not-mastered',currentDifficulty:i<2?2:null,mastery:{scoredCount:i<2?5:0,correctCount:i===0?5:2,accuracy:i===0?1:i===1?0.4:null,sufficientEvidence:i<2,mastered:i===0}}));
 const dashboard={fullName:'Ana Reyes',nextAction:{action:'continue-practice',label:'Continue practicing',connective:'conjunction',to:'/exercises?connective=conjunction&level=2'},
-  summary:{mastered:1,total:5,practiced:2,tests:{pretest:true,posttest:false}},needsAttention:[{kind:'practice',connective:'conjunction',label:'Keep practicing conjunction',accuracy:0.4,to:'/exercises?connective=conjunction&level=2'}]};
+  summary:{mastered:1,total:5,practiced:2,tests:{pretest:true,posttest:false}},needsAttention:[{kind:'practice',connective:'conjunction',accuracy:0.4,to:'/exercises?connective=conjunction&level=2'}]};
 const history={mistakes:[{attemptId:'att-1',submittedAt:'2026-10-21T02:00:00.000Z',targetConnective:'negation',difficultyLevel:1,formulaTex:String.raw`\neg \mathrm{p}`,variableAssignment:{p:true},studentAnswer:'true',correctValue:false,explanation:'Negation flips a true value to false.',explanationStatus:'generated',helpfulness:null}],
   remediation:[{attemptId:'att-1',submittedAt:'2026-10-21T02:00:00.000Z',targetConnective:'negation',action:'assign-practice',profile:'introductory',currentDifficulty:1}]};
 
@@ -62,10 +62,10 @@ test('sign-up asks for name and password confirmation, then signs in and opens t
 test('the dashboard shows one rule-based main action, a status line, and items needing attention',async({page})=>{
   const {errors}=await mock(page);
   await page.goto(`${root}/app`);
-  await expect(page.getByTestId('status-line')).toHaveText("You've mastered 1 of 5 connectives, and practiced 2.");
+  await expect(page.getByTestId('status-line')).toHaveText('Got it ✓ on 1 of 5 logic operations, and practiced 2.');
   await expect(page.getByTestId('main-action')).toHaveAttribute('href','/exercises?connective=conjunction&level=2');
   await expect(page.getByTestId('main-action')).toContainText('Continue practicing');
-  await expect(page.getByTestId('needs-attention')).toContainText('Keep practicing conjunction');
+  await expect(page.getByTestId('needs-attention')).toContainText('Keep practising And (∧)');
   const nav=page.getByRole('navigation',{name:'Main'});
   await expect(nav.getByRole('link')).toHaveText(['Home','Learn','Progress','Profile']);
   expect(errors).toEqual([]);

@@ -31,7 +31,7 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   });
   await page.goto(`${root}/exercises/exercise-demo`);
   await expect(page.getByTestId('exercise-formula')).toBeVisible();
-  await expect(page.getByText('· Level 2',{exact:false})).toBeVisible();
+  await expect(page.getByText('· Standard',{exact:false})).toBeVisible();
   await expect(page.locator('.session-warning')).toBeVisible();
   await page.keyboard.press('t');
   await expect(page.locator('input[name="/right"][value="true"]')).toBeChecked();
@@ -63,7 +63,7 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
   await page.screenshot({path:`${folder}/feedback.png`});
   await page.getByRole('link',{name:'Progress',exact:true}).click();
-  await expect(page.getByTestId('progress-negation')).toContainText('Mastered');
+  await expect(page.getByTestId('progress-negation')).toContainText('Got it ✓');
   await expect(page.getByRole('meter')).toHaveCount(5);
   await page.screenshot({path:`${folder}/dashboard.png`,fullPage:true});
   await page.setViewportSize({width:390,height:844});
@@ -71,7 +71,7 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   // The navigation calls the exercise library "Learn" (renamed after this spec was written).
   await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Learn',exact:true}).click();
-  await page.getByRole('link',{name:/conjunction \/ Level 2/i}).click();
+  await page.getByRole('link',{name:/And \(∧\) \/ Standard/}).click();
   await expect(page.locator('input[name="final"][value="true"]')).not.toBeChecked();
   await page.screenshot({path:`${folder}/exercise-mobile.png`,fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

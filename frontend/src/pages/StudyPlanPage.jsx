@@ -3,6 +3,7 @@ import {Link} from 'react-router-dom';
 import {assessmentApi} from '../api/client.js';
 import PracticeShell from '../components/PracticeShell.jsx';
 import PracticeLocked,{isPracticeLocked} from '../components/PracticeLocked.jsx';
+import {STUDY_PLAN,operationLabel} from '../content/learning-content.js';
 
 // Proposed remediation-v2 Study Plan. Shows only what the server derives from the
 // student's own attempts; it describes patterns in answers, not what a student believes.
@@ -13,13 +14,13 @@ function Episode({episode}){
       <h2 className="text-lg font-semibold">{episode.title}</h2>
       <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">{episode.status==='needs-support'?'Needs extra help':'In progress'}</span>
     </div>
-    <p className="mt-1 text-xs capitalize text-stone-500">{episode.connective}</p>
+    <p className="mt-1 text-xs text-stone-500">{operationLabel(episode.connective)}</p>
     {episode.reviewCard&&<p className="mt-4 leading-7 text-stone-700">{episode.reviewCard}</p>}
     <p className="mt-4 text-sm text-stone-600" data-testid="episode-progress">Correct in a row on this pattern: {episode.streak} of {episode.required}</p>
     {episode.status==='needs-support'&&<p className="mt-2 text-sm text-stone-600">This pattern has come back a few times. Consider asking your instructor to go over it with you.</p>}
     {practice?.exercises?.length>0?<div className="mt-4">
-      <p className="text-sm font-semibold">Focused practice{practice.fallback?` (from Level ${practice.level}, the nearest level with matching exercises)`:''}</p>
-      <ul className="mt-2 space-y-1">{practice.exercises.map((e,i)=><li key={e.exerciseId}><Link className="text-emerald-800 underline" to={`/exercises/${e.exerciseId}`}>Practice exercise {i+1} (Level {e.difficultyLevel})</Link></li>)}</ul>
+      <p className="text-sm font-semibold">Focused practice{practice.fallback?STUDY_PLAN.fallback(practice.level):''}</p>
+      <ul className="mt-2 space-y-1">{practice.exercises.map((e,i)=><li key={e.exerciseId}><Link className="text-emerald-800 underline" to={`/exercises/${e.exerciseId}`}>{STUDY_PLAN.exerciseLink(i+1,e.difficultyLevel)}</Link></li>)}</ul>
     </div>:<p className="mt-4 text-sm text-stone-500">No matching practice exercises are available yet. Keep practicing from the library.</p>}
   </article>;
 }

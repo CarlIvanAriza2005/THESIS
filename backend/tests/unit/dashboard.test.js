@@ -9,18 +9,18 @@ const fresh = CONNECTIVES.map(c => row(c));
 const base = { activeSessionId: null, testKinds: ['pretest', 'posttest'], submittedKinds: [], studyPlanOpen: 0, progress: fresh };
 
 test('the main action follows the documented priority', () => {
-  assert.deepEqual(nextAction({ ...base, activeSessionId: 's1' }), { action: 'continue-test', label: 'Continue your test', to: '/tests/sessions/s1' });
+  assert.deepEqual(nextAction({ ...base, activeSessionId: 's1' }), { action: 'continue-test', to: '/tests/sessions/s1' });
   assert.equal(nextAction(base).action, 'take-pretest');
   const afterPre = { ...base, submittedKinds: ['pretest'] };
   assert.equal(nextAction({ ...afterPre, studyPlanOpen: 2 }).action, 'study-plan');
-  assert.deepEqual(nextAction(afterPre), { action: 'start-practice', label: 'Start practicing', connective: 'negation', to: '/exercises?connective=negation' });
+  assert.deepEqual(nextAction(afterPre), { action: 'start-practice', connective: 'negation', to: '/exercises?connective=negation' });
 });
 
 test('practice resumes the first attempted, unmastered connective before untouched ones', () => {
   const progress = [row('negation', { hasAttempts: true, mastered: true }), row('conjunction'), row('disjunction', { hasAttempts: true, level: 1 }),
     row('implication'), row('biconditional')];
   assert.deepEqual(nextAction({ ...base, submittedKinds: ['pretest'], progress }),
-    { action: 'continue-practice', label: 'Continue practicing', connective: 'disjunction', to: '/exercises?connective=disjunction&level=1' });
+    { action: 'continue-practice', connective: 'disjunction', to: '/exercises?connective=disjunction&level=1' });
 });
 
 test('the post-test is suggested only once all five connectives are mastered', () => {

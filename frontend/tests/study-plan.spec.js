@@ -31,8 +31,8 @@ test('open, needs-support, and resolved episodes render with focused practice an
   await expect(card).toContainText('When an implication is false');
   await expect(card).toContainText(open.reviewCard);
   await expect(card.getByTestId('episode-progress')).toHaveText('Correct in a row on this pattern: 1 of 3');
-  await expect(card).toContainText('from Level 2, the nearest level with matching exercises');
-  await expect(card.getByRole('link',{name:'Practice exercise 1 (Level 2)'})).toHaveAttribute('href','/exercises/f-1');
+  await expect(card).toContainText('from Standard level, the nearest level with matching exercises');
+  await expect(card.getByRole('link',{name:'Practice exercise 1 (Standard)'})).toHaveAttribute('href','/exercises/f-1');
   const help=page.getByTestId('episode-IFF_MATCH_REJECTED');
   await expect(help).toContainText('Needs extra help');
   await expect(help).toContainText('No matching practice exercises are available yet');

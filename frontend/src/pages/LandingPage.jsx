@@ -3,6 +3,7 @@ import {useAuth} from '../context/AuthContext.jsx';
 import Formula from '../components/Formula.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import {SITE} from '../config/site.js';
+import {LANDING} from '../content/learning-content.js';
 
 // Public landing page. Describes the system as it is: rule-based adaptive
 // practice for the five logical connectives, with AI-assisted explanations.
@@ -28,12 +29,12 @@ export default function LandingPage(){
       </section>
       <Section id="what" eyebrow="1 · WHAT IS PROPOSITIONAL LOGIC?" title="Statements that are true or false, and how they combine."
         visual={<Formula tex={String.raw`p \rightarrow q`}/>}>
-        <p>A proposition is a statement that is either true or false. Connectives such as not, and, or, if-then, and if-and-only-if combine propositions into larger ones.</p>
+        <p>{LANDING.propositionIntro}</p>
         <p>"If it rains, the ground is wet" is an implication: it is false only when it rains and the ground stays dry.</p>
       </Section>
       <Section id="computing" eyebrow="2 · WHY IT MATTERS IN COMPUTER STUDIES" title="The logic behind every condition you write."
         visual={<code className="text-base">if (a &amp;&amp; !b)</code>}>
-        <p>Program conditions, Boolean expressions, digital circuits, and database queries all follow the same rules as the connectives you practice here.</p>
+        <p>{LANDING.computing}</p>
         <p>Reading a condition correctly is the difference between code that works and a subtle bug.</p>
       </Section>
       <Section id="thinking" eyebrow="3 · WHY IT MATTERS FOR CRITICAL THINKING" title="Clear reasoning starts with clear logic."
@@ -48,7 +49,7 @@ export default function LandingPage(){
         <ol className="list-decimal space-y-1 pl-5">
           <li>Create an account and review the privacy and research information.</li>
           <li>Take the pre-test so your starting point is recorded.</li>
-          <li>Practice the five connectives with instant feedback and explanations.</li>
+          <li>{LANDING.stepPractice}</li>
           <li>Track your progress, review your mistakes, and take the post-test.</li>
         </ol>
         <Link to="/register" className="primary mt-4 max-w-xs">Start learning <span aria-hidden="true">&#8594;</span></Link>

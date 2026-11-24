@@ -31,7 +31,7 @@ test('real account dashboard: mastered, in progress, untouched, navigation and m
  writeFileSync(`${directory}/real-progress.json`,JSON.stringify({account:email,...progress},null,2));
  // Progress is reached from the main navigation.
  await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Progress',exact:true}).click();await expect(page).toHaveURL(/progress/);
- const neg=page.getByTestId('progress-negation');await expect(neg).toContainText('80%');await expect(neg).toContainText('Mastered');
+ const neg=page.getByTestId('progress-negation');await expect(neg).toContainText('80%');await expect(neg).toContainText('Got it ✓');
  const conjunction=page.getByTestId('progress-conjunction');await expect(conjunction).toContainText('50%');await expect(conjunction).toContainText('In progress');
  for(const c of ['disjunction','implication','biconditional'])await expect(page.getByTestId('progress-'+c)).toContainText('Not yet attempted');
  await page.screenshot({path:`${directory}/dashboard.png`,fullPage:true});

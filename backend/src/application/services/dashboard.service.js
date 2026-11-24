@@ -2,7 +2,8 @@ import { CONNECTIVES } from '../../domain/logic/formula.js';
 import { createPretestFocusService } from './pretest-focus.service.js';
 
 // One rule-based next action for the Home dashboard, in priority order. These are
-// suggestions and links only and never score anything. Practice itself is locked by the
+// suggestions and links only and never score anything. Codes only: the frontend words them
+// (frontend/src/content/learning-content.js NEXT_ACTIONS, DASHBOARD.needsAttention). Practice itself is locked by the
 // server until the pre-test is submitted (app.js PRACTICE_PATHS), so until then the
 // pre-test is the next step, even while no pre-test is published.
 //   1 an unfinished test                 -> Continue your test
@@ -12,20 +13,20 @@ import { createPretestFocusService } from './pretest-focus.service.js';
 //   5 a post-test exists and isn't taken -> Take the post-test (once all five are mastered)
 //   6 otherwise                          -> View your progress
 export function nextAction({ activeSessionId, testKinds, submittedKinds, studyPlanOpen, progress }) {
-  if (activeSessionId) return { action: 'continue-test', label: 'Continue your test', to: `/tests/sessions/${activeSessionId}` };
-  if (!submittedKinds.includes('pretest')) return { action: 'take-pretest', label: 'Take the pre-test', to: '/tests' };
-  if (studyPlanOpen > 0) return { action: 'study-plan', label: 'Review your study plan', to: '/study-plan' };
+  if (activeSessionId) return { action: 'continue-test', to: `/tests/sessions/${activeSessionId}` };
+  if (!submittedKinds.includes('pretest')) return { action: 'take-pretest', to: '/tests' };
+  if (studyPlanOpen > 0) return { action: 'study-plan', to: '/study-plan' };
   const row = c => progress.find(r => r.connectiveType === c);
   const unfinished = CONNECTIVES.find(c => row(c)?.hasAttempts && row(c)?.masteryStatus !== 'mastered') ??
     CONNECTIVES.find(c => row(c)?.masteryStatus !== 'mastered');
   if (unfinished) {
     const r = row(unfinished);
     return r?.hasAttempts
-      ? { action: 'continue-practice', label: 'Continue practicing', connective: unfinished, to: `/exercises?connective=${unfinished}&level=${r.currentDifficulty}` }
-      : { action: 'start-practice', label: 'Start practicing', connective: unfinished, to: `/exercises?connective=${unfinished}` };
+      ? { action: 'continue-practice', connective: unfinished, to: `/exercises?connective=${unfinished}&level=${r.currentDifficulty}` }
+      : { action: 'start-practice', connective: unfinished, to: `/exercises?connective=${unfinished}` };
   }
-  if (testKinds.includes('posttest') && !submittedKinds.includes('posttest')) return { action: 'take-posttest', label: 'Take the post-test', to: '/tests' };
-  return { action: 'view-progress', label: 'View your progress', to: '/progress' };
+  if (testKinds.includes('posttest') && !submittedKinds.includes('posttest')) return { action: 'take-posttest', to: '/tests' };
+  return { action: 'view-progress', to: '/progress' };
 }
 
 export function createDashboardService({ students, testRepository, progressReader, studyPlanService }) {
@@ -37,9 +38,9 @@ export function createDashboardService({ students, testRepository, progressReade
         progressReader.findForStudent(studentId), studyPlanService.plan(studentId)]);
       const openEpisodes = plan.status === 'available' ? plan.episodes.filter(e => e.status !== 'resolved') : [];
       const needsAttention = [
-        ...openEpisodes.map(e => ({ kind: 'study-plan', label: e.title, to: '/study-plan' })),
+        ...openEpisodes.map(e => ({ kind: 'study-plan', connective: e.connective, violationIdentifier: e.violationIdentifier, to: '/study-plan' })),
         ...progress.filter(r => r.hasAttempts && r.masteryStatus !== 'mastered').map(r => ({ kind: 'practice', connective: r.connectiveType,
-          label: `Keep practicing ${r.connectiveType}`, accuracy: r.mastery?.accuracy ?? null,
+          accuracy: r.mastery?.accuracy ?? null,
           to: `/exercises?connective=${r.connectiveType}&level=${r.currentDifficulty}` })),
       ];
       // "Where to focus" from the pre-test, shown until the post-test is submitted and never during a test.
