@@ -16,3 +16,5 @@ Verified with Playwright and installed Microsoft Edge against the real backend a
 Screenshots: login.png, register.png, workspace.png, expired.png, mobile-login.png.
 
 Only Phase 1 is implemented. Phase 2 is awaiting user review.
+
+The committed files here are refreshed only when the spec runs with UPDATE_UX_SCREENSHOTS=1; by default it writes them to frontend/test-results/ (gitignored).

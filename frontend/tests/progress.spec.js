@@ -2,7 +2,9 @@ import {test,expect} from '@playwright/test';
 import {submitPretest,TEST_EMAIL_PREFIX} from './support/pretest.js';
 import {randomUUID} from 'node:crypto';
 import {mkdirSync,writeFileSync} from 'node:fs';
-const directory='../docs/frontend-phase3';
+// Screenshots and real-progress.json go to the gitignored test-results/ by default. To refresh
+// the committed copies in docs/frontend-phase3/, run with UPDATE_UX_SCREENSHOTS=1.
+const directory=process.env.UPDATE_UX_SCREENSHOTS==='1'?'../docs/frontend-phase3':'test-results/frontend-phase3';
 mkdirSync(directory,{recursive:true});
 test('real account dashboard: mastered, in progress, untouched, navigation and mobile',async({page,context})=>{
  const email=`${TEST_EMAIL_PREFIX}phase3-${randomUUID()}@example.test`,password=`Test-${randomUUID()}`;

@@ -2,7 +2,9 @@ import {test,expect} from '@playwright/test';
 import {TEST_EMAIL_PREFIX} from './support/pretest.js';
 import {randomUUID} from 'node:crypto';
 import {mkdirSync} from 'node:fs';
-const screenshots='../docs/frontend-phase1';
+// Screenshots go to the gitignored test-results/ by default. To refresh the committed
+// copies in docs/frontend-phase1/, run with UPDATE_UX_SCREENSHOTS=1.
+const screenshots=process.env.UPDATE_UX_SCREENSHOTS==='1'?'../docs/frontend-phase1':'test-results/frontend-phase1';
 mkdirSync(screenshots,{recursive:true});
 test('real API: register, login, protected page, bearer request, expiry, logout',async({page})=>{
  const email=`${TEST_EMAIL_PREFIX}phase1-${randomUUID()}@example.test`;
