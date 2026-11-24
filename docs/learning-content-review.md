@@ -214,3 +214,19 @@ Server-side demo content (`backend/src/content/practice-demo.js`, served only by
 | Final answer | The ∧ joins the value from step 1 (false) with r (true). An "and" statement is true only when both parts are true, so the whole statement is false. | pending |
 
 The old practice glossary text ("And: true only when both statements are true", and so on) is gone from the site code; the practice glossary now shows each operation's meaning from the lesson cards (listed above under Lesson cards).
+
+## Test screen, one question per screen (added 2026-11-25)
+
+Same on the pre-test and the post-test. No timing is ever shown to students.
+
+| Key | Text | Review |
+|---|---|---|
+| `TEST_RUNNER.questionOf` | Question {i} of {n} (n from the test) | pending |
+| `TEST_RUNNER.stepLabel` / `finalLabel` | Step {j}: {formula} / Final answer | pending |
+| `TEST_RUNNER.back` / `next` / `toReview` | Back / Next / Review answers | pending |
+| `TEST_RUNNER.savedNote` | Your answers are saved automatically in this browser. Nothing is sent until you submit. | pending |
+| `TEST_RUNNER.restored` | Restored {n} saved answer(s) from this browser. Check them, then continue. (moved, unchanged) | pending |
+| `TEST_RUNNER.reviewTitle` / `reviewIntro` | Review your answers / Check that every question is answered before you submit. Submission is final. | pending |
+| `TEST_RUNNER.answered` / `notAnswered` / `unansweredList` / `goTo` | Answered / Not answered / Not answered yet: / Go to question {i} | pending |
+| `TEST_RUNNER.allAnswered` / `answerAll` | Every question is answered. / Answer every question before submitting. | pending |
+| `TEST_RUNNER.submit` / `submitting` / `backToLast` | Finish and submit all answers / Submitting complete test… / Back to the last question | pending |

@@ -343,3 +343,28 @@ export const DEMO_TEXT = Object.freeze({
   correct: 'Correct. In a real exercise you would now see your progress and the next exercise.',
   finish: 'Start practicing',
 });
+
+// ---------------------------------------------------------------------------------------
+// Test screen, one question per screen (2026-11-25). Same on the pre-test and the post-test.
+// The question count comes from the test itself, never from this file. No timing is ever shown.
+export const TEST_RUNNER = Object.freeze({
+  questionOf: (i, n) => `Question ${i} of ${n}`,
+  stepLabel: (j, formula) => `Step ${j}: ${formula}`,
+  finalLabel: 'Final answer',
+  back: 'Back',
+  next: 'Next',
+  toReview: 'Review answers',
+  savedNote: 'Your answers are saved automatically in this browser. Nothing is sent until you submit.',
+  restored: n => `Restored ${n} saved answer${n === 1 ? '' : 's'} from this browser. Check them, then continue.`,
+  reviewTitle: 'Review your answers',
+  reviewIntro: 'Check that every question is answered before you submit. Submission is final.',
+  answered: 'Answered',
+  notAnswered: 'Not answered',
+  unansweredList: 'Not answered yet:',
+  goTo: i => `Go to question ${i}`,
+  allAnswered: 'Every question is answered.',
+  answerAll: 'Answer every question before submitting.',
+  submit: 'Finish and submit all answers',
+  submitting: 'Submitting complete test…',
+  backToLast: 'Back to the last question',
+});

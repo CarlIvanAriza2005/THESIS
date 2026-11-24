@@ -2,6 +2,7 @@ import { parseFormula } from '../../domain/logic/formula-parser.js';
 import { evaluateFormula } from '../../domain/logic/truth-evaluator.js';
 import { assessResponse } from '../../domain/diagnostics/assess-response.js';
 import { ApplicationError } from '../errors.js';
+import { sanitizeTiming, TEST_TIMING_VERSION } from '../../domain/test-timing.js';
 const invalid = message => new ApplicationError(400,'INVALID_REQUEST',message);
 function sessionId(id) { if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) throw invalid('Invalid test session ID.'); }
 function exact(object,keys) { return object && typeof object==='object' && !Array.isArray(object) && Object.keys(object).length===keys.length && keys.every(key=>Object.hasOwn(object,key)); }
@@ -23,7 +24,10 @@ export function createTestAssessmentService(repository) {
     async read(id,studentId) { sessionId(id); return view(await repository.read(id,studentId)); },
     async submit(id,studentId,body) {
       sessionId(id);
-      if(!exact(body,['answers']) || !Array.isArray(body.answers)) throw invalid('Supply an answers array only.');
+      // answers, plus an optional timing field (research only; never validated, so it can never reject).
+      const keys=body&&typeof body==='object'&&!Array.isArray(body)?Object.keys(body):null;
+      if(!keys || !keys.includes('answers') || !keys.every(key=>key==='answers'||key==='timing') || !Array.isArray(body.answers)) throw invalid('Supply an answers array only.');
+      const timing=session=>({version:TEST_TIMING_VERSION,rows:sanitizeTiming(body.timing,session.items.length)});
       return repository.submit(id,studentId,session=>{
         if(body.answers.length!==session.items.length) throw invalid('Answer every question before submitting.');
         return session.items.map((item,index)=>{
@@ -41,7 +45,7 @@ export function createTestAssessmentService(repository) {
           const {diagnostic}=assessResponse(parseFormula(item.formula),item.variableAssignment,response);
           return {exerciseId:item.exerciseId,response,diagnostic};
         });
-      });
+      },timing);
     },
     async results(id,studentId) { sessionId(id); return repository.results(id,studentId); },
   };

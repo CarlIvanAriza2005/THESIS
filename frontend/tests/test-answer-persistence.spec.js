@@ -34,6 +34,7 @@ test('unsubmitted answers survive a refresh and signing back in, stay per studen
   await expect(page.getByRole('heading',{name:'Test in progress'})).toBeVisible();
   await expect(page.getByTestId('answers-restored')).toHaveCount(0);
   await page.locator('input[name="0:/right"][value="false"]').check();
+  await page.getByRole('button',{name:'Next',exact:true}).click();   // one question per screen
   await page.locator('input[name="1:final"][value="false"]').check();
   expect(JSON.parse(await saved(page,STUDENT))).toEqual({'0:/right':'false','1:final':'false'});
   expect(api.submissions).toHaveLength(0);
@@ -42,17 +43,20 @@ test('unsubmitted answers survive a refresh and signing back in, stay per studen
   await page.reload();
   await expect(page.getByTestId('answers-restored')).toContainText('Restored 2 saved answers');
   await expect(page.locator('input[name="0:/right"][value="false"]')).toBeChecked();
+  await page.getByRole('button',{name:'Next',exact:true}).click();
   await expect(page.locator('input[name="1:final"][value="false"]')).toBeChecked();
 
   // The session token is lost (expiry or a closed tab) and the same student signs back in with a new token.
   await page.evaluate(()=>sessionStorage.clear());await signIn(page,STUDENT);
   await page.goto(`${origin}/tests/sessions/${SESSION_ID}`);
+  await page.getByRole('button',{name:'Next',exact:true}).click();
   await expect(page.locator('input[name="1:final"][value="false"]')).toBeChecked();
 
   // Another student on the same browser sees none of it.
   await page.evaluate(()=>sessionStorage.clear());await signIn(page,OTHER);
   await page.goto(`${origin}/tests/sessions/${SESSION_ID}`);
   await expect(page.getByRole('heading',{name:'Test in progress'})).toBeVisible();
+  await page.getByRole('button',{name:'Next',exact:true}).click();
   await expect(page.locator('input[name="1:final"][value="false"]')).not.toBeChecked();
   await expect(page.getByTestId('answers-restored')).toHaveCount(0);
   expect(await saved(page,STUDENT)).not.toBeNull();
@@ -62,9 +66,13 @@ test('unsubmitted answers survive a refresh and signing back in, stay per studen
   await page.goto(`${origin}/tests/sessions/${SESSION_ID}`);
   await expect(page.locator('input[name="0:/right"][value="false"]')).toBeChecked();
   await page.locator('input[name="0:final"][value="false"]').check();
+  await page.getByRole('button',{name:'Next',exact:true}).click();
+  await page.getByRole('button',{name:'Review answers'}).click();
   await page.getByRole('button',{name:'Finish and submit all answers'}).click();
   await expect(page.getByRole('heading',{name:'2 / 2 correct'})).toBeVisible();
-  expect(api.submissions).toEqual([{answers:[{exerciseId:'e1',response:{finalValue:'false',intermediateValues:[{operationPath:'/right',value:'false'}]}},
+  // The answers are unchanged; per-question timing rides along as an optional field.
+  expect(api.submissions.map(s=>s.timing.length)).toEqual([2]);
+  expect(api.submissions.map(({timing,...rest})=>rest)).toEqual([{answers:[{exerciseId:'e1',response:{finalValue:'false',intermediateValues:[{operationPath:'/right',value:'false'}]}},
     {exerciseId:'e2',response:{finalValue:'false',intermediateValues:[]}}]}]);
   expect(await saved(page,STUDENT)).toBeNull();
 });
@@ -76,7 +84,9 @@ test('signing out discards that student\'s unsubmitted answers; stored junk is n
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({'1:final':'true','9:final':'true','0:/left':'false','0:final':'maybe'})),storageKey(STUDENT));
   await page.goto(`${origin}/tests/sessions/${SESSION_ID}`);
   await expect(page.getByTestId('answers-restored')).toContainText('Restored 1 saved answer from');
+  await page.getByRole('button',{name:'Next',exact:true}).click();
   await expect(page.locator('input[name="1:final"][value="true"]')).toBeChecked();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
   await page.locator('input[name="0:/right"][value="true"]').check();
   expect(await saved(page,STUDENT)).not.toBeNull();
   await page.getByRole('button',{name:'Sign out'}).click();

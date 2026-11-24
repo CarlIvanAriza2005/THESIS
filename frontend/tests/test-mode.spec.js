@@ -34,12 +34,17 @@ test('test screen sends one complete submission and never requests teaching feed
   await page.locator('input[name="0:/right"][value="true"]').check();
   expect(submissions).toHaveLength(0);
   await page.locator('input[name="0:final"][value="true"]').check();
+  // One question per screen.
+  await page.getByRole('button',{name:'Next',exact:true}).click();
   await page.locator('input[name="1:final"][value="false"]').check();
   await expect(page.getByText('AI explanation',{exact:true})).toHaveCount(0);
   await expect(page.getByText('Your next step',{exact:true})).toHaveCount(0);
   await expect(page.getByRole('meter')).toHaveCount(0);
+  await page.getByRole('button',{name:'Review answers'}).click();
   await page.getByRole('button',{name:'Finish and submit all answers'}).click();
   await expect(page.getByRole('heading',{name:'1 / 2 correct'})).toBeVisible();
-  expect(submissions).toEqual([{answers:[{exerciseId:'e1',response:{finalValue:'true',intermediateValues:[{operationPath:'/right',value:'true'}]}},{exerciseId:'e2',response:{finalValue:'false',intermediateValues:[]}}]}]);
+  // The answers are unchanged; per-question timing rides along as an optional field.
+  expect(submissions.map(s=>s.timing.length)).toEqual([2]);
+  expect(submissions.map(({timing,...rest})=>rest)).toEqual([{answers:[{exerciseId:'e1',response:{finalValue:'true',intermediateValues:[{operationPath:'/right',value:'true'}]}},{exerciseId:'e2',response:{finalValue:'false',intermediateValues:[]}}]}]);
   expect(requests.every(path=>path.startsWith('/tests/'))).toBe(true);
 });

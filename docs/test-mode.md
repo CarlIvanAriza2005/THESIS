@@ -104,3 +104,17 @@ The database account needs permission to create/drop the isolated test schema. N
 Migration 006 adds reserved_test_items keyed by canonical parsed formula and JSONB truth assignment. This excludes equivalent notation and duplicate exercise IDs, including future duplicates, from practice catalog selection and direct exercise lookup. Practice saves recheck reservations inside the transaction under a table SHARE lock; the publication transaction takes EXCLUSIVE before inserting reservations. Exclusion is permanent, independent of active/completed test sessions. Test sessions use their own snapshots and remain accessible.
 
 The approved pretest-v1/posttest-v1 sets are published. See published-test-sets.json for ordered UUIDs, formulas, and assignments. Publication created six approved assignment variants and 20 reservation combinations atomically. No existing exercise was edited. The reservation integration test verifies catalog omission, direct GET/POST 404, equivalent-notation duplicate blocking, stale repository-write rejection, unchanged progress, and test access. Existing historic exposure or already-delivered content cannot be undone.
+
+## One question per screen and per-question timing (2026-11-25)
+
+The test screen (`frontend/src/components/TestRunner.jsx`) shows one question at a time: "Question 5 of 15" (the count is the test's own), Back/Next, the safe symbol-name component (each symbol's name as a tooltip, listed under the formula; the notation guide with symbols and readings only), the neutral test step note, and "Your answers are saved automatically in this browser" (the existing `test-answer-store.js`). After the last question, a review screen lists every question as answered or not; submission is possible only when every question is answered (the API refuses incomplete tests, as before). Pre-test and post-test screens are identical.
+
+Per-question timing is recorded in the browser and sent with the submission as an optional `timing` field: `[{ position (0-based), activeMs, firstAnswerMs, answerChanges }]`.
+
+- `activeMs`: time the question was on screen while the tab was visible (paused while the tab is hidden or another question or the review screen is showing).
+- `firstAnswerMs`: active time on the question until its first answer (null if its answers were restored from an earlier visit).
+- `answerChanges`: changes to an answer already given on that question.
+
+It is stored in `test_response_timings` (migration 014, `timing_version` `test-timing-v1`) inside the submission transaction, under a savepoint. Timing never affects scoring, validation or the response: entries are sanitized (`backend/src/domain/test-timing.js`) and malformed ones dropped, never rejected; a missing `timing` field (older clients) is fine; if timing cannot be stored (for example, a database without migration 014), the submission still succeeds unchanged. Students never see timing. Migration 014 is applied on local `thesis_dev`; run the migrations on Render before deploying.
+
+Tests: `backend/tests/unit/test-timing.test.js` (sanitizing), `backend/tests/integration/test-timing.test.js` (migration; submit with, without and with malformed timing; same response and score; stored rows; incomplete submissions still refused; submission succeeds when timing cannot be stored), `frontend/tests/test-runner.spec.js` (mocked: one question per screen, Back/Next, symbol names, review screen with unanswered questions, saved answers after reload, timing payload with the hidden-tab pause, no timing shown).

@@ -70,7 +70,7 @@ export function createTestRepository(pool) {
       const row = (await pool.query('SELECT * FROM test_sessions WHERE id=$1 AND student_id=$2',[id,studentId])).rows[0];
       if(!row) throw notFound(); return row;
     },
-    async submit(id,studentId,evaluate) {
+    async submit(id,studentId,evaluate,timing=null) {
       return transaction(async client => {
         const session = (await client.query('SELECT * FROM test_sessions WHERE id=$1 AND student_id=$2 FOR UPDATE',[id,studentId])).rows[0];
         if(!session) throw notFound();
@@ -79,6 +79,19 @@ export function createTestRepository(pool) {
         for (const [position,record] of records.entries()) await client.query(`INSERT INTO test_responses
           (session_id,position,exercise_id,response,diagnostic,rule_version) VALUES ($1,$2,$3,$4,$5,$6)`,
           [id,position,record.exerciseId,JSON.stringify(record.response),JSON.stringify(record.diagnostic),'rules-v1']);
+        // Optional browser timing (already sanitized): stored for research, never read for scoring.
+        // A savepoint keeps a timing failure (e.g. a database without migration 014) from ever
+        // blocking the submission: only the timing rows are lost.
+        const timed=timing?timing(session):{rows:[]};
+        if (timed.rows.length) {
+          await client.query('SAVEPOINT test_timing');
+          try {
+            for (const t of timed.rows) await client.query(`INSERT INTO test_response_timings
+              (session_id,position,active_ms,first_answer_ms,answer_changes,timing_version) VALUES ($1,$2,$3,$4,$5,$6)`,
+              [id,t.position,t.activeMs,t.firstAnswerMs,t.answerChanges,timed.version]);
+            await client.query('RELEASE SAVEPOINT test_timing');
+          } catch { await client.query('ROLLBACK TO SAVEPOINT test_timing'); }
+        }
         await client.query('UPDATE test_sessions SET submitted_at=clock_timestamp() WHERE id=$1',[id]);
         return {sessionId:id,status:'submitted',resultsUrl:`/api/v1/tests/sessions/${id}/results`};
       });
