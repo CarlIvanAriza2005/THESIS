@@ -96,6 +96,12 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 - **Consent:** `consent-v2` (2026-11-25) replaces only the procedures text (15-question tests, short guide first); every other field is unchanged; still published. Students who accepted consent-v1 are asked to accept again.
 - **Analysis:** `scripts/analyze-study.js` reads each form's item count and items per connective from the data; per-connective results are descriptive only (no significance tests with 3 items each).
 
+## Effort screening (author decisions 2026-11-25)
+
+- Pilot students are separate from the study participants (the manuscript excludes them from the final respondent group): their timings set the Response Time Effort thresholds and they are not analysed as participants.
+- Pilot students accept the same research consent as everyone else; same export rule.
+- RTE uses active on-screen time per question. Method and implementation: `docs/chapter4-effort-screening.md`.
+
 ## Practice items retired (decision C1)
 
 | Retired | Item | Reason | Decided |

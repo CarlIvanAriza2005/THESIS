@@ -21,3 +21,9 @@ Pilot accounts are timing reference only: they are not analysed as participants.
 ## What is reported twice
 
 Normality, pre/post test (paired t or Wilcoxon), mean gain with 95% CI, Hake's g, per-connective descriptives, KR-20 per form, and Objective 5 (gain vs CTA): once for all participants (4.2-4.6, 4.8) and once without flagged participants (4.12). The synthetic demo (`docs/analysis-demo/`) includes 5 pilot accounts, two rapid-guessers and one all-same pattern.
+
+## Decisions (author, 2026-11-25)
+
+1. Pilot students are separate from the study participants (the manuscript excludes them from the final respondent group), so they are timing reference only and are not analysed as participants.
+2. Pilot students accept the same research consent as everyone else; the export includes them only with a consent record, like every other student.
+3. The response time for RTE is the active on-screen time per question (paused while the tab is hidden), the closest available measure to the response time the RTE method uses.
