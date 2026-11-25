@@ -1,5 +1,5 @@
 // Generates the ERD sources in docs/figures/ from the real PostgreSQL schema (2026-11-25):
-//   erd-overview.dot   all 17 live tables, names only, grouped in 4 clusters, crow's-foot relationships
+//   erd-overview.dot   all 16 live tables, names only, grouped in 4 clusters, crow's-foot relationships
 //   erd-accounts.dot, erd-practice.dot, erd-tests.dot, erd-cta.dot   one group each, PK/FK and main
 //   columns; a table of another group that a foreign key points to is a dashed name-only box.
 //   node docs/figures/generate-erd.mjs            (from the repo root; then render, see README.md)
@@ -15,8 +15,8 @@ const { PGlite } = await import(new URL('node_modules/@electric-sql/pglite/dist/
 const { migrate } = await import(new URL('src/persistence/migrate.js', backend));
 
 // Not drawn (listed in README.md): the migration ledger and the legacy tables kept only so older data
-// stays readable.
-export const LEGACY_OR_INTERNAL = ['schema_migrations', 'researcher_accounts', 'cta_submissions', 'cta_responses', 'cta_ratings', 'cta_scores'];
+// stays readable, including ai_generation_logs (historical rows of the removed AI exercise generation).
+export const LEGACY_OR_INTERNAL = ['schema_migrations', 'researcher_accounts', 'cta_submissions', 'cta_responses', 'cta_ratings', 'cta_scores', 'ai_generation_logs'];
 // Groups, with each table's main columns: keys first, then the columns that carry the meaning
 // (timestamps only where meaningful). Full column lists: backend/database/migrations.
 const GROUPS = [
@@ -31,7 +31,6 @@ const GROUPS = [
     ['violation_records', ['id', 'attempt_id', 'violation_identifier', 'evidence']],
     ['student_connective_progress', ['student_id', 'connective_type', 'current_difficulty', 'consecutive_failures', 'mastery_status']],
     ['feedback_request_logs', ['id', 'attempt_id', 'violation_identifier', 'outcome', 'provider', 'model', 'prompt_version', 'fallback_version', 'explanation', 'helpfulness']],
-    ['ai_generation_logs', ['id', 'kind', 'attempt_id', 'exercise_id', 'prompt_version', 'payload', 'validation_status', 'validation_rule_version', 'validation_evidence']],
   ] },
   { file: 'erd-tests', title: 'Tests', tables: [
     ['test_sets', ['id', 'kind', 'items', 'retired_at']],

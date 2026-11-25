@@ -246,7 +246,9 @@ All fields are required. Each score is an integer from 1 through 4, with no zero
 
 The established aggregate is the sum across the three task types, maximum 48, converted as `(total / 48) × 100`: 85–100% High Transfer, 70–84% Moderate, 55–69% Partial, below 55% Minimal. Do not calculate a complete-assessment result from fewer than three identified instrument tasks or manufacture zero scores for missing tasks. This endpoint returns a task score only. Aggregate reporting, fractional-band treatment, actual task definitions, and administration registry validation remain to be specified; no aggregate or transfer-category column is added. CTA scores do not update connective mastery.
 
-## 6. Internal AI exercise candidate contracts
+## 6. Internal AI exercise candidate contracts (removed 2026-11-25)
+
+> **Removed (author decision 2026-11-25):** AI-generated exercise variants were removed from the system. `AIExerciseService`, `generateExerciseVariant`, the exercise prompt, the AI candidate storage and the batch scripts no longer exist; every `ai-rule-validated-*` exercise is retired, and `ai_generation_logs` keeps historical rows only. AI is used only for feedback explanations. This section is kept as a record.
 
 Feedback association: the internal `explainAttempt` method returns `{ attemptId, exerciseId, status, explanation }`, with IDs taken only from its authorized diagnostic lookup. This envelope is constructed locally after the awaited provider call, using IDs captured before that call. All feedback statuses retain this association; lookup/authorization errors still propagate. No identifying fields are added to the provider payload. The lower-level `explainDiagnostic` return remains `{ status, explanation }`.
 

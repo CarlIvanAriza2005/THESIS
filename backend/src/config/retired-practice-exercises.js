@@ -16,3 +16,15 @@ export const RETIRED_PRACTICE_EXERCISES = Object.freeze([
     reason: 'Fails adviser decision C1: identical to the formula of pretest-v2 #4 and logically equivalent to pretest-v2 #8 and posttest-v2 #1 and #10.',
   }),
 ]);
+
+// Whole versions withdrawn from practice: every exercise whose version starts with the prefix,
+// whatever its formula. retired_reason is set to `reason` exactly.
+export const RETIRED_PRACTICE_VERSIONS = Object.freeze([
+  Object.freeze({
+    versionPrefix: 'ai-rule-validated-',
+    reason: 'ai-exercises-removed-2026-11-25',
+    retiredOn: '2026-11-25',
+    decidedBy: 'author',
+    note: 'Author decision 2026-11-25: AI-generated exercise variants are removed from the system; AI is used only for feedback explanations.',
+  }),
+]);

@@ -9,7 +9,6 @@ import { createRepositories } from '../../src/persistence/repositories.js';
 import { createApp } from '../../src/app.js';
 import { parseFormula } from '../../src/domain/logic/formula-parser.js';
 import { storeTemplateExercises } from '../../src/persistence/store-template-exercises.js';
-import { storeExerciseCandidate } from '../../src/persistence/store-exercise-candidate.js';
 
 // Regression for the audited defect: template rows inserted first, then a test
 // set reserves a renamed (or operand-swapped) copy. The exact-match check let
@@ -87,7 +86,7 @@ test('suggestions never include a renamed reserved item', async () => {
   assert.equal(after.exercises.some(e => e.exerciseId === suggested.exerciseId), false);
 });
 
-test('population and AI-candidate storage skip renamed or operand-swapped copies of reserved items', async () => {
+test('population skips renamed or operand-swapped copies of reserved items', async () => {
   await reserve('¬b∧¬a', { a: true, b: false });      // same task as ¬p∧¬q {T,F} and its mirror ¬p∧¬q {F,T}
   const plan = await storeTemplateExercises(pool, { connectiveType: 'conjunction', difficulty: 2 });   // dry run
   const andTF = plan.selected.filter(e => e.formula === '¬p∧¬q' && e.variableAssignment.p !== e.variableAssignment.q);
@@ -97,10 +96,6 @@ test('population and AI-candidate storage skip renamed or operand-swapped copies
   assert.equal(skipped.length, 2);
   assert.ok(skipped.some(s => /reserved test item/.test(s.reason)));
   assert.equal((await pool.query(`SELECT count(*)::int n FROM exercises WHERE version LIKE 'template-v1:and-%'`)).rows[0].n, 0);
-  const candidate = await storeExerciseCandidate(pool, { candidate: { formula: '¬x ∧ ¬y', variableAssignment: { x: true, y: false },
-    proposedCorrectValue: false }, connectiveType: 'conjunction', difficulty: 2, promptVersion: 'test' });
-  assert.equal(candidate.stored, false);
-  assert.equal(candidate.evidence.reservedTestItem, true);
 });
 
 test('test mode still serves its reserved snapshot items', async () => {

@@ -3,66 +3,58 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { migrate } from '../../src/persistence/migrate.js';
+import { createRepositories } from '../../src/persistence/repositories.js';
 import { parseFormula } from '../../src/domain/logic/formula-parser.js';
-import { collectAIExercises, CONNECTIVES } from '../../src/analysis/rating-sample.js';
+import { evaluateFormula } from '../../src/domain/logic/truth-evaluator.js';
+import { classifyDifficulty } from '../../src/domain/rule-engine/difficulty-classifier.js';
+import { createAssessmentService } from '../../src/application/services/assessment.service.js';
+import { createAIFeedbackService } from '../../src/application/services/ai-feedback.service.js';
+import { MockAIProvider } from '../../src/integrations/ai/providers/mock-provider.js';
+import { planRatingSample, requestMissingExplanations, loadLoggedExplanations } from '../../src/analysis/rating-sample.js';
 
-let db, pool;
-const FORMULA = { negation: '¬(p∧(q∨r))', conjunction: 'p∧(q∨r)', disjunction: 'p∨(q∧r)', implication: 'p→(q∨r)', biconditional: 'p↔(q∨r)' };
-const assignment = i => ({ p: !!(i & 4), q: !!(i & 2), r: !!(i & 1) });
-const assignment2 = i => ({ p: !!(i & 2), q: !!(i & 1) });
-async function exercise({ version, formula, variableAssignment, connective, level, logged }) {
-  const id = randomUUID();
-  await pool.query(`INSERT INTO exercises (id, version, formula, variable_assignment, correct_value, target_connective, difficulty_level)
-    VALUES ($1,$2,$3,$4,true,$5,$6)`, [id, version, formula, JSON.stringify(variableAssignment), connective, level]);
-  if (logged) await pool.query(`INSERT INTO ai_generation_logs (id, kind, exercise_id, prompt_version, payload, validation_status,
-    validation_rule_version, validation_evidence) VALUES ($1,'exercise',$2,'exercise-prompt-v3','{}','passed','v','{}')`, [randomUUID(), id]);
-  return id;
-}
-const read = async (fn) => {
-  const client = await pool.connect();
-  await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
-  try { return await fn(client); } finally { await client.query('ROLLBACK'); }
-};
+// Missing explanations are requested through the app's own services and logged as usual; the
+// next plan reuses them (the OpenAI provider is replaced by the mock here).
+let db, pool, repos;
+const student = randomUUID();
+const FORMULAS = [['¬p', { p: true }], ['¬p', { p: false }], ['p∧q', { p: true, q: true }], ['p∧q', { p: true, q: false }], ['p→q', { p: true, q: false }],
+  ['p↔q', { p: true, q: true }], ['p↔q', { p: true, q: false }], ['p∨q', { p: true, q: false }], ['p∨q', { p: false, q: false }], ['p→q', { p: false, q: true }],
+  ['¬q', { q: true }], ['¬q', { q: false }], ['q∧r', { q: true, r: true }], ['q∧r', { q: true, r: false }], ['q→r', { q: true, r: false }],
+  ['q↔r', { q: false, r: false }], ['q↔r', { q: true, r: false }], ['q∨r', { q: false, r: true }], ['q∨r', { q: false, r: false }], ['q→r', { q: false, r: false }],
+  ['¬r', { r: true }], ['¬r', { r: false }], ['p∧r', { p: true, r: true }], ['p∧r', { p: false, r: true }], ['r→p', { r: true, p: false }],
+  ['p↔r', { p: false, r: false }], ['p↔r', { p: false, r: true }], ['p∨r', { p: false, r: true }], ['p∨r', { p: false, r: false }], ['r→p', { r: false, p: true }]];
 
 before(async () => {
   db = new PGlite();
   pool = { async query(sql, params) { return params ? db.query(sql, params) : (await db.exec(sql)).at(-1); },
     async connect() { return { query: pool.query, release() {} }; } };
   await migrate(pool);
-  for (const connective of CONNECTIVES) {
-    for (let i = 0; i < 6; i += 1) {
-      await exercise({ version: 'ai-rule-validated-v2', formula: FORMULA[connective], variableAssignment: assignment(i), connective, level: 2 + (i % 2), logged: true });
-    }
-    await exercise({ version: 'author-reviewed-28-v1', formula: `${FORMULA[connective].replace('r', 's')}`, variableAssignment: { p: true, q: true, s: true }, connective, level: 2, logged: false });
+  repos = createRepositories(pool);
+  for (const [formula, assignment] of FORMULAS) {
+    const ast = parseFormula(formula);
+    await pool.query(`INSERT INTO exercises (id, version, formula, variable_assignment, correct_value, target_connective, difficulty_level)
+      VALUES ($1, 'template-v1:fixture', $2, $3, $4, $5, $6)`, [randomUUID(), formula, JSON.stringify(assignment), evaluateFormula(ast, assignment).correctValue, ast.type, classifyDifficulty(ast).level]);
   }
-  // Excluded: a reserved test item, and an AI-version row without a passed generation log.
-  await exercise({ version: 'ai-rule-validated-v2', formula: '¬p∨q', variableAssignment: assignment2(1), connective: 'negation', level: 2, logged: true });
-  await pool.query('INSERT INTO reserved_test_items VALUES ($1,$2,$3)', [JSON.stringify(parseFormula('¬p∨q')), JSON.stringify(assignment2(1)), 'test item']);
-  await exercise({ version: 'ai-rule-validated-v2', formula: '¬(p∨q)', variableAssignment: assignment2(0), connective: 'negation', level: 2, logged: false });
+  await pool.query('INSERT INTO students (id, email, password_hash) VALUES ($1, $2, $3)', [student, 'e2e-test-ai-rating-sample@logic-lab.local', '$2a$12$' + 'x'.repeat(53)]);
 });
 after(async () => { if (db) await db.close(); });
 
-test('samples six logged, non-reserved AI exercises per connective, spread over levels, with a non-AI comparison bank', async () => {
-  const supply = await read(client => collectAIExercises(client, { seed: 'it' }));
-  assert.deepEqual(supply.shortfall, []);
-  assert.equal(supply.sample.length, 30);
-  for (const connective of CONNECTIVES) {
-    const mine = supply.sample.filter(e => e.connective === connective);
-    assert.equal(mine.length, 6);
-    assert.deepEqual(mine.map(e => e.level).sort(), [2, 2, 2, 3, 3, 3]);
-    assert.equal(supply.available[connective], 6);
-  }
-  assert.ok(!supply.sample.some(e => e.formula === '¬p∨q' || e.formula === '¬(p∨q)'));
-  assert.ok(supply.sample.every(e => e.version === 'ai-rule-validated-v2'));
-  assert.deepEqual(supply.comparison['negation-2'], ['¬(p∧(q∨s))']);
-  assert.equal(supply.bankSize, 5);
-  assert.deepEqual((await read(client => collectAIExercises(client, { seed: 'it' }))).sample.map(e => e.id), supply.sample.map(e => e.id));
-});
+test('missing explanations are requested through the feedback service, logged, and then reused by the next plan', async () => {
+  const plan = planRatingSample({ existing: await loadLoggedExplanations(pool), practiceExercises: await repos.exerciseCatalog.listValidated(), seed: 'it' });
+  assert.equal(plan.reused.length, 0);
+  assert.equal(plan.shortfall.length, 0);
+  assert.equal(plan.generate.reduce((n, g) => n + g.need, 0), 30);
+  const assessmentService = createAssessmentService({ exerciseReader: repos.exerciseReader, attempts: repos.attempts });
+  const feedbackService = createAIFeedbackService({ assessmentService, provider: new MockAIProvider(), feedbackAudit: repos.feedbackAudit,
+    testRepository: repos.testRepository, exerciseReader: repos.exerciseReader, promptVersion: 'v4' });
+  const done = await requestMissingExplanations({ plan, assessmentService, feedbackService, studentId: student });
+  assert.equal(done.filter(d => d.status === 'generated').length, 30);
+  const logs = (await pool.query(`SELECT outcome, prompt_version, provider FROM feedback_request_logs`)).rows;
+  assert.equal(logs.length, 30, 'each request logged as usual');
+  assert.ok(logs.every(l => l.outcome === 'generated' && l.prompt_version === 'feedback-prompt-v4' && l.provider === 'mock'));
+  assert.equal(Number((await pool.query('SELECT count(*) FROM attempts WHERE student_id = $1', [student])).rows[0].count), 30);
 
-test('a connective with too few AI exercises is reported as a shortfall and not sampled', async () => {
-  await pool.query(`DELETE FROM ai_generation_logs WHERE exercise_id IN (SELECT id FROM exercises WHERE target_connective = 'biconditional'
-    AND version = 'ai-rule-validated-v2' AND variable_assignment = $1::jsonb)`, [JSON.stringify(assignment(0))]);
-  const supply = await read(client => collectAIExercises(client, { seed: 'it' }));
-  assert.deepEqual(supply.shortfall, ['biconditional: 5 of 6']);
-  assert.equal(supply.sample.filter(e => e.connective === 'biconditional').length, 0);
+  const again = planRatingSample({ existing: await loadLoggedExplanations(pool), practiceExercises: [], seed: 'it' });
+  assert.equal(again.reused.length, 30);
+  assert.ok(again.generate.every(g => g.need === 0));
+  assert.ok(again.reused.every(r => r.violation.evidence.subformula && r.response.finalValue && r.explanation));
 });

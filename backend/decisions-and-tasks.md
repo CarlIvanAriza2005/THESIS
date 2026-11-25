@@ -20,7 +20,7 @@ This supersedes earlier plans in this file wherever they differ.
 4. **Authentication limits:** no new limits.
    - The existing scheduled evaluation window (120 logins and 60 registrations per IP per 15 minutes, at most 8 hours) and `TRUST_PROXY_HOPS=1` cover about 35 students behind one IP.
    - See `docs/deployment.md`, "Evaluation day checklist".
-5. **AI batch:** default split, 5 attempts per connective at Level 2 and at Level 3 (at most 50 OpenAI calls). It is not weighted toward Level 2.
+5. ~~**AI batch:** default split, 5 attempts per connective at Level 2 and at Level 3 (at most 50 OpenAI calls). It is not weighted toward Level 2.~~ **Cancelled (author decision 2026-11-25):** AI-generated exercises were removed from the system, and the batch was never run.
    - Under decision C1 the formal tests already use 7 of the 8 genuine two-variable truth functions.
    - So a Level 2 candidate can only be NOR-equivalent or degenerate (constant or one-variable), and only degenerate for disjunction and implication roots.
 
@@ -33,8 +33,8 @@ This supersedes earlier plans in this file wherever they differ.
 | 1 | Consent mode disabled | **System** | Not negotiable. Draft document supplied; fill, publish, set mode to `required`. |
 | 2 | Three pre-test items are fixtures / AI-validated | **Middle ground** | Don't replace the items. **Updated 2026-11-24 (adopted design):** the thesis adviser's content review covers them. She approved both 25-item v2 forms, including these three items, on 2026-11-24, as reported by the author. There is no expert or CVI review; the items keep their versions and are not marked expert-reviewed. |
 | 3 | Practice supply: 16 of 30 cells empty | **System** | The engine genuinely cannot remediate most misconceptions. Run the template population. **Done on local `thesis_dev` 2026-11-24:** 165 template rows written (17 templates excluded by C1, 13 items already present). Visible practice went from 16 to 181, the C1 audit is clean, and only `IMP_COUNTEREXAMPLE_ACCEPTED` L1 and `IFF_MISMATCH_ACCEPTED` L1 remain empty (Level 1 cannot present them). See `docs/remediation-supply-report.md`. Written before the AI batch, so AI candidates that duplicate a template item will be rejected as catalog duplicates. |
-| 4 | Only 3 AI-generated exercises exist | **System** | Objective 4 is about AI exercise variation. Three negation items cannot carry it. Generate a proper batch. |
-| 5 | ERD claims an `is_ai_generated` column | **Manuscript** | Redraw the ERD to show provenance via `version` plus the `ai_generation_logs.exercise_id` link. Adding a column would be churn for nothing. |
+| 4 | Only 3 AI-generated exercises exist | **System** | **Superseded 2026-11-25 (author decision):** AI-generated exercise variants are removed and AI is used only for feedback explanations. All 3 are retired, so the manuscript's Objective 4 and the AI Output Quality Rubric need to cover explanations only. Earlier: Objective 4 is about AI exercise variation; three negation items cannot carry it; generate a proper batch. |
+| 5 | ERD claims an `is_ai_generated` column | **Manuscript** | Redraw the ERD without it. **Updated 2026-11-25:** the ERDs in `docs/figures/` no longer draw `ai_generation_logs`, which keeps historical rows only. |
 | 6 | ERD claims AI_FEEDBACK stores "the prompt used" | **Manuscript** | Rename to `feedback_request_logs`, drop "the prompt used", add `prompt_version`, provider, model, outcome. Storing full prompts would bloat the table for no research value. |
 | 7 | Exercise prompt output format described wrongly | **Manuscript** | One sentence: the JSON is `formula`, `variableAssignment`, `proposedCorrectValue`. |
 | 8 | Fallback explanations called "reviewed" | **Middle ground** | **Updated 2026-11-24 (adopted design):** have the thesis adviser rate the ten fallback explanations alongside the AI outputs (same rubric, same sitting, ten extra items). That makes them adviser-reviewed, not expert-reviewed, and gives the AI-versus-prewritten quality comparison for Objective 3(c). Then record the adviser's review in `reviewed-feedback.js`; `expertReviewed` stays `false` (CC-5). |
@@ -63,7 +63,7 @@ Short, because most of what remains is writing and process rather than code. Run
 
 **CC-2 — Write the template population,** after reviewing CC-1's plan and deciding whether to cap with `--per-cell N`. Then regenerate coverage with `scripts/remediation-supply-report.js` and diff it against `docs/remediation-supply-report.md`.
 
-**CC-3 — Dry-run the AI exercise batch.** Inspect `scripts/populate-exercise-batch.js` and report what it would call, how many requests, and against which connectives and levels, *before* running anything. This one spends money and writes to the catalog.
+**CC-3 — ~~Dry-run the AI exercise batch.~~ Cancelled 2026-11-25:** AI exercise generation was removed. The original task was: Inspect `scripts/populate-exercise-batch.js` and report what it would call, how many requests, and against which connectives and levels, *before* running anything. This one spends money and writes to the catalog.
 
 **CC-4 — Place the consent document.** Save the completed `research-consent.json` to `backend/config/research-consent.json`, set `RESEARCH_CONSENT_FILE=config/research-consent.json` in `.env.example`, and change `RESEARCH_CONSENT_MODE` to `required` in `render.yaml`. Do not invent any content in the JSON.
 
@@ -92,9 +92,38 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 - **Forms:** positions 1-10 are the ten v1 items, in their v1 order, with the same exercise IDs; positions 11-15 are five new Level 2 items, version `test-item-l2-v1` (`backend/src/config/test-items-v3.js`): neg-l2 ¬(p↔q), and-l2 ¬(p∧q)∧p, or-l2 ¬p∨¬q, imp-l2 ¬q→¬p, iff-l2 ¬p↔¬q. Three items per connective; 8 of 15 answers true on each form; no task on both forms; each pre/post pair shares formula and root case. Each new formula is equivalent only to existing test items or to templates C1 already excludes, so no practice item becomes newly excluded (the dry run on `thesis_dev` found 0 of 234 active practice items newly excluded).
 - **Status:** 15-item Level 2 tests published by the author on 2026-11-25 (tests were too long). This is the author's decision; no adviser or expert approval of the five new items is recorded.
 - **Publication:** `scripts/publish-test-sets-v3.js --write --allow-v2-sessions` on local `thesis_dev` (localhost) on 2026-11-25: 10 new exercise rows, 10 reservations (60 in total), `pretest-v3` / `posttest-v3` created (15 items each), `pretest-v2` / `posttest-v2` retired. The 8 v2 sessions there (5 browser-spec `e2e-test-` accounts, 3 other local accounts, none with a research-consent record) keep resuming; the v2 Level 3 reservations stay. Practice still shows 181 items, none of them a test item. Recorded in `docs/published-test-sets-v3.json`. Production gets v3 through the content copy.
-- **C1 protected set:** now 60 items (the v1 + v2 items plus the ten new v3 tasks), used by the AI batch, AI exercise storage and the audits.
+- **C1 protected set:** now 60 items (the v1 + v2 items plus the ten new v3 tasks), used by template storage and the audits (and, until 2026-11-25, by the removed AI batch and AI exercise storage).
 - **Consent:** `consent-v2` (2026-11-25) replaces only the procedures text (15-question tests, short guide first); every other field is unchanged; still published. Students who accepted consent-v1 are asked to accept again.
 - **Analysis:** `scripts/analyze-study.js` reads each form's item count and items per connective from the data; per-connective results are descriptive only (no significance tests with 3 items each).
+
+## AI used only for feedback explanations (author decision 2026-11-25)
+
+- **Decision (author, 2026-11-25):** AI-generated exercise variants are removed from the system, and AI is used only for feedback explanations. The AI exercise batch is not run.
+- **Retired:** every `ai-rule-validated-*` exercise, with `retired_reason` `ai-exercises-removed-2026-11-25`.
+  - The retirement is listed in `src/config/retired-practice-exercises.js` (`RETIRED_PRACTICE_VERSIONS`) and applied with `scripts/retire-practice-exercises.js --write`. It covers every database seeded from these sources.
+  - On local `thesis_dev` it retired 3 rows. Practice now serves 179 exercises (14 author-written, 165 template-generated) and no AI exercises.
+  - Rows and attempt history are kept.
+- **Test item:** one retired row, `¬(p -> q)` p=T q=F, is also pre-test item 1 of the published forms (v1 to v5). It was AI-generated in September, rule-validated, and approved by the adviser within the v2 forms.
+  - Tests use their own snapshot, so the test is unchanged and still contains the item; published test items are not changed.
+  - Retiring the row only keeps it out of practice, where it never appeared anyway because it is a reserved test item.
+- **Code removed:**
+  - `AIExerciseService`;
+  - `generateExerciseVariant` in the three providers;
+  - `buildExercisePrompt`;
+  - the AI candidate storage (`store-exercise-candidate.js`);
+  - `scripts/populate-ai-exercise-batch.js` and `scripts/populate-exercise-batch.js`;
+  - the batch-output redaction;
+  - the old rating-sample builder (`build-rating-sample.js`, which needed AI exercises);
+  - their tests. There were no npm scripts for them.
+- **Kept, and why:**
+  - **`exercise-candidate-validator.js`:** template generation and `seed-author-exercises.js` use it. Its tests moved to `tests/unit/exercise-candidate-validator.test.js`.
+  - **`existingExerciseItems`:** template storage uses it; it moved to `existing-exercise-items.js`.
+  - **The manual exercise fixtures:** seeding and the C1 checks use them.
+  - **`protected-test-items.js`:** templates, the audits and the content copy use it.
+  - **The AOQS rubric module and scorer**, which are still used to rate the explanations.
+  - **The migrations and the `ai_generation_logs` table**, which holds historical rows only; no destructive migration.
+- **Rating sample:** `docs/ai-rating-sample/` holds 30 AI feedback explanations, built with `scripts/build-ai-rating-sample.js` (see `docs/ai-output-rating.md`).
+- **Figures:** `AIExerciseService` is gone from the class diagrams, and `ai_generation_logs` from the ERDs; it is listed as historical in `docs/figures/README.md`.
 
 ## Read-only admin dashboard (author decision 2026-11-25)
 

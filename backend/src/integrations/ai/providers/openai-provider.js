@@ -1,5 +1,5 @@
 import { AIProvider } from './provider.js';
-import { buildFeedbackPrompt, buildExercisePrompt } from '../prompts/index.js';
+import { buildFeedbackPrompt } from '../prompts/index.js';
 import { countFeedbackWords } from '../feedback-word-count.js';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -7,9 +7,6 @@ const exactKeys = (value, keys) => object(value) && Object.keys(value).length ==
 const feedbackShape = value => exactKeys(value, ['explanation']) && typeof value.explanation === 'string' &&
   Boolean(value.explanation.trim()) && value.explanation.length <= 4000 &&
   countFeedbackWords(value.explanation) <= 35 && !/[<>\u0000-\u0008]/.test(value.explanation);
-const exerciseShape = value => exactKeys(value, ['formula', 'variableAssignment', 'proposedCorrectValue']) &&
-  typeof value.formula === 'string' && Boolean(value.formula.trim()) && object(value.variableAssignment) &&
-  Object.values(value.variableAssignment).every(value => typeof value === 'boolean') && typeof value.proposedCorrectValue === 'boolean';
 
 export class AIGenerationError extends Error {
   constructor(code) {
@@ -33,12 +30,6 @@ export class OpenAIProvider extends AIProvider {
 
   async generateFeedbackExplanation({ violation, prompt = buildFeedbackPrompt(violation) }) {
     return this.generate(prompt, feedbackShape);
-  }
-
-  async generateExerciseVariant(request, requestedDifficulty) {
-    const { connectiveType, difficulty, prompt = buildExercisePrompt({ connectiveType, difficulty }) } =
-      typeof request === 'string' ? { connectiveType: request, difficulty: requestedDifficulty } : request;
-    return this.generate(prompt, exerciseShape);
   }
 
   async generate(prompt, validate) {

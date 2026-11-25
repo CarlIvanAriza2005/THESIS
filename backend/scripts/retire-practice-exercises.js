@@ -1,5 +1,5 @@
-// Applies src/config/retired-practice-exercises.js to the database: withdraws listed items
-// from practice (exercises.retired_at / retired_reason). Rows and attempts are kept.
+// Applies src/config/retired-practice-exercises.js to the database: withdraws listed items and
+// listed versions (for example every AI-generated exercise, ai-rule-validated-*) from practice (exercises.retired_at / retired_reason). Rows and attempts are kept.
 //   node --env-file=.env scripts/retire-practice-exercises.js            # dry run (READ ONLY)
 //   node --env-file=.env scripts/retire-practice-exercises.js --write
 // Then reports the decision C1 audit of the active practice catalog.
@@ -20,6 +20,11 @@ try {
     console.log(`  reason: ${entry.reason}`);
     if (!matches.length) console.log('  no matching row in this database');
     for (const m of matches) console.log(`  ${m.id}: ${m.alreadyRetired ? 'already retired' : write ? 'retired now' : 'would be retired'}; attempts kept: ${m.attempts}`);
+  }
+  for (const { entry, matches } of result.versionReport) {
+    console.log(`\nEvery version starting with ${entry.versionPrefix} (reason: ${entry.reason})`);
+    if (!matches.length) console.log('  no matching row in this database');
+    for (const m of matches) console.log(`  ${m.id} ${m.version} ${m.formula}: ${m.alreadyRetired ? 'already retired' : write ? 'retired now' : 'would be retired'}; attempts kept: ${m.attempts}${m.inTestSet ? '; also a formal test item (tests use their own snapshot and are unchanged)' : ''}`);
   }
   console.log(`\nRows retired by this run: ${result.retired}.`);
   const violations = await practiceC1Violations(pool);

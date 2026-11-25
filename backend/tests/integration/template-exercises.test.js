@@ -10,7 +10,6 @@ import { storeTemplateExercises, populateTemplateCatalog } from '../../src/persi
 import { classifyDifficulty } from '../../src/domain/rule-engine/difficulty-classifier.js';
 import { exerciseIdentity } from '../../src/domain/logic/exercise-identity.js';
 import { TEST_OVERLAP_EXCLUDED } from '../../src/config/exercise-templates.js';
-import { storeExerciseCandidate } from '../../src/persistence/store-exercise-candidate.js';
 
 let db, pool;
 const count = async () => Number((await pool.query('SELECT count(*) FROM exercises')).rows[0].count);
@@ -77,10 +76,6 @@ test('written items use evaluator answers, template provenance, and skip reserve
     assert.equal(row.correct_value, evaluateFormula(parseFormula(row.formula), row.variable_assignment).correctValue);
   }
   assert.equal((await pool.query('SELECT count(*) FROM ai_generation_logs')).rows[0].count, 0);
-  const renamed = await storeExerciseCandidate(pool, { candidate: { formula: 'a → (b ∧ c)', variableAssignment: { a: true, b: true, c: false },
-    proposedCorrectValue: false }, connectiveType: 'implication', difficulty: 3, promptVersion: 'test' });
-  assert.equal(renamed.stored, false);
-  assert.equal(renamed.evidence.duplicateItem, true);
 });
 
 test('limit covers distinct structures first and reruns add no duplicates', async () => {

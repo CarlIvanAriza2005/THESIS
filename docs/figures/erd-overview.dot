@@ -16,7 +16,6 @@ digraph erd_overview {
     violation_records [label=<<B>violation_records</B>>, shape=box, margin="0.12,0.06"];
     student_connective_progress [label=<<B>student_connective_progress</B>>, shape=box, margin="0.12,0.06"];
     feedback_request_logs [label=<<B>feedback_request_logs</B>>, shape=box, margin="0.12,0.06"];
-    ai_generation_logs [label=<<B>ai_generation_logs</B>>, shape=box, margin="0.12,0.06"];
   }
   subgraph cluster_2 {
     label=<<B>Tests</B>>; labeljust="l"; style="dashed"; color="black"; margin=12;
@@ -39,8 +38,6 @@ digraph erd_overview {
   attempts -> violation_records [arrowtail="teetee", arrowhead="crowodot"];
   students -> student_connective_progress [arrowtail="teetee", arrowhead="crowodot"];
   attempts -> feedback_request_logs [arrowtail="teetee", arrowhead="crowodot"];
-  attempts -> ai_generation_logs [arrowtail="teeodot", arrowhead="crowodot"];
-  exercises -> ai_generation_logs [arrowtail="teeodot", arrowhead="crowodot"];
   students -> test_sessions [arrowtail="teetee", arrowhead="crowodot"];
   test_sets -> test_sessions [arrowtail="teetee", arrowhead="crowodot"];
   exercises -> test_responses [arrowtail="teetee", arrowhead="crowodot"];

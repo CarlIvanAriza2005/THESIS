@@ -7,7 +7,7 @@ import { allAssignments, formulaRelation } from '../../src/domain/logic/test-ove
 import { sourceTestItems } from '../../src/persistence/protected-test-items.js';
 import { EXERCISE_TEMPLATES, isPracticeTemplate } from '../../src/config/exercise-templates.js';
 import { MANUAL_EXERCISE_FIXTURES } from '../../src/config/manual-exercise-fixtures.js';
-import { RETIRED_PRACTICE_EXERCISES } from '../../src/config/retired-practice-exercises.js';
+import { RETIRED_PRACTICE_EXERCISES, RETIRED_PRACTICE_VERSIONS } from '../../src/config/retired-practice-exercises.js';
 
 // Decision C1 across every committed source of practice content, whatever its origin.
 // A source item is active practice unless it is itself a formal test item (reserved, so
@@ -39,7 +39,8 @@ function practiceSources() {
   return { author, templates, manual, ai };
 }
 const isTestItem = i => testKeys.has(keyOf(i.formula, i.variableAssignment));
-const isRetired = i => RETIRED_PRACTICE_EXERCISES.some(r => r.version === i.version && keyOf(r.formula, r.variableAssignment) === keyOf(i.formula, i.variableAssignment));
+const isRetired = i => RETIRED_PRACTICE_VERSIONS.some(v => i.version.startsWith(v.versionPrefix))
+  || RETIRED_PRACTICE_EXERCISES.some(r => r.version === i.version && keyOf(r.formula, r.variableAssignment) === keyOf(i.formula, i.variableAssignment));
 const overlapOf = i => { const ast = parseFormula(i.formula); return testAsts.find(({ ast: t }) => formulaRelation(t, ast)); };
 
 test('every practice source is read', () => {
@@ -69,4 +70,10 @@ test('each retirement is a real C1 violation in a committed source, with a reaso
     assert.match(r.reason, /C1/);
     assert.match(r.retiredOn, /^\d{4}-\d{2}-\d{2}$/);
   }
+});
+
+test('AI-generated exercises (ai-rule-validated-*) are retired as a whole version (author decision 2026-11-25)', () => {
+  assert.deepEqual(RETIRED_PRACTICE_VERSIONS.map(v => [v.versionPrefix, v.reason, v.retiredOn]), [['ai-rule-validated-', 'ai-exercises-removed-2026-11-25', '2026-11-25']]);
+  const ai = practiceSources().ai;
+  assert.ok(ai.length > 0 && ai.every(isRetired), 'every AI exercise in the committed batch records counts as retired');
 });

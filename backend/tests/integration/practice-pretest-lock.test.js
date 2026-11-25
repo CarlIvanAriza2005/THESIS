@@ -50,7 +50,7 @@ before(async () => {
   const tokens = createJwtAuth({ secret: 'practice-lock-test-secret-with-more-than-32-bytes' });
   token = tokens.issue(student);
   server = createApp({ ...repositories, authenticate: tokens.authenticate, aboutFormulaNote: true, remediationTargeting: true, studyPlan: true,
-    feedbackProvider: { async generateFeedbackExplanation() { aiCalls++; throw new Error('offline'); }, async generateExerciseVariant() { aiCalls++; throw new Error('offline'); } },
+    feedbackProvider: { async generateFeedbackExplanation() { aiCalls++; throw new Error('offline'); } },
   }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   base = `http://127.0.0.1:${server.address().port}`;

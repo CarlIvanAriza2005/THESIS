@@ -10,14 +10,14 @@ All figures here are generated from the real code (2026-11-25):
 
 | PNG | What it shows | Printed at 6.5 in wide: height, smallest text |
 |---|---|---|
-| `erd-overview.png` | All 17 live tables, names only, in 4 dashed groups, with crow's-foot relationships | 7.65 in, 9.5 pt |
+| `erd-overview.png` | All 16 live tables, names only, in 4 dashed groups, with crow's-foot relationships | 7.04 in, 9.5 pt |
 | `erd-accounts.png` | Accounts and consent: `students`, `admin_accounts`, `research_acknowledgments` | 4.59 in, 16.3 pt |
-| `erd-practice.png` | Practice and remediation: `exercises`, `attempts`, `violation_records`, `student_connective_progress`, `feedback_request_logs`, `ai_generation_logs` | 6.91 in, 10.0 pt |
+| `erd-practice.png` | Practice and remediation: `exercises`, `attempts`, `violation_records`, `student_connective_progress`, `feedback_request_logs` | 5.02 in, 10.1 pt |
 | `erd-tests.png` | Tests: `test_sets`, `test_sessions`, `test_responses`, `test_response_timings`, `reserved_test_items` | 3.54 in, 9.5 pt |
 | `erd-cta.png` | CTA: `cta_instruments`, `cta_choice_attempts`, `cta_choice_answers` | 3.87 in, 10.4 pt |
-| `class-diagram-overview.png` | The 5 layers as UML packages with their classes (names only) and the dependencies | 6.14 in, 8.8 pt |
+| `class-diagram-overview.png` | The 5 layers as UML packages with their classes (names only) and the dependencies | 6.50 in, 9.4 pt |
 | `class-diagram-detail-1.png` | Appendix: API and services, with key methods | 4.44 in, 9.7 pt |
-| `class-diagram-detail-2.png` | Appendix: AI, with key methods | 3.93 in, 9.7 pt |
+| `class-diagram-detail-2.png` | Appendix: AI (feedback explanations), with key methods | 4.99 in, 14.9 pt |
 | `class-diagram-detail-3.png` | Appendix: Rule engine, Logic and CTA scoring, with key methods | 4.10 in, 9.2 pt |
 
 The `erd-accounts.png` figure is small, so at full width its text is large. It can also be printed narrower (down to about 3.2 in) and still keep text at 8 pt or above.
@@ -40,11 +40,11 @@ The `erd-accounts.png` figure is small, so at full width its text is large. It c
 - **Overview:** dependencies inside a package are drawn class to class. Between packages, one arrow per pair of packages stands for the class dependencies between them, which the detail figures draw one by one. For example, *API and services → Rule engine* stands for 5 class dependencies.
 - **Stereotypes and file names:** each class shows its stereotype (or, for a plain module, its layer) and its source file. The generator imports every file and stops if a listed method does not exist.
 - **Fallback:** `AIFeedbackService` falls back to the reviewed explanation (`ReviewedFeedback`, `config/reviewed-feedback.js`) when the AI output is unavailable or rejected.
-- **`AIExerciseService`** is in the code with its validator, but only the tests call it. The AI exercise batch (`scripts/populate-ai-exercise-batch.js`) uses `OpenAIProvider` and `storeExerciseCandidate`, which run the same `validateExerciseCandidate`.
+- **AI is used only for feedback explanations** (author decision 2026-11-25). `AIExerciseService`, `generateExerciseVariant` and the AI exercise batch scripts were removed, so they are not drawn. The exercise validator (`validateExerciseCandidate`) stays in the code because template generation and the author seed script use it, but it is not part of the AI flow and is not drawn either.
 
 ## Tables left out
 
-Of the 23 tables after all migrations, these 6 are not drawn:
+Of the 23 tables after all migrations, these 7 are not drawn:
 
 | Table | Why |
 |---|---|
@@ -54,6 +54,7 @@ Of the 23 tables after all migrations, these 6 are not drawn:
 | `cta_responses` | Legacy open-response CTA, kept so older data stays readable |
 | `cta_ratings` | Legacy rater scores of the open-response CTA, kept for older data |
 | `cta_scores` | Original legacy CTA score table, unchanged since migration 001 |
+| `ai_generation_logs` | Historical: logs of the removed AI exercise generation (3 rows, 2026-09-19). Kept read-only; nothing writes to it any more (author decision 2026-11-25) |
 
 ## Table names compared with the manuscript
 
@@ -64,7 +65,7 @@ Of the 23 tables after all migrations, these 6 are not drawn:
 | violation records | `violation_records` |
 | student connective progress | `student_connective_progress` |
 | feedback request log | `feedback_request_logs` (plural) |
-| AI generation log | `ai_generation_logs` (plural) |
+| AI generation log | `ai_generation_logs` (plural): historical only, since AI exercise generation was removed on 2026-11-25; not drawn |
 | test sets, test sessions, test responses | `test_sets`, `test_sessions`, `test_responses` |
 | test response timings | `test_response_timings` |
 | reserved test items | `reserved_test_items` |

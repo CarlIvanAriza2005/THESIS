@@ -31,7 +31,7 @@ before(async()=>{
   priorAttempt=await createAssessmentService(repositories).submit({studentId:student,exerciseId:ids[0],response:response('true')});
   baseline=await snapshot();
   const tokens=createJwtAuth({secret:'test-mode-only-secret-with-more-than-32-bytes'});token=tokens.issue(student);otherToken=tokens.issue(other);
-  server=createApp({...repositories,authenticate:tokens.authenticate,feedbackProvider:{async generateFeedbackExplanation(){aiCalls++;throw new Error('AI must not run for a test');},async generateExerciseVariant(){aiCalls++;throw new Error('AI must not run');}}}).listen(0,'127.0.0.1');
+  server=createApp({...repositories,authenticate:tokens.authenticate,feedbackProvider:{async generateFeedbackExplanation(){aiCalls++;throw new Error('AI must not run for a test');}}}).listen(0,'127.0.0.1');
   await once(server,'listening');base=`http://127.0.0.1:${server.address().port}`;
 });
 after(async()=>{if(server)await new Promise(resolve=>server.close(resolve));if(db)await db.close();});

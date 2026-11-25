@@ -37,7 +37,7 @@ Published on local `thesis_dev` (localhost), 2026-11-25, after a dry run with th
 
 ## Related changes
 
-- C1 protected set: 60 items (v1 + v2 + the ten new v3 tasks) for the AI batch, AI exercise storage and the audits (`backend/src/persistence/protected-test-items.js`).
+- C1 protected set: 60 items (v1 + v2 + the ten new v3 tasks) for template storage and the audits (the AI batch and AI exercise storage were removed on 2026-11-25) (`backend/src/persistence/protected-test-items.js`).
 - Consent: `consent-v2` changes only the procedures text (15-question tests, a short guide first).
 - Students see the question count from the published set (Tests page, "Where to focus" shows "x of 3").
 - Chapter 4 analysis reads the item count and items per connective from the data; per-connective results are descriptive only.

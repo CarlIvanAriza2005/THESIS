@@ -1,4 +1,3 @@
-import { storeExerciseCandidate } from '../../src/persistence/store-exercise-candidate.js';
 import { submitPretestFor } from '../fixtures/pretest.js';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -202,23 +201,6 @@ test('missing target or inconsistent stored difficulty rejects before persistenc
     assert.equal(result.body.error.code, 'INTERNAL_ERROR');
     assert.equal((await pool.query('SELECT id FROM attempts WHERE exercise_id=$1', [id])).rows.length, 0);
   }
-});
-
-test('candidate catalog storage validates, tags provenance, and rejects duplicates and wrong answers', async () => {
-  // '!q' {q:false} already exists from the metadata test; a renamed copy would be a duplicate.
-  const candidate = { formula: '!catalogvar', variableAssignment: { catalogvar: true }, proposedCorrectValue: false };
-  const input = { candidate, connectiveType: 'negation', difficulty: 1, promptVersion: 'exercise-prompt-v3' };
-  const saved = await storeExerciseCandidate(pool, input);
-  assert.equal(saved.stored, true);
-  const row = (await pool.query('SELECT * FROM exercises WHERE id=$1', [saved.exerciseId])).rows[0];
-  assert.equal(row.target_connective, 'negation');
-  assert.equal(row.difficulty_level, 1);
-  const log = (await pool.query('SELECT * FROM ai_generation_logs WHERE exercise_id=$1', [saved.exerciseId])).rows[0];
-  assert.equal(log.payload.expertReviewed, false);
-  assert.equal(log.validation_status, 'passed');
-  assert.equal((await storeExerciseCandidate(pool, input)).stored, false);
-  assert.equal((await storeExerciseCandidate(pool, { ...input, candidate: { formula: '!renamed', variableAssignment: { renamed: false }, proposedCorrectValue: true } })).evidence.duplicateItem, true);
-  assert.equal((await storeExerciseCandidate(pool, { ...input, candidate: { ...candidate, formula: '!other', variableAssignment: { other: false }, proposedCorrectValue: false } })).stored, false);
 });
 
 test('exercise display omits answers and feedback is owner scoped with reviewed fallback', async () => {

@@ -4,10 +4,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createAssessmentService } from '../../src/application/services/assessment.service.js';
 import { createInMemoryExerciseReader } from '../../src/application/adapters/in-memory-exercise-reader.js';
 import { createAIFeedbackService } from '../../src/application/services/ai-feedback.service.js';
-import { createAIExerciseService } from '../../src/application/services/ai-exercise.service.js';
 import { MockAIProvider } from '../../src/integrations/ai/providers/mock-provider.js';
-import { buildFeedbackPrompt, buildExercisePrompt } from '../../src/integrations/ai/prompts/index.js';
-import { validateExerciseCandidate } from '../../src/domain/logic/exercise-candidate-validator.js';
+import { buildFeedbackPrompt } from '../../src/integrations/ai/prompts/index.js';
 
 async function diagnostic() {
   const exerciseId = '20000000-0000-4000-8000-000000000001';
@@ -150,59 +148,6 @@ test('feedback prompt renders exact evidence and instructional constraints', asy
   assert.match(prompt.system, /Do not grade the student, change the diagnosis, assign mastery/);
   assert.match(prompt.user, /do not infer a persistent misconception/i);
   assert.equal(JSON.parse(prompt.user.split('Diagnostic evidence:\n')[1]).evidence.operationPath, '/right');
-});
-
-for (const connectiveType of ['negation', 'conjunction', 'disjunction', 'implication', 'biconditional']) {
-  test(`mock ${connectiveType} candidates vary deterministically and pass validation`, async () => {
-    const provider = new MockAIProvider();
-    const first = await provider.generateExerciseVariant({ connectiveType, variantIndex: 0 });
-    const second = await provider.generateExerciseVariant({ connectiveType, variantIndex: 1 });
-    assert.notDeepEqual(first, second);
-    assert.deepEqual(await provider.generateExerciseVariant({ connectiveType, variantIndex: 0 }), first);
-    for (const variantIndex of [0, 1]) {
-      const flow = await createAIExerciseService().generate({ connectiveType, variantIndex });
-      assert.equal(flow.pending.validationStatus, 'pending');
-      assert.equal(flow.result.validationStatus, 'passed');
-      assert.equal(flow.result.generationId, flow.pending.generationId);
-      assert.equal(flow.result.exercise.correctValue, flow.pending.candidate.proposedCorrectValue);
-      assert.equal(flow.result.validation.evidence.answerMatches, true);
-    }
-  });
-}
-
-const valid = { formula: 'p ∧ q', variableAssignment: { p: true, q: false }, proposedCorrectValue: false };
-for (const [label, candidate] of [
-  ['malformed formula', { ...valid, formula: 'p ->' }],
-  ['missing assignment', { ...valid, variableAssignment: { p: true } }],
-  ['extra variable', { ...valid, variableAssignment: { p: true, q: false, r: true } }],
-  ['non-Boolean assignment', { ...valid, variableAssignment: { p: 'true', q: false } }],
-  ['wrong answer', { ...valid, proposedCorrectValue: true }],
-  ['answer coercion', { ...valid, proposedCorrectValue: 'false' }],
-  ['forged validation state', { ...valid, validationStatus: 'passed' }],
-  ['wrong connective', { formula: '¬p', variableAssignment: { p: true }, proposedCorrectValue: false }],
-  ['empty output', null],
-]) {
-  test(`reject ${label} from a fake provider`, async () => {
-    const provider = { async generateExerciseVariant() { return candidate; } };
-    const { result } = await createAIExerciseService({ provider }).generate({ connectiveType: 'conjunction' });
-    assert.equal(result.validationStatus, 'failed');
-    assert.equal(result.exercise, null);
-    assert.equal(typeof result.validation.evidence.reason, 'string');
-  });
-}
-
-test('parse failures do not fabricate a computed answer', () => {
-  const result = validateExerciseCandidate({ ...valid, formula: '(' }, 'conjunction');
-  assert.equal(result.evidence.formulaParsed, false);
-  assert.equal(Object.hasOwn(result.evidence, 'computedCorrectValue'), false);
-});
-
-test('exercise prompts render explicit difficulty constraints', () => {
-  const prompt = buildExercisePrompt({ connectiveType: 'implication' });
-  assert.match(prompt.user, /root connective is implication/);
-  assert.match(prompt.system, /independently parse the formula and verify your proposed answer/);
-  assert.match(buildExercisePrompt({ connectiveType: 'implication', difficulty: 2 }).user, /Required overall difficulty: Level 2/);
-  assert.throws(() => buildExercisePrompt({ connectiveType: 'xor' }), /Unsupported/);
 });
 
 test('attempt audit distinguishes generation, unavailable, and not-applicable without logging credentials', async () => {

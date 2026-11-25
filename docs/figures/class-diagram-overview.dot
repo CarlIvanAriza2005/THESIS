@@ -14,12 +14,10 @@ digraph class_overview {
   subgraph cluster_1 {
     label=<<B>AI</B>>; labeljust="l"; style="dashed"; color="black"; margin=10;
     AIFeedbackService [label=<<B>AIFeedbackService</B>>, shape=box, margin="0.1,0.05"];
-    AIExerciseService [label=<<B>AIExerciseService</B>>, shape=box, margin="0.1,0.05"];
     ReviewedFeedback [label=<<B>ReviewedFeedback</B>>, shape=box, margin="0.1,0.05"];
     AIProvider [label=<<B>AIProvider</B>>, shape=box, margin="0.1,0.05"];
     OpenAIProvider [label=<<B>OpenAIProvider</B>>, shape=box, margin="0.1,0.05"];
     MockAIProvider [label=<<B>MockAIProvider</B>>, shape=box, margin="0.1,0.05"];
-    ExerciseCandidateValidator [label=<<B>ExerciseCandidateValidator</B>>, shape=box, margin="0.1,0.05"];
   }
   subgraph cluster_2 {
     label=<<B>Rule engine</B>>; labeljust="l"; style="dashed"; color="black"; margin=10;
@@ -41,9 +39,9 @@ digraph class_overview {
   }
   { rank=same; ExpressApp; ResearchConsentService; }
   { rank=same; AssessmentService; TestAssessmentService; }
-  { rank=same; AIFeedbackService; AIExerciseService; CTARepository; }
+  { rank=same; AIFeedbackService; CTARepository; }
   { rank=same; ReviewedFeedback; AIProvider; OrderedChoice; }
-  { rank=same; OpenAIProvider; MockAIProvider; ExerciseCandidateValidator; CTARubric; }
+  { rank=same; OpenAIProvider; MockAIProvider; CTARubric; }
   { rank=same; Diagnosis; MasteryRules; RemediationRules; DifficultyClassifier; }
   { rank=same; FormulaParser; TruthEvaluator; }
   // Invisible links keep the rows apart (layout only).
@@ -66,8 +64,6 @@ digraph class_overview {
   ExpressApp -> TestAssessmentService [style=dashed, arrowhead=vee];
   AIFeedbackService -> AIProvider [style=dashed, arrowhead=vee];
   AIFeedbackService -> ReviewedFeedback [style=dashed, arrowhead=vee];
-  AIExerciseService -> AIProvider [style=dashed, arrowhead=vee];
-  AIExerciseService -> ExerciseCandidateValidator [style=dashed, arrowhead=vee];
   CTARepository -> OrderedChoice [style=dashed, arrowhead=vee];
   OrderedChoice -> CTARubric [style=dashed, arrowhead=vee];
   OpenAIProvider -> AIProvider [style=dashed, arrowhead=onormal, arrowsize=1.3];
@@ -79,6 +75,4 @@ digraph class_overview {
   AssessmentService -> Diagnosis [style=dashed, arrowhead=vee, penwidth=1.6, ltail=cluster_0, lhead=cluster_2]; // 5 class dependencies
   Diagnosis -> TruthEvaluator [style=dashed, arrowhead=vee, penwidth=1.6, ltail=cluster_2, lhead=cluster_3]; // 1 class dependencies
   AIFeedbackService -> AssessmentService [style=dashed, arrowhead=vee, penwidth=1.6, ltail=cluster_1, lhead=cluster_0]; // 1 class dependencies
-  ExerciseCandidateValidator -> FormulaParser [style=dashed, arrowhead=vee, penwidth=1.6, ltail=cluster_1, lhead=cluster_3]; // 2 class dependencies
-  ExerciseCandidateValidator -> DifficultyClassifier [style=dashed, arrowhead=vee, penwidth=1.6, ltail=cluster_1, lhead=cluster_2]; // 1 class dependencies
 }

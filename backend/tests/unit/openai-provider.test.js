@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { OpenAIProvider } from '../../src/integrations/ai/providers/openai-provider.js';
-import { buildFeedbackPrompt, buildExercisePrompt } from '../../src/integrations/ai/prompts/index.js';
+import { buildFeedbackPrompt } from '../../src/integrations/ai/prompts/index.js';
 import { createAIFeedbackService } from '../../src/application/services/ai-feedback.service.js';
-import { createAIExerciseService } from '../../src/application/services/ai-exercise.service.js';
 import { countFeedbackWords } from '../../src/integrations/ai/feedback-word-count.js';
 
 const violation = { violationIdentifier: 'NEG_TRUE_NOT_INVERTED', evidence: {
@@ -145,16 +144,4 @@ test('missing key makes no request and invalid deadline is rejected', async t =>
   const provider = new OpenAIProvider({ fetchImpl: () => assert.fail('unexpected network') });
   await assert.rejects(provider.generateFeedbackExplanation({ violation }), { code: 'missing-key' });
   assert.throws(() => new OpenAIProvider({ timeoutMs: 5000 }), /4500/);
-});
-
-test('exercise adapter retains prompt and deterministic validation rejects a wrong answer', async t => {
-  key(t);
-  const exercisePrompt = buildExercisePrompt({ connectiveType: 'negation' });
-  const provider = new OpenAIProvider({ fetchImpl: async (_, options) => {
-    assert.equal(JSON.parse(options.body).messages[1].content, exercisePrompt.user);
-    return response(JSON.stringify({ formula: '¬p', variableAssignment: { p: true }, proposedCorrectValue: true }));
-  } });
-  const { result } = await createAIExerciseService({ provider }).generate({ connectiveType: 'negation' });
-  assert.equal(result.validationStatus, 'failed');
-  assert.equal(result.exercise, null);
 });

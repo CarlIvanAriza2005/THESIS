@@ -10,6 +10,8 @@
 // Read-only for the app. Each class names its source file; the script imports every file and stops
 // if a listed method does not exist (exported function, factory-service method, or class method).
 // Dependencies are the imports and calls in the code (noted beside each edge below).
+// AI is used only for feedback explanations (author decision 2026-11-25): AIExerciseService was
+// removed; the exercise validator stays in the code for template generation and is not drawn.
 import { writeFileSync } from 'node:fs';
 
 const src = new URL('../../backend/src/', import.meta.url);
@@ -26,13 +28,10 @@ const CLASSES = [
   { id: 'TestAssessmentService', layer: 'api', stereo: 'service', file: 'application/services/test-assessment.service.js', kind: 'factory', factory: 'createTestAssessmentService', args: () => [{}], methods: ['start', 'read', 'submit', 'results'] },
   { id: 'AIFeedbackService', layer: 'ai', stereo: 'service', file: 'application/services/ai-feedback.service.js', kind: 'factory', factory: 'createAIFeedbackService', args: () => [{}], methods: ['explainAttempt'],
     attributes: ['provider: AIProvider', 'fallback: reviewed explanation'] },
-  { id: 'AIExerciseService', layer: 'ai', stereo: 'service', file: 'application/services/ai-exercise.service.js', kind: 'factory', factory: 'createAIExerciseService', args: () => [{}], methods: ['generate'],
-    attributes: ['provider: AIProvider', 'candidates go to the validator'] },
   { id: 'ReviewedFeedback', layer: 'ai', stereo: 'config', file: 'config/reviewed-feedback.js', kind: 'values', values: ['reviewedFeedback', 'FALLBACK_VERSION'] },
-  { id: 'AIProvider', layer: 'ai', stereo: 'interface', file: 'integrations/ai/providers/provider.js', kind: 'class', exportName: 'AIProvider', methods: ['generateFeedbackExplanation', 'generateExerciseVariant'] },
-  { id: 'OpenAIProvider', layer: 'ai', file: 'integrations/ai/providers/openai-provider.js', kind: 'class', exportName: 'OpenAIProvider', methods: ['generateFeedbackExplanation', 'generateExerciseVariant'], nameOnly: true },
-  { id: 'MockAIProvider', layer: 'ai', file: 'integrations/ai/providers/mock-provider.js', kind: 'class', exportName: 'MockAIProvider', methods: ['generateFeedbackExplanation', 'generateExerciseVariant'], nameOnly: true },
-  { id: 'ExerciseCandidateValidator', layer: 'ai', stereo: 'module', file: 'domain/logic/exercise-candidate-validator.js', kind: 'exports', methods: ['validateExerciseCandidate'] },
+  { id: 'AIProvider', layer: 'ai', stereo: 'interface', file: 'integrations/ai/providers/provider.js', kind: 'class', exportName: 'AIProvider', methods: ['generateFeedbackExplanation'] },
+  { id: 'OpenAIProvider', layer: 'ai', file: 'integrations/ai/providers/openai-provider.js', kind: 'class', exportName: 'OpenAIProvider', methods: ['generateFeedbackExplanation'], nameOnly: true },
+  { id: 'MockAIProvider', layer: 'ai', file: 'integrations/ai/providers/mock-provider.js', kind: 'class', exportName: 'MockAIProvider', methods: ['generateFeedbackExplanation'], nameOnly: true },
   { id: 'Diagnosis', layer: 'rules', stereo: 'module', file: 'domain/diagnostics/', kind: 'exports', methods: ['assessResponse', 'parseResponse', 'detectErrorPatterns', 'identifyRuleViolation'],
     sources: { assessResponse: 'domain/diagnostics/assess-response.js', parseResponse: 'domain/diagnostics/response-parser.js',
       detectErrorPatterns: 'domain/diagnostics/error-pattern-detector.js', identifyRuleViolation: 'domain/diagnostics/rule-violation-identifier.js' } },
@@ -55,8 +54,6 @@ const USES = [
   ['TestAssessmentService', 'FormulaParser'], ['TestAssessmentService', 'TruthEvaluator'], ['TestAssessmentService', 'Diagnosis'],
   ['Diagnosis', 'TruthEvaluator'],
   ['AIFeedbackService', 'AssessmentService'], ['AIFeedbackService', 'AIProvider'], ['AIFeedbackService', 'ReviewedFeedback'],
-  ['AIExerciseService', 'AIProvider'], ['AIExerciseService', 'ExerciseCandidateValidator'],
-  ['ExerciseCandidateValidator', 'FormulaParser'], ['ExerciseCandidateValidator', 'TruthEvaluator'], ['ExerciseCandidateValidator', 'DifficultyClassifier'],
   ['CTARepository', 'OrderedChoice'], ['OrderedChoice', 'CTARubric'],
 ];
 const REALIZES = [['OpenAIProvider', 'AIProvider'], ['MockAIProvider', 'AIProvider']];
@@ -69,10 +66,9 @@ const DETAILS = [
     ['DifficultyClassifier', 'FormulaParser', 'TruthEvaluator'],
   ] },
   { file: 'class-diagram-detail-2', layers: ['ai'], rows: [
-    ['AIFeedbackService', 'AIExerciseService', 'AssessmentService'],
-    ['ReviewedFeedback', 'AIProvider', 'ExerciseCandidateValidator'],
-    ['OpenAIProvider', 'MockAIProvider', 'DifficultyClassifier'],
-    ['FormulaParser', 'TruthEvaluator'],
+    ['AIFeedbackService', 'AssessmentService'],
+    ['ReviewedFeedback', 'AIProvider'],
+    ['OpenAIProvider', 'MockAIProvider'],
   ] },
   { file: 'class-diagram-detail-3', layers: ['rules', 'logic', 'cta'], rows: [
     ['Diagnosis', 'RemediationRules', 'CTARepository'],
@@ -86,9 +82,9 @@ const DETAILS = [
 const OVERVIEW_ROWS = [
   ['ExpressApp', 'ResearchConsentService'],
   ['AssessmentService', 'TestAssessmentService'],
-  ['AIFeedbackService', 'AIExerciseService', 'CTARepository'],
+  ['AIFeedbackService', 'CTARepository'],
   ['ReviewedFeedback', 'AIProvider', 'OrderedChoice'],
-  ['OpenAIProvider', 'MockAIProvider', 'ExerciseCandidateValidator', 'CTARubric'],
+  ['OpenAIProvider', 'MockAIProvider', 'CTARubric'],
   ['Diagnosis', 'MasteryRules', 'RemediationRules', 'DifficultyClassifier'],
   ['FormulaParser', 'TruthEvaluator'],
 ];

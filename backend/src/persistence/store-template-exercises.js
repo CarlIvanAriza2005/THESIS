@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { CONNECTIVES } from '../domain/logic/formula.js';
 import { generateTemplateExercises } from '../domain/logic/template-exercise-generator.js';
-import { existingExerciseItems } from './store-exercise-candidate.js';
+import { existingExerciseItems } from './existing-exercise-items.js';
 import { loadReservations, matchesReservation } from './test-item-reservations.js';
 import { EXERCISE_TEMPLATES, isPracticeTemplate, PRACTICE_EXCLUSION_REASON } from '../config/exercise-templates.js';
 
