@@ -203,7 +203,7 @@ function aiQuality(rows) {
 }
 
 export function analyzeStudy({ students = [], testItems = [], ctaResponses = [], violations = [], episodes = [],
-  questionnaire = null, questionnaireMap = null, aiRatings = null, timings = [], testFlags = [] } = {}) {
+  questionnaire = null, questionnaireMap = null, aiRatings = null, timings = [], testFlags = [], testViolations = [], mastery = [] } = {}) {
   // Rule 11: exclusions.
   const testAccounts = students.filter(s => bool(s.testAccount)).map(s => s.pseudonym);
   const included = new Set(students.filter(s => !bool(s.testAccount)).map(s => s.pseudonym));
@@ -240,6 +240,12 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
 
   // Rules 2-5 and 7, for a subset of participants (keep): pre/post, Hake, per connective, KR-20, Objective 5.
   const score = (form, p) => { const items = form.get(p).items; return pct(S.sum(items.map(i => i.correct)), items.length); };
+  // Per participant on the study forms: the same score as the pre/post comparison (the admin
+  // dashboard shows these; a test on another form gives no score here).
+  const scores = [...included].sort().map(p => {
+    const pre = f.pretest.has(p) ? score(f.pretest, p) : null, post = f.posttest.has(p) ? score(f.posttest, p) : null;
+    return { pseudonym: p, pre, post, gain: pre !== null && post !== null ? post - pre : null };
+  });
   function prePostResults(keep, keepCta = keep) {
     const paired = [...included].filter(p => keep(p) && f.pretest.has(p) && f.posttest.has(p)).sort();
     const prePct = paired.map(p => score(f.pretest, p)), postPct = paired.map(p => score(f.posttest, p));
@@ -289,21 +295,41 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
   // Rule 6: CTA, for all participants and again without CTA-flagged participants.
   const ctaBlock = keep => {
     const kept = [...ctaResult.perStudent.entries()].filter(([p]) => included.has(p) && keep(p));
-    return { n: kept.length, percentage: S.describe(kept.map(([, v]) => v.percentage)),
+    return { n: kept.length, raw: S.describe(kept.map(([, v]) => v.raw)), percentage: S.describe(kept.map(([, v]) => v.percentage)),
       bands: Object.fromEntries(CTA_BANDS.map(b => [b, kept.filter(([, v]) => v.band === b).length])) };
   };
+  // Mean level (1-4) per CTA question over the complete attempts analysed, hardest (lowest) first.
+  const ctaQuestions = new Map();
+  for (const r of ctaResponses) {
+    if (!included.has(r.pseudonym) || ctaResult.perStudent.get(r.pseudonym)?.attempt !== r.attempt) continue;
+    if (!ctaQuestions.has(r.questionId)) ctaQuestions.set(r.questionId, { questionId: r.questionId, task: Number(r.task), criterion: r.criterion, levels: [] });
+    ctaQuestions.get(r.questionId).levels.push(Number(r.level));
+  }
+  const ctaPerQuestion = [...ctaQuestions.values()].map(q => ({ questionId: q.questionId, task: q.task, criterion: q.criterion, n: q.levels.length, meanLevel: S.mean(q.levels) }))
+    .sort((a, b) => a.meanLevel - b.meanLevel || a.task - b.task || a.questionId.localeCompare(b.questionId));
 
-  // Rule 10: error log, time on task, episodes.
+  // Rule 10: error log, time on task, episodes. The same counting for practice (violations.csv)
+  // and, by phase, for the mistake codes found in the pre-test and post-test on the study forms.
+  const mistakeCounts = rows => {
+    const total = S.sum(rows.map(v => Number(v.count)));
+    const perMisconception = VIOLATION_IDENTIFIERS.map(id => {
+      const n = S.sum(rows.filter(v => v.violationIdentifier === id).map(v => Number(v.count)));
+      return { violationIdentifier: id, connective: PREFIX_CONNECTIVE[id.split('_')[0]], frequency: n, percentage: total ? n / total * 100 : null };
+    });
+    const perConnective = CONNECTIVES.map(c => {
+      const n = S.sum(perMisconception.filter(m => m.connective === c).map(m => m.frequency));
+      return { connective: c, frequency: n, percentage: total ? n / total * 100 : null };
+    });
+    return { total, perMisconception, perConnective };
+  };
   const myViolations = violations.filter(v => included.has(v.pseudonym));
-  const totalViolations = S.sum(myViolations.map(v => Number(v.count)));
-  const perMisconception = VIOLATION_IDENTIFIERS.map(id => {
-    const n = S.sum(myViolations.filter(v => v.violationIdentifier === id).map(v => Number(v.count)));
-    return { violationIdentifier: id, connective: PREFIX_CONNECTIVE[id.split('_')[0]], frequency: n, percentage: totalViolations ? n / totalViolations * 100 : null };
-  });
-  const perConnectiveErrors = CONNECTIVES.map(c => {
-    const n = S.sum(perMisconception.filter(m => m.connective === c).map(m => m.frequency));
-    return { connective: c, frequency: n, percentage: totalViolations ? n / totalViolations * 100 : null };
-  });
+  const practiceCounts = mistakeCounts(myViolations);
+  const { total: totalViolations, perMisconception, perConnective: perConnectiveErrors } = practiceCounts;
+  const testPhase = kind => mistakeCounts(testViolations.filter(v => included.has(v.pseudonym) && v.kind === kind && v.testSetId === f.info[kind]?.testSetId));
+  const byPhase = { pretest: testPhase('pretest'), practice: practiceCounts, posttest: testPhase('posttest') };
+  // Mastery: participants whose stored mastery status is mastered, per connective.
+  const masteredBy = c => new Set(mastery.filter(m => included.has(m.pseudonym) && m.connective === c && bool(m.mastered)).map(m => m.pseudonym)).size;
+  const masteryResult = { participants: included.size, perConnective: CONNECTIVES.map(c => ({ connective: c, mastered: masteredBy(c) })) };
   const analysedStudents = students.filter(s => included.has(s.pseudonym));
   const numbers = key => analysedStudents.map(s => num(s[key])).filter(v => v !== null);
   const myEpisodes = episodes.filter(e => included.has(e.pseudonym));
@@ -329,17 +355,17 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
       forms: f.info, otherForms: f.otherForms.length, missing: attrition.filter(a => a.missing.length),
       questionnaireStudentResponses: questionnaire ? questionnaire.filter(r => (r.form ?? '').toLowerCase() === 'student').length : null,
     },
-    prePost: overall, perConnective, perLevel, reliability, effort,
+    prePost: overall, perConnective, perLevel, reliability, effort, scores, mastery: masteryResult,
     excludingFlagged: { flagged: flaggedSet.size, paired: clean.paired.length, prePost: clean.prePost, perConnective: clean.perConnective, perLevel: clean.perLevel,
       reliability: clean.reliability, objective5: clean.objective5 },
-    cta: { ...ctaBlock(() => true), scoring: 'automatic: the chosen options\' rubric levels, scored by summarizeCTA (raw 12-48; CTA% = (raw - 12) / 36 x 100)',
+    cta: { ...ctaBlock(() => true), perQuestion: ctaPerQuestion, scoring: 'automatic: the chosen options\' rubric levels, scored by summarizeCTA (raw 12-48; CTA% = (raw - 12) / 36 x 100)',
       byReviewStatus: ctaResult.byReviewStatus, incomplete: ctaResult.incomplete.size, alpha: ctaResult.alpha,
       effort: { rapidBelowSeconds: CTA_RAPID_SECONDS, flagBelow: RTE_FLAG_BELOW, perStudent: ctaResult.effort, flagged: [...ctaFlagged] },
       excludingFlagged: { flagged: ctaFlagged.size, ...ctaBlock(p => !ctaFlagged.has(p)) } },
     objective5,
     questionnaires: questionnaires(questionnaire, questionnaireMap),
     aiOutputQuality: aiQuality(aiRatings),
-    errorLog: { totalViolations, perMisconception, perConnective: perConnectiveErrors,
+    errorLog: { totalViolations, perMisconception, perConnective: perConnectiveErrors, byPhase,
       timeOnTaskMinutes: S.describe(numbers('sessionMinutes')), practiceAttempts: S.describe(numbers('practiceAttempts')),
       distinctExercises: S.describe(numbers('distinctExercises')), episodes: episodeMeasures },
   };

@@ -4,7 +4,8 @@
 // --export: a research export (scripts/export-remediation-metrics.js): students.csv,
 //   test-items.csv, cta_responses.csv, violations.csv, episodes.csv, and (optional) timings.csv and
 //   test-flags.csv for the effort screening (thresholds: 3 s + 1 s per intermediate step, from
-//   test-items.csv). Test accounts are flagged there
+//   test-items.csv). Optional: test-violations.csv (mistake codes per test phase) and mastery.csv
+//   (mastery per connective). Test accounts are flagged there
 //   (export --test-accounts test-accounts.txt, plus every account whose email starts with
 //   "e2e-test-", the browser specs' accounts) and dropped here.
 // --questionnaire: respondent,form,A1..A30,B1..B60 (form = student or expert; 1-5, blank if not asked).
@@ -38,6 +39,8 @@ const inputs = {
   students: csvIn(join(exportDir, 'students.csv'), true),
   testItems: csvIn(join(exportDir, 'test-items.csv')),
   ctaResponses: csvIn(join(exportDir, 'cta_responses.csv')),
+  testViolations: csvIn(join(exportDir, 'test-violations.csv')),
+  mastery: csvIn(join(exportDir, 'mastery.csv')),
   violations: csvIn(join(exportDir, 'violations.csv')),
   episodes: csvIn(join(exportDir, 'episodes.csv')),
   timings: csvIn(join(exportDir, 'timings.csv')),

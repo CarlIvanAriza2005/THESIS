@@ -18,6 +18,7 @@ import { createLearningHistoryRouter } from './api/routes/learning-history.route
 import { createProfileService } from './application/services/profile.service.js';
 import { createDashboardService } from './application/services/dashboard.service.js';
 import { REGISTRATION_CLOSED_MESSAGE } from './config/self-registration.js';
+import { createAdminRouter } from './api/routes/admin.routes.js';
 
 // Everything that teaches or gives feedback refuses with 409 PRETEST_REQUIRED until the
 // student has submitted a pre-test, so nothing taught in practice can reach the pre-test:
@@ -31,7 +32,7 @@ export const PRACTICE_PATHS = Object.freeze(['/exercises', '/attempts', '/study-
 
 // Production supplies JWT middleware and repositories. Diagnostic-only mode is
 // explicit and confined to the earlier nonpersistent integration harness.
-export function createApp({ exerciseReader, exerciseCatalog, students, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), feedbackPromptVersion = 'v4', remediationTargeting = false, aboutFormulaNote = false, studyPlan = false, selfRegistration = true, diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
+export function createApp({ exerciseReader, exerciseCatalog, students, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), feedbackPromptVersion = 'v4', remediationTargeting = false, aboutFormulaNote = false, studyPlan = false, selfRegistration = true, admin = null, diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
   if (!attempts && !diagnosticOnly) throw new Error('Attempt repository is required.');
   const app = express();
   app.disable('x-powered-by');
@@ -65,6 +66,21 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
     }
     next();
   });
+  // The signed-in account's role, so the frontend shows the admin dashboard or the student flow.
+  app.get('/api/v1/session', async (req, res, next) => {
+    try { res.json({ role: admin && await admin.isAdmin(req.auth.studentId) ? 'admin' : 'student' }); } catch (error) { next(error); }
+  });
+  if (admin) {
+    // Read-only admin dashboard (author decision 2026-11-25): students get 403 there, and admin
+    // accounts get 403 on every student route (they never use the student flow).
+    app.use('/api/v1/admin', createAdminRouter(admin));
+    app.use('/api/v1', async (req, _res, next) => {
+      try {
+        if (await admin.isAdmin(req.auth.studentId)) throw new ApplicationError(403, 'ADMIN_ACCOUNT', 'Admin accounts use the admin dashboard only.');
+        next();
+      } catch (error) { next(error); }
+    });
+  }
   // Both existing and new accounts can review/accept information, including
   // accounts with an active test. The server gates learning writes and reads.
   app.use('/api/v1/research/consent', createResearchConsentRouter(researchConsentService));

@@ -29,12 +29,16 @@ const operationCount = node => (node.type === 'variable' ? 0
   : 1 + (node.type === 'negation' ? operationCount(node.operand) : operationCount(node.left) + operationCount(node.right)));
 // Per-question timing (test_response_timings) is exported as rows; answer patterns are computed
 // here from the final answers, and only the flags leave (no answers are exported).
-export async function collectRemediationExport(pool, { pseudonymKey, includeAllStudents = false, testAccounts = [] } = {}) {
+// Admin accounts (migration 016) are never exported, in any cohort.
+// allAccounts (admin dashboard only): every non-admin account, with or without data or consent.
+// identities (admin dashboard only, never written to a file): per pseudonym the participant code
+// and whether a research consent is recorded. Codes only: no names or emails.
+export async function collectRemediationExport(pool, { pseudonymKey, includeAllStudents = false, allAccounts = false, identities: withIdentities = false, testAccounts = [] } = {}) {
   const key = pseudonymKey ?? randomBytes(32).toString('hex');
   const hashed = (prefix, id) => `${prefix}-${createHmac('sha256', key).update(id).digest('hex').slice(0, 12)}`;
   const pseudonym = id => hashed('S', id);
   const testSet = new Set(testAccounts.map(a => a.trim().toLowerCase()).filter(Boolean));
-  const testItems = [], ctaResponses = [], violations = [], timings = [], testFlags = [];
+  const testItems = [], ctaResponses = [], violations = [], timings = [], testFlags = [], testViolations = [], mastery = [], practiceByConnective = [], identities = [];
   let testAccountsMatched = 0, testAccountsByPrefix = 0;
   const client = await pool.connect();
   try {
@@ -43,9 +47,14 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
     if (!hasConsentTable && !includeAllStudents) {
       throw new Error('research_acknowledgments table is missing (migration 009). Refusing a research export without consent records.');
     }
-    const cohort = includeAllStudents
-      ? (await client.query('SELECT DISTINCT student_id AS id FROM attempts WHERE adaptive_result IS NOT NULL ORDER BY 1')).rows
-      : (await client.query(`SELECT DISTINCT r.student_id AS id FROM research_acknowledgments r WHERE r.research_consent ORDER BY 1`)).rows;
+    const hasAdminTable = (await client.query(`SELECT to_regclass('admin_accounts') IS NOT NULL AS ok`)).rows[0].ok;
+    const notAdmin = column => (hasAdminTable ? ` AND NOT EXISTS (SELECT 1 FROM admin_accounts adm WHERE adm.account_id = ${column})` : '');
+    const cohort = allAccounts
+      ? (await client.query(`SELECT s.id FROM students s WHERE TRUE${notAdmin('s.id')} ORDER BY 1`)).rows
+      : includeAllStudents
+        ? (await client.query(`SELECT DISTINCT a.student_id AS id FROM attempts a WHERE a.adaptive_result IS NOT NULL${notAdmin('a.student_id')} ORDER BY 1`)).rows
+        : (await client.query(`SELECT DISTINCT r.student_id AS id FROM research_acknowledgments r WHERE r.research_consent${notAdmin('r.student_id')} ORDER BY 1`)).rows;
+    const hasCodeColumn = (await client.query(`SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'students' AND column_name = 'participant_code') AS ok`)).rows[0].ok;
     const hasTimingTable = (await client.query(`SELECT to_regclass('test_response_timings') IS NOT NULL AS ok`)).rows[0].ok;
     const repos = createRepositories({ query: (sql, params) => client.query(sql, params), connect: async () => client });
     const students = [], episodes = [];
@@ -115,6 +124,26 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
           JOIN attempts a ON a.id = v.attempt_id WHERE a.student_id = $1 AND a.adaptive_result IS NOT NULL GROUP BY 1 ORDER BY 1`, [id])).rows) {
         violations.push({ pseudonym: p, violationIdentifier: v.id, connective: PREFIX_CONNECTIVE[v.id.split('_')[0]], count: v.n });
       }
+      // Mistake codes found in submitted tests (the stored test diagnostics), per test: counts only.
+      for (const v of (await client.query(`SELECT s.kind, s.test_set_id AS "testSetId", x->>'violationIdentifier' AS id, count(*)::int AS n
+          FROM test_sessions s JOIN test_responses r ON r.session_id = s.id
+          CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(r.diagnostic->'violations') = 'array' THEN r.diagnostic->'violations' ELSE '[]'::jsonb END) x
+          WHERE s.student_id = $1 AND s.submitted_at IS NOT NULL GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`, [id])).rows) {
+        if (PREFIX_CONNECTIVE[v.id?.split('_')[0]]) testViolations.push({ pseudonym: p, kind: v.kind, testSetId: v.testSetId, violationIdentifier: v.id,
+          connective: PREFIX_CONNECTIVE[v.id.split('_')[0]], count: v.n });
+      }
+      // Mastery per connective (the stored mastery rule result) and practice attempts per connective.
+      for (const m of (await client.query(`SELECT connective_type AS connective, mastery_status = 'mastered' AS mastered
+          FROM student_connective_progress WHERE student_id = $1 ORDER BY 1`, [id])).rows) mastery.push({ pseudonym: p, ...m });
+      for (const r of (await client.query(`SELECT e.target_connective AS connective, count(*)::int AS attempts, count(*) FILTER (WHERE a.is_correct)::int AS correct
+          FROM attempts a JOIN exercises e ON e.id = a.exercise_id WHERE a.student_id = $1 AND a.adaptive_result IS NOT NULL
+          GROUP BY 1 ORDER BY 1`, [id])).rows) practiceByConnective.push({ pseudonym: p, ...r });
+      if (withIdentities) {
+        const who = (await client.query(`SELECT ${hasCodeColumn ? 'participant_code' : 'NULL::text'} AS code,
+            ${hasConsentTable ? `(SELECT document_version FROM research_acknowledgments WHERE student_id = $1 AND research_consent ORDER BY accepted_at DESC LIMIT 1)` : 'NULL::text'} AS consent
+          FROM students WHERE id = $1`, [id])).rows[0];
+        identities.push({ pseudonym: p, participantCode: who?.code ?? null, consent: Boolean(who?.consent), consentVersion: who?.consent ?? null, testAccount });
+      }
       students.push({ pseudonym: p, practiceAttempts: history.length, episodesOpened: metrics.length,
         episodesResolved: metrics.filter(m => m.status === 'resolved').length,
         pretestCorrect: score('pretest').correct, pretestTotal: score('pretest').total,
@@ -123,11 +152,13 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
       for (const m of metrics) episodes.push({ pseudonym: p, ...m });
     }
     await client.query('ROLLBACK');
-    return { students, episodes, testItems, ctaResponses, violations, timings, testFlags, summary: {
+    return { students, episodes, testItems, ctaResponses, violations, timings, testFlags, testViolations, mastery, practiceByConnective,
+      ...(withIdentities ? { identities } : {}), summary: {
       testAccounts: { listed: testSet.size, matched: testAccountsMatched, emailPrefix: TEST_EMAIL_PREFIX, byEmailPrefix: testAccountsByPrefix },
       timingTable: hasTimingTable,
       generatedAt: new Date().toISOString(),
-      cohort: includeAllStudents ? 'ALL STUDENTS (TESTING ONLY, NOT FOR RESEARCH USE)' : 'students with recorded research consent',
+      cohort: allAccounts ? 'ALL ACCOUNTS (ADMIN DASHBOARD)' : includeAllStudents ? 'ALL STUDENTS (TESTING ONLY, NOT FOR RESEARCH USE)' : 'students with recorded research consent',
+      adminAccountsExcluded: hasAdminTable,
       pseudonyms: pseudonymKey ? 'keyed (EXPORT_PSEUDONYM_KEY): stable across exports with the same key' : 'random key: not linkable across exports',
       ruleVersions: { remediation: REMEDIATION_EPISODE_VERSION, profile: REMEDIATION_PROFILE_VERSION, mastery: MASTERY_RULE_VERSION },
       thresholds: { resolveStreak: REMEDIATION_RESOLVE_STREAK, escalateRelapses: REMEDIATION_ESCALATE_RELAPSES },

@@ -407,3 +407,25 @@ See [test-mode.md](test-mode.md) for the separate authenticated test API, comple
 ## CTA (ordered multiple choice)
 
 The implemented interface and endpoints are documented in [cta-interface.md](cta-interface.md). Since 2026-11-25 the CTA is ordered multiple choice, scored automatically on submit; the researcher rating endpoints have been removed. The earlier CTA-result contract above remains a historical specification.
+
+## Session role and the read-only admin dashboard (migration 016, 2026-11-25)
+
+All routes need a valid JWT; without one they answer 401.
+
+| Method and path | Who | Response |
+| --- | --- | --- |
+| GET `/api/v1/session` | any signed-in account | `{ role: "admin" \| "student" }`. Answered before the consent gate, so the frontend can choose the admin dashboard or the student flow. |
+| GET `/api/v1/admin/participants` | admin | `participants`: one row per participant: code, consent, pre-test submitted, practice attempts, post-test submitted, CTA submitted, pre %, post %, gain. |
+| GET `/api/v1/admin/misconceptions` | admin | `misconceptions.{pretest, practice, posttest}`: total, top mistake codes with their titles, and counts per connective. |
+| GET `/api/v1/admin/mastery` | admin | `mastery`: participants, and how many mastered each connective. |
+| GET `/api/v1/admin/cta` | admin | `cta`: n, raw and CTA% (M, SD, median), bands, and mean level per question, hardest first. |
+| GET `/api/v1/admin/students/:code` | admin | One participant: summary row, practice attempts, correct answers and mastery per connective, and mistake codes by phase. 404 for unknown codes and test accounts. |
+
+Every admin response except the student detail also carries `generatedAt`, `studyForms` and `excluded` (the number of test accounts left out).
+
+Errors:
+- **403 `FORBIDDEN`:** a non-admin account calling any `/admin` route.
+- **405 `METHOD_NOT_ALLOWED`:** any method other than GET on an admin route. The dashboard is read-only, and the data is read in one READ ONLY transaction.
+- **403 `ADMIN_ACCOUNT`:** an admin account calling any student route.
+
+Every figure comes from `analyzeStudy` (`backend/src/analysis/study-analysis.js`), the analysis behind `scripts/analyze-study.js`. Admin accounts are never exported, and test accounts are in no statistic. Responses carry participant codes or pseudonyms, never names, emails or account IDs.

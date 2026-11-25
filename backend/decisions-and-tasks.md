@@ -96,6 +96,24 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 - **Consent:** `consent-v2` (2026-11-25) replaces only the procedures text (15-question tests, short guide first); every other field is unchanged; still published. Students who accepted consent-v1 are asked to accept again.
 - **Analysis:** `scripts/analyze-study.js` reads each form's item count and items per connective from the data; per-connective results are descriptive only (no significance tests with 3 items each).
 
+## Read-only admin dashboard (author decision 2026-11-25)
+
+- **Role:** migration 016 adds `admin_accounts`.
+  - Admin accounts are created with `npm run admin:create -- --email …`. The password comes from `ADMIN_PASSWORD` in `backend/.env` and is hashed with bcrypt. The script is idempotent and refuses an email that belongs to a student.
+  - Admins see only `/admin`; the API answers 403 `ADMIN_ACCOUNT` on every student route.
+  - Students get 403 on every admin route, and the `/admin` page tells them it is for the research team only. Signed-out requests get 401.
+- **Pages:**
+  - **Participants:** by code, refreshed every 30 s: consent, pre-test, practice attempts, post-test, CTA, pre %, post %, gain.
+  - **Misconceptions:** top codes with titles from `misconception-titles.js`, overall and per connective, counted separately for pre-test, practice and post-test.
+  - **Mastery:** per connective.
+  - **CTA:** mean raw score and CTA%, bands, and mean level per question, hardest first.
+  - **Student detail:** practice attempts and mastery per connective, and mistake codes by phase.
+- **Same numbers as the analysis:** every figure comes from `analyzeStudy`. A test runs `scripts/analyze-study.js` on the research export of the same database and checks that pre/post/gain per participant, the CTA figures and mastery are identical.
+  - The research export and `analyzeStudy` gained what the dashboard needs: `test-violations.csv` (mistake codes found in the pre-test and post-test), `mastery.csv`, `practice-by-connective.csv`, per-participant scores, mean CTA raw score, mean level per CTA question, and mistakes by phase.
+- **Exclusions:** admin accounts are never exported. Test accounts are in no statistic and no list.
+- **Codes only:** `students.participant_code` (migration 016) is recorded by `participants:create`. An account without a code shows a stable pseudonym. No names or emails are shown.
+- **Read-only:** every admin route is GET only (other methods answer 405), and the data is read in one READ ONLY transaction. A test confirms no table changes.
+
 ## Test sets v5: 15 items (author decision changed 2026-11-25)
 
 - **Decision (author, 2026-11-25, replacing the 20-item v4):** 15 items per form.

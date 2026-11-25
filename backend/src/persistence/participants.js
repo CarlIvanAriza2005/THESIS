@@ -27,20 +27,24 @@ export function participantList({ count, start, prefix, domain } = PARTICIPANT_D
 // Creates each missing account; skips emails that already exist (stored emails are lowercase,
 // sign-in lowercases what is typed). An existing account counts as usable only if the
 // password still matches, so a slip never shows a password that would not work.
+// The participant code (migration 016, shown on the admin dashboard instead of the email) is
+// stored with each new account, and recorded on an existing usable account that has none.
 export async function createParticipants(pool, { participants, password, name = PARTICIPANT_DEFAULTS.name, dryRun = false }) {
   validatePassword(password);
   const results = [];
   for (const { code, email } of participants) {
     const stored = email.toLowerCase();
-    const existing = (await pool.query('SELECT password_hash AS "passwordHash" FROM students WHERE email = $1', [stored])).rows[0];
+    const existing = (await pool.query('SELECT id, password_hash AS "passwordHash", participant_code AS "participantCode" FROM students WHERE email = $1', [stored])).rows[0];
     if (existing) {
       const usable = await verifyPassword(password, existing.passwordHash);
-      results.push({ code, email, status: usable ? 'existing' : 'existing-other-password', usable });
+      const codeRecorded = usable && !existing.participantCode && !dryRun
+        ? (await pool.query('UPDATE students SET participant_code = $2 WHERE id = $1 AND participant_code IS NULL RETURNING id', [existing.id, code])).rows.length > 0 : false;
+      results.push({ code, email, status: usable ? 'existing' : 'existing-other-password', usable, codeRecorded });
       continue;
     }
     if (dryRun) { results.push({ code, email, status: 'would-create', usable: true }); continue; }
-    const { rows } = await pool.query(`INSERT INTO students (id, email, password_hash, full_name) VALUES ($1, $2, $3, $4)
-      ON CONFLICT (email) DO NOTHING RETURNING id`, [randomUUID(), stored, await hashPassword(password), name]);
+    const { rows } = await pool.query(`INSERT INTO students (id, email, password_hash, full_name, participant_code) VALUES ($1, $2, $3, $4, $5)
+      ON CONFLICT (email) DO NOTHING RETURNING id`, [randomUUID(), stored, await hashPassword(password), name, code]);
     results.push(rows.length ? { code, email, status: 'created', usable: true }
       : { code, email, status: 'existing-other-password', usable: false });   // created concurrently elsewhere
   }
@@ -116,8 +120,9 @@ export async function runParticipantsCommand({ pool, args = [], env = process.en
   const results = await createParticipants(pool, { participants, password, name: options.name, dryRun: options.dryRun });
   const count = status => results.filter(r => r.status === status).length;
   const summary = { mode: options.dryRun ? 'dry-run' : 'write', requested: results.length, created: count('created'), wouldCreate: count('would-create'),
-    existing: count('existing'), existingOtherPassword: results.filter(r => r.status === 'existing-other-password').map(r => r.email) };
+    existing: count('existing'), codesRecorded: results.filter(r => r.codeRecorded).length, existingOtherPassword: results.filter(r => r.status === 'existing-other-password').map(r => r.email) };
   log(`${options.dryRun ? 'Dry run: would create' : 'Created'} ${options.dryRun ? summary.wouldCreate : summary.created} of ${summary.requested} accounts; ${summary.existing} already existed with this password.`);
+  if (summary.codesRecorded) log(`Recorded the participant code on ${summary.codesRecorded} existing account(s).`);
   if (summary.existingOtherPassword.length) log(`Already taken with a different password (left unchanged, no slip): ${summary.existingOtherPassword.join(', ')}`);
   if (options.dryRun) return { ...summary, files: null };
   const usable = results.filter(r => r.usable);

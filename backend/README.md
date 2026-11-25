@@ -84,6 +84,31 @@ Students do not register. The researchers pre-create the participant accounts (a
 
 With `RESEARCH_CONSENT_MODE=required`, a new participant must accept consent before anything else, including the pre-test: tests and learning routes answer 403 `RESEARCH_CONSENT_REQUIRED` until then. Local development defaults to `disabled`.
 
+## Admin dashboard (read-only)
+
+A read-only dashboard for the research team (author decision 2026-11-25), at `/admin` in the frontend. Migration 016 adds the admin role (`admin_accounts`) and the participant code on each account.
+
+1. In `backend/.env` (never committed), set `ADMIN_PASSWORD`: 12–72 characters. `.env.example` has the placeholder.
+2. Run `npm run admin:create -- --email admin@example.com`. This runs `node --env-file-if-exists=.env scripts/create-admin.js`.
+   - The password is hashed with the app's bcrypt code and never printed.
+   - Rerunning leaves an existing admin unchanged; add `--update-password` to set the password from `ADMIN_PASSWORD` again.
+   - An email that belongs to a student account is refused.
+3. Sign in at `/login` with that email. Admins see only `/admin`, never the student pages; the API answers 403 `ADMIN_ACCOUNT` on every student route. Students get 403 on every admin route, and the `/admin` page tells them it is for the research team only.
+
+Pages:
+- **Participants:** one row per participant code, refreshed every 30 s.
+- **Misconceptions:** mistake codes by pre-test, practice and post-test, overall and per connective.
+- **Mastery:** participants who reached mastery, per connective.
+- **CTA:** mean raw score and CTA%, bands, and mean level per question, hardest first.
+- **Student detail:** practice attempts and mastery per connective, and mistake codes by phase.
+
+How it works:
+- Every figure comes from `analyzeStudy`, the function `scripts/analyze-study.js` uses. It runs on the research export rows (`collectRemediationExport`), read in one READ ONLY transaction. Only GET exists; any other method answers 405.
+- Admin accounts are never exported. Test accounts (the `e2e-test-` prefix) are in no statistic and no list.
+- Codes only: the participant code (Student1 …), or a stable pseudonym for an account without one. Never a name or an email.
+- The dashboard covers every non-admin, non-test account, including accounts that have not consented yet (shown as consent "—"). The research analysis covers consented students only. For the same student the numbers are identical.
+- Participant codes are recorded by `npm run participants:create`. Rerunning it records the code on existing participant accounts that still use the participant password.
+
 ## Critical Thinking Transfer Tasks (CTA)
 
 The CTA is ordered multiple choice and is scored automatically when the student submits (author decision 2026-11-25). There are no raters and no researcher accounts. Details are in [cta-interface.md](../docs/cta-interface.md).

@@ -48,6 +48,15 @@ export const authApi = {
   registration: () => apiRequest('/auth/registration', {authenticated:false}),
   login: body => apiRequest('/auth/login', {body,authenticated:false,timeoutMs:60000}),
 };
+// The signed-in account's role ('admin' or 'student'), and the read-only admin dashboard.
+export const sessionApi = { role: () => apiRequest('/session') };
+export const adminApi = {
+  participants: () => apiRequest('/admin/participants'),
+  misconceptions: () => apiRequest('/admin/misconceptions'),
+  mastery: () => apiRequest('/admin/mastery'),
+  cta: () => apiRequest('/admin/cta'),
+  student: code => apiRequest(`/admin/students/${encodeURIComponent(code)}`),
+};
 export const profileApi = {
   get: () => apiRequest('/profile'),
   update: body => apiRequest('/profile', {method:'PUT', body}),

@@ -10,8 +10,9 @@ test('test screen sends one complete submission and never requests teaching feed
   ]};
   await page.route('**/api/v1/**',async route=>{
     const path=new URL(route.request().url()).pathname.replace('/api/v1','');
-    // The app checks research-consent status on every page; everything else must be test-mode traffic.
+    // The app checks research-consent status and the account role; everything else must be test-mode traffic.
     if(path==='/research/consent')return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});
+    if(path==='/session')return route.fulfill({json:{role:'student'}});   // the app-wide role check
     requests.push(path);
     if(path==='/tests/sets')return route.fulfill({json:{testSets:[{id:'pretest-v1',kind:'pretest',count:2}]}});
     if(path==='/tests/active')return route.fulfill({json:{sessionId:null}});

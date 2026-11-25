@@ -66,6 +66,7 @@ test('creation is idempotent, the password is hashed with bcrypt and never logge
     assert.equal(await verifyPassword(PASSWORD, r.password_hash), true);
   }
   assert.equal(new Set(rows.map(r => r.password_hash)).size, 3, 'salted per account');
+  assert.deepEqual((await pool.query('SELECT participant_code FROM students ORDER BY email')).rows.map(r => r.participant_code), ['Student1', 'Student2', 'Student3'], 'codes stored for the admin dashboard');
 
   const second = await run();
   assert.deepEqual([second.result.created, second.result.existing], [0, 3], 'existing emails are skipped');

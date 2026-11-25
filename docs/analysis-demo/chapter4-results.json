@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-25T01:19:32.107Z",
+  "generatedAt": "2026-11-25T08:57:14.496Z",
   "inputs": [
     "export",
     "questionnaire",
@@ -1376,6 +1376,231 @@
         "S-febdded9fabd"
       ]
     },
+    "scores": [
+      {
+        "pseudonym": "S-06d11cbd6583",
+        "pre": 20,
+        "post": 40,
+        "gain": 20
+      },
+      {
+        "pseudonym": "S-0bf0ed7cad5f",
+        "pre": 80,
+        "post": 66.66666666666666,
+        "gain": -13.333333333333343
+      },
+      {
+        "pseudonym": "S-0d66f11a0583",
+        "pre": 13.333333333333334,
+        "post": 33.33333333333333,
+        "gain": 19.999999999999993
+      },
+      {
+        "pseudonym": "S-1e91502ddf9c",
+        "pre": 26.666666666666668,
+        "post": 53.333333333333336,
+        "gain": 26.666666666666668
+      },
+      {
+        "pseudonym": "S-25bbcf4df45d",
+        "pre": 20,
+        "post": 33.33333333333333,
+        "gain": 13.333333333333329
+      },
+      {
+        "pseudonym": "S-2d6a8df9f40e",
+        "pre": 53.333333333333336,
+        "post": 66.66666666666666,
+        "gain": 13.333333333333321
+      },
+      {
+        "pseudonym": "S-3c2459abe486",
+        "pre": 26.666666666666668,
+        "post": 40,
+        "gain": 13.333333333333332
+      },
+      {
+        "pseudonym": "S-3d3b340fbcf1",
+        "pre": 66.66666666666666,
+        "post": 86.66666666666667,
+        "gain": 20.000000000000014
+      },
+      {
+        "pseudonym": "S-5610f97c843b",
+        "pre": 26.666666666666668,
+        "post": 53.333333333333336,
+        "gain": 26.666666666666668
+      },
+      {
+        "pseudonym": "S-5d1dc3be2599",
+        "pre": 33.33333333333333,
+        "post": 60,
+        "gain": 26.66666666666667
+      },
+      {
+        "pseudonym": "S-63ea04936956",
+        "pre": 33.33333333333333,
+        "post": 53.333333333333336,
+        "gain": 20.000000000000007
+      },
+      {
+        "pseudonym": "S-660c81f562c3",
+        "pre": 66.66666666666666,
+        "post": 93.33333333333333,
+        "gain": 26.66666666666667
+      },
+      {
+        "pseudonym": "S-748bcc18e594",
+        "pre": 60,
+        "post": 86.66666666666667,
+        "gain": 26.66666666666667
+      },
+      {
+        "pseudonym": "S-7c2d2ac113e8",
+        "pre": 80,
+        "post": 93.33333333333333,
+        "gain": 13.333333333333329
+      },
+      {
+        "pseudonym": "S-864e494d7a50",
+        "pre": 53.333333333333336,
+        "post": 80,
+        "gain": 26.666666666666664
+      },
+      {
+        "pseudonym": "S-8aca52496bab",
+        "pre": 66.66666666666666,
+        "post": 46.666666666666664,
+        "gain": -19.999999999999993
+      },
+      {
+        "pseudonym": "S-8e17ee349002",
+        "pre": 66.66666666666666,
+        "post": 80,
+        "gain": 13.333333333333343
+      },
+      {
+        "pseudonym": "S-8fdcf56914ef",
+        "pre": 80,
+        "post": 86.66666666666667,
+        "gain": 6.666666666666671
+      },
+      {
+        "pseudonym": "S-97ced550a780",
+        "pre": 40,
+        "post": 53.333333333333336,
+        "gain": 13.333333333333336
+      },
+      {
+        "pseudonym": "S-a6844e19240b",
+        "pre": 46.666666666666664,
+        "post": 73.33333333333333,
+        "gain": 26.666666666666664
+      },
+      {
+        "pseudonym": "S-a875adc4f3b1",
+        "pre": 60,
+        "post": 73.33333333333333,
+        "gain": 13.333333333333329
+      },
+      {
+        "pseudonym": "S-b6383ec20690",
+        "pre": 46.666666666666664,
+        "post": 93.33333333333333,
+        "gain": 46.666666666666664
+      },
+      {
+        "pseudonym": "S-b9d820923b74",
+        "pre": 73.33333333333333,
+        "post": 60,
+        "gain": -13.333333333333329
+      },
+      {
+        "pseudonym": "S-bda58bed0086",
+        "pre": 33.33333333333333,
+        "post": 60,
+        "gain": 26.66666666666667
+      },
+      {
+        "pseudonym": "S-be4436391fc2",
+        "pre": 20,
+        "post": null,
+        "gain": null
+      },
+      {
+        "pseudonym": "S-c25fe4b0bc2e",
+        "pre": 60,
+        "post": 53.333333333333336,
+        "gain": -6.666666666666664
+      },
+      {
+        "pseudonym": "S-ccfaea2afa8f",
+        "pre": 93.33333333333333,
+        "post": 100,
+        "gain": 6.666666666666671
+      },
+      {
+        "pseudonym": "S-ce4897faa093",
+        "pre": 40,
+        "post": 46.666666666666664,
+        "gain": 6.666666666666664
+      },
+      {
+        "pseudonym": "S-d2ea7eeeda24",
+        "pre": 33.33333333333333,
+        "post": 46.666666666666664,
+        "gain": 13.333333333333336
+      },
+      {
+        "pseudonym": "S-e5ce9e1af0ba",
+        "pre": 6.666666666666667,
+        "post": 26.666666666666668,
+        "gain": 20
+      },
+      {
+        "pseudonym": "S-ed14f9c0835c",
+        "pre": 33.33333333333333,
+        "post": 46.666666666666664,
+        "gain": 13.333333333333336
+      },
+      {
+        "pseudonym": "S-fdb4b1c6bdf9",
+        "pre": 80,
+        "post": 60,
+        "gain": -20
+      },
+      {
+        "pseudonym": "S-febdded9fabd",
+        "pre": 6.666666666666667,
+        "post": 6.666666666666667,
+        "gain": 0
+      }
+    ],
+    "mastery": {
+      "participants": 33,
+      "perConnective": [
+        {
+          "connective": "negation",
+          "mastered": 20
+        },
+        {
+          "connective": "conjunction",
+          "mastered": 23
+        },
+        {
+          "connective": "disjunction",
+          "mastered": 24
+        },
+        {
+          "connective": "implication",
+          "mastered": 17
+        },
+        {
+          "connective": "biconditional",
+          "mastered": 20
+        }
+      ]
+    },
     "excludingFlagged": {
       "flagged": 3,
       "paired": 29,
@@ -1801,6 +2026,14 @@
     },
     "cta": {
       "n": 30,
+      "raw": {
+        "n": 30,
+        "mean": 35.2,
+        "sd": 5.851024077767985,
+        "median": 35,
+        "min": 24,
+        "max": 46
+      },
       "percentage": {
         "n": 30,
         "mean": 64.44444444444444,
@@ -1815,6 +2048,92 @@
         "Partial": 10,
         "Minimal": 8
       },
+      "perQuestion": [
+        {
+          "questionId": "t1-connective",
+          "task": 1,
+          "criterion": "connectiveApplication",
+          "n": 30,
+          "meanLevel": 2.7
+        },
+        {
+          "questionId": "t2-accuracy",
+          "task": 2,
+          "criterion": "logicalAccuracy",
+          "n": 30,
+          "meanLevel": 2.8
+        },
+        {
+          "questionId": "t1-accuracy",
+          "task": 1,
+          "criterion": "logicalAccuracy",
+          "n": 30,
+          "meanLevel": 2.8666666666666667
+        },
+        {
+          "questionId": "t3-accuracy",
+          "task": 3,
+          "criterion": "logicalAccuracy",
+          "n": 30,
+          "meanLevel": 2.8666666666666667
+        },
+        {
+          "questionId": "t3-reasoning",
+          "task": 3,
+          "criterion": "reasoningExplanation",
+          "n": 30,
+          "meanLevel": 2.9
+        },
+        {
+          "questionId": "t2-transfer",
+          "task": 2,
+          "criterion": "transferToCodeContext",
+          "n": 30,
+          "meanLevel": 2.933333333333333
+        },
+        {
+          "questionId": "t2-connective",
+          "task": 2,
+          "criterion": "connectiveApplication",
+          "n": 30,
+          "meanLevel": 2.966666666666667
+        },
+        {
+          "questionId": "t2-reasoning",
+          "task": 2,
+          "criterion": "reasoningExplanation",
+          "n": 30,
+          "meanLevel": 2.966666666666667
+        },
+        {
+          "questionId": "t3-transfer",
+          "task": 3,
+          "criterion": "transferToCodeContext",
+          "n": 30,
+          "meanLevel": 2.966666666666667
+        },
+        {
+          "questionId": "t1-transfer",
+          "task": 1,
+          "criterion": "transferToCodeContext",
+          "n": 30,
+          "meanLevel": 3.033333333333333
+        },
+        {
+          "questionId": "t3-connective",
+          "task": 3,
+          "criterion": "connectiveApplication",
+          "n": 30,
+          "meanLevel": 3.033333333333333
+        },
+        {
+          "questionId": "t1-reasoning",
+          "task": 1,
+          "criterion": "reasoningExplanation",
+          "n": 30,
+          "meanLevel": 3.1666666666666665
+        }
+      ],
       "scoring": "automatic: the chosen options' rubric levels, scored by summarizeCTA (raw 12-48; CTA% = (raw - 12) / 36 x 100)",
       "byReviewStatus": {
         "author-reviewed": 30
@@ -2113,6 +2432,14 @@
       "excludingFlagged": {
         "flagged": 2,
         "n": 28,
+        "raw": {
+          "n": 28,
+          "mean": 35.285714285714285,
+          "sd": 6.048306422628618,
+          "median": 35.5,
+          "min": 24,
+          "max": 46
+        },
         "percentage": {
           "n": 28,
           "mean": 64.68253968253968,
@@ -3582,6 +3909,284 @@
           "percentage": 28.465608465608465
         }
       ],
+      "byPhase": {
+        "pretest": {
+          "total": 263,
+          "perMisconception": [
+            {
+              "violationIdentifier": "NEG_TRUE_NOT_INVERTED",
+              "connective": "negation",
+              "frequency": 29,
+              "percentage": 11.02661596958175
+            },
+            {
+              "violationIdentifier": "NEG_FALSE_NOT_INVERTED",
+              "connective": "negation",
+              "frequency": 12,
+              "percentage": 4.562737642585551
+            },
+            {
+              "violationIdentifier": "AND_ALL_TRUE_REJECTED",
+              "connective": "conjunction",
+              "frequency": 19,
+              "percentage": 7.224334600760455
+            },
+            {
+              "violationIdentifier": "AND_FALSE_OPERAND_ACCEPTED",
+              "connective": "conjunction",
+              "frequency": 33,
+              "percentage": 12.547528517110266
+            },
+            {
+              "violationIdentifier": "OR_TRUE_OPERAND_REJECTED",
+              "connective": "disjunction",
+              "frequency": 31,
+              "percentage": 11.787072243346007
+            },
+            {
+              "violationIdentifier": "OR_ALL_FALSE_ACCEPTED",
+              "connective": "disjunction",
+              "frequency": 19,
+              "percentage": 7.224334600760455
+            },
+            {
+              "violationIdentifier": "IMP_TRUE_CASE_REJECTED",
+              "connective": "implication",
+              "frequency": 16,
+              "percentage": 6.083650190114068
+            },
+            {
+              "violationIdentifier": "IMP_COUNTEREXAMPLE_ACCEPTED",
+              "connective": "implication",
+              "frequency": 41,
+              "percentage": 15.5893536121673
+            },
+            {
+              "violationIdentifier": "IFF_MATCH_REJECTED",
+              "connective": "biconditional",
+              "frequency": 47,
+              "percentage": 17.870722433460077
+            },
+            {
+              "violationIdentifier": "IFF_MISMATCH_ACCEPTED",
+              "connective": "biconditional",
+              "frequency": 16,
+              "percentage": 6.083650190114068
+            }
+          ],
+          "perConnective": [
+            {
+              "connective": "negation",
+              "frequency": 41,
+              "percentage": 15.5893536121673
+            },
+            {
+              "connective": "conjunction",
+              "frequency": 52,
+              "percentage": 19.771863117870723
+            },
+            {
+              "connective": "disjunction",
+              "frequency": 50,
+              "percentage": 19.011406844106464
+            },
+            {
+              "connective": "implication",
+              "frequency": 57,
+              "percentage": 21.673003802281368
+            },
+            {
+              "connective": "biconditional",
+              "frequency": 63,
+              "percentage": 23.954372623574145
+            }
+          ]
+        },
+        "practice": {
+          "total": 945,
+          "perMisconception": [
+            {
+              "violationIdentifier": "NEG_TRUE_NOT_INVERTED",
+              "connective": "negation",
+              "frequency": 73,
+              "percentage": 7.724867724867725
+            },
+            {
+              "violationIdentifier": "NEG_FALSE_NOT_INVERTED",
+              "connective": "negation",
+              "frequency": 81,
+              "percentage": 8.571428571428571
+            },
+            {
+              "violationIdentifier": "AND_ALL_TRUE_REJECTED",
+              "connective": "conjunction",
+              "frequency": 61,
+              "percentage": 6.455026455026455
+            },
+            {
+              "violationIdentifier": "AND_FALSE_OPERAND_ACCEPTED",
+              "connective": "conjunction",
+              "frequency": 63,
+              "percentage": 6.666666666666667
+            },
+            {
+              "violationIdentifier": "OR_TRUE_OPERAND_REJECTED",
+              "connective": "disjunction",
+              "frequency": 61,
+              "percentage": 6.455026455026455
+            },
+            {
+              "violationIdentifier": "OR_ALL_FALSE_ACCEPTED",
+              "connective": "disjunction",
+              "frequency": 63,
+              "percentage": 6.666666666666667
+            },
+            {
+              "violationIdentifier": "IMP_TRUE_CASE_REJECTED",
+              "connective": "implication",
+              "frequency": 138,
+              "percentage": 14.603174603174605
+            },
+            {
+              "violationIdentifier": "IMP_COUNTEREXAMPLE_ACCEPTED",
+              "connective": "implication",
+              "frequency": 136,
+              "percentage": 14.39153439153439
+            },
+            {
+              "violationIdentifier": "IFF_MATCH_REJECTED",
+              "connective": "biconditional",
+              "frequency": 136,
+              "percentage": 14.39153439153439
+            },
+            {
+              "violationIdentifier": "IFF_MISMATCH_ACCEPTED",
+              "connective": "biconditional",
+              "frequency": 133,
+              "percentage": 14.074074074074074
+            }
+          ],
+          "perConnective": [
+            {
+              "connective": "negation",
+              "frequency": 154,
+              "percentage": 16.296296296296298
+            },
+            {
+              "connective": "conjunction",
+              "frequency": 124,
+              "percentage": 13.12169312169312
+            },
+            {
+              "connective": "disjunction",
+              "frequency": 124,
+              "percentage": 13.12169312169312
+            },
+            {
+              "connective": "implication",
+              "frequency": 274,
+              "percentage": 28.994708994708994
+            },
+            {
+              "connective": "biconditional",
+              "frequency": 269,
+              "percentage": 28.465608465608465
+            }
+          ]
+        },
+        "posttest": {
+          "total": 187,
+          "perMisconception": [
+            {
+              "violationIdentifier": "NEG_TRUE_NOT_INVERTED",
+              "connective": "negation",
+              "frequency": 33,
+              "percentage": 17.647058823529413
+            },
+            {
+              "violationIdentifier": "NEG_FALSE_NOT_INVERTED",
+              "connective": "negation",
+              "frequency": 9,
+              "percentage": 4.81283422459893
+            },
+            {
+              "violationIdentifier": "AND_ALL_TRUE_REJECTED",
+              "connective": "conjunction",
+              "frequency": 25,
+              "percentage": 13.368983957219251
+            },
+            {
+              "violationIdentifier": "AND_FALSE_OPERAND_ACCEPTED",
+              "connective": "conjunction",
+              "frequency": 7,
+              "percentage": 3.7433155080213902
+            },
+            {
+              "violationIdentifier": "OR_TRUE_OPERAND_REJECTED",
+              "connective": "disjunction",
+              "frequency": 8,
+              "percentage": 4.27807486631016
+            },
+            {
+              "violationIdentifier": "OR_ALL_FALSE_ACCEPTED",
+              "connective": "disjunction",
+              "frequency": 22,
+              "percentage": 11.76470588235294
+            },
+            {
+              "violationIdentifier": "IMP_TRUE_CASE_REJECTED",
+              "connective": "implication",
+              "frequency": 16,
+              "percentage": 8.55614973262032
+            },
+            {
+              "violationIdentifier": "IMP_COUNTEREXAMPLE_ACCEPTED",
+              "connective": "implication",
+              "frequency": 28,
+              "percentage": 14.973262032085561
+            },
+            {
+              "violationIdentifier": "IFF_MATCH_REJECTED",
+              "connective": "biconditional",
+              "frequency": 25,
+              "percentage": 13.368983957219251
+            },
+            {
+              "violationIdentifier": "IFF_MISMATCH_ACCEPTED",
+              "connective": "biconditional",
+              "frequency": 14,
+              "percentage": 7.4866310160427805
+            }
+          ],
+          "perConnective": [
+            {
+              "connective": "negation",
+              "frequency": 42,
+              "percentage": 22.459893048128343
+            },
+            {
+              "connective": "conjunction",
+              "frequency": 32,
+              "percentage": 17.11229946524064
+            },
+            {
+              "connective": "disjunction",
+              "frequency": 30,
+              "percentage": 16.0427807486631
+            },
+            {
+              "connective": "implication",
+              "frequency": 44,
+              "percentage": 23.52941176470588
+            },
+            {
+              "connective": "biconditional",
+              "frequency": 39,
+              "percentage": 20.855614973262032
+            }
+          ]
+        }
+      },
       "timeOnTaskMinutes": {
         "n": 33,
         "mean": 164.33636363636364,

@@ -78,6 +78,7 @@ Set these environment variables in Render's dashboard:
 | AUTH_EVALUATION_ENDS_AT | Required alongside the start, positive window at most eight hours; automatically returns to ordinary limits |
 | STUDENT_SELF_REGISTRATION | `false` for the study: participants use pre-created accounts (`npm run participants:create`). Code default `true`; only `true` or `false` |
 | PARTICIPANT_PASSWORD | Only where `create-participants.js` runs; the backend service itself does not read it |
+| ADMIN_PASSWORD | Only where `create-admin.js` runs (`npm run admin:create -- --email …`); the backend service does not read it. Migration 016 adds the admin role |
 
 The Blueprint uses `sync: false` for secret and deployment-specific values: enter them in Render's initial setup. On existing services, verify or add those values manually because later Blueprint syncs ignore `sync: false` entries. [Render secret-value configuration](https://render.com/docs/blueprint-spec#prompting-for-secret-values)
 

@@ -16,6 +16,7 @@ import ConsentPage from '../pages/ConsentPage.jsx';
 import GuidePage from '../pages/GuidePage.jsx';
 import SymbolSheetPage from '../pages/SymbolSheetPage.jsx';
 import DemoPage from '../pages/DemoPage.jsx';
+import AdminApp,{AdminForbidden} from '../pages/AdminPages.jsx';
 import {ConsentStatusMessage, ResearchConsentProvider, useResearchConsent} from '../context/ResearchConsentContext.jsx';
 
 function Protected({children, requireConsent = true}) {
@@ -33,10 +34,17 @@ function Protected({children, requireConsent = true}) {
 }
 
 export default function App() {
-  const {session} = useAuth();
+  const {session, role} = useAuth();
   // Keyed by student, not token: renewing a session keeps consent status and practice
   // drafts, while a different student (or signing out) still gets fresh providers.
   const student = studentKey(session) ?? 'signed-out';
+  // Wait for the role before showing anything signed-in: admins see only the admin dashboard
+  // (read-only), never the student flow.
+  if (session && !role) return <main className="p-10" role="status">Loading…</main>;
+  if (session && role === 'admin') return <Routes>
+    <Route path="/admin/*" element={<AdminApp/>}/>
+    <Route path="*" element={<Navigate to="/admin" replace/>}/>
+  </Routes>;
   return <ResearchConsentProvider key={student}>
     <AnswerDraftProvider key={student}>
       <Routes>
@@ -57,6 +65,7 @@ export default function App() {
         <Route path="/exercises/:exerciseId" element={<Protected><ExercisePage/></Protected>}/>
         <Route path="/progress" element={<Protected><ProgressPage/></Protected>}/>
         <Route path="/study-plan" element={<Protected><StudyPlanPage/></Protected>}/>
+        <Route path="/admin/*" element={session ? <AdminForbidden/> : <Navigate to="/login" replace/>}/>
         <Route path="*" element={<Navigate to="/app" replace/>}/>
       </Routes>
     </AnswerDraftProvider>

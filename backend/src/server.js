@@ -13,6 +13,7 @@ import { loadRemediationTargeting } from './application/services/practice-recomm
 import { loadAboutFormulaNote } from './config/about-formula-note.js';
 import { loadStudyPlan } from './application/services/study-plan.service.js';
 import { loadSelfRegistration } from './config/self-registration.js';
+import { createAdminRepository, adminPseudonymKey } from './persistence/admin-repository.js';
 
 const researchConsentConfig = loadResearchConsentConfig();
 const authRateLimitPolicy = loadAuthRateLimitPolicy();
@@ -32,6 +33,7 @@ if (process.env.NODE_ENV === 'production' && !configuredCorsOrigins) {
 }
 const app = createApp({ ...repositories, feedbackProvider: new OpenAIProvider(), reviewedFeedback,
   authRateLimitPolicy, feedbackPromptVersion, remediationTargeting, aboutFormulaNote, studyPlan, selfRegistration,
+  admin: createAdminRepository(pool, { pseudonymKey: adminPseudonymKey(process.env.JWT_SECRET) }),
   researchConsentService: createResearchConsentService({ researchConsents: repositories.researchConsents, config: researchConsentConfig }),
   corsOrigins: configuredCorsOrigins || undefined, trustProxy: proxyHops || false,
   fallbackVersion: FALLBACK_APPROVED ? FALLBACK_VERSION : null, authenticate: tokens.authenticate,

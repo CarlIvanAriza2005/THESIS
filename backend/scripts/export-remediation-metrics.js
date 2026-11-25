@@ -11,6 +11,9 @@
 // (per-question active time, time to first answer, answer changes), test-flags.csv (per test:
 // all answers the same / strictly alternating; the answers themselves never leave), summary.json.
 // test-items.csv also gives each item's number of intermediate steps (for the RTE threshold).
+// test-violations.csv (mistake codes found in submitted tests, counts per test), mastery.csv (mastered
+// or not per connective), practice-by-connective.csv (practice attempts and correct answers per
+// connective). Admin accounts are never exported.
 // --test-accounts FILE: one email or student ID per line (# comments allowed). Matched here,
 // in the database, and exported only as students.csv testAccount=true for the analysis to drop.
 // Accounts whose email starts with "e2e-test-" (browser-spec accounts) are always flagged too.
@@ -39,7 +42,8 @@ try {
   const data = await collectRemediationExport(pool, { pseudonymKey, includeAllStudents, testAccounts });
   mkdirSync(out, { recursive: true });
   for (const [file, rows] of [['episodes.csv', data.episodes], ['students.csv', data.students], ['test-items.csv', data.testItems],
-    ['cta_responses.csv', data.ctaResponses], ['violations.csv', data.violations], ['timings.csv', data.timings], ['test-flags.csv', data.testFlags]]) writeFileSync(join(out, file), toCsv(rows));
+    ['cta_responses.csv', data.ctaResponses], ['violations.csv', data.violations], ['timings.csv', data.timings], ['test-flags.csv', data.testFlags],
+    ['test-violations.csv', data.testViolations], ['mastery.csv', data.mastery], ['practice-by-connective.csv', data.practiceByConnective]]) writeFileSync(join(out, file), toCsv(rows));
   writeFileSync(join(out, 'summary.json'), JSON.stringify(data.summary, null, 2) + '\n');
   console.log(`Exported ${data.summary.studentCount} students and ${data.summary.episodeCount} episodes to ${out} (${data.summary.cohort}). ` +
     `Test accounts: ${data.summary.testAccounts.matched} of ${data.summary.testAccounts.listed} listed matched; ` +

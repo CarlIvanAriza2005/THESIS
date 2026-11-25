@@ -129,7 +129,7 @@ test('violation insert failure rolls back the entire attempt transaction', async
 
 test('migration ledger makes repeat application safe', async () => {
   await migrate(pool);
-  assert.equal((await pool.query('SELECT name FROM schema_migrations')).rows.length, 15);   // 001-015
+  assert.equal((await pool.query('SELECT name FROM schema_migrations')).rows.length, 16);   // 001-016
 });
 
 test('stateful sequence drops difficulty, advances retry, reaches and loses mastery with owner isolation', async () => {
