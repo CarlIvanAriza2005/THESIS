@@ -115,7 +115,7 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
   - the post-test lock and the practice lock work with v4.
 - **Publication:** `scripts/publish-test-sets-v4.js --write --allow-v3-sessions` creates `pretest-v4` / `posttest-v4` and retires v3. v3 sessions keep resuming.
   - Published on local `thesis_dev` on 2026-11-25: 0 new exercise rows, 0 new reservations (60 in total), 10 true answers per form, 0 practice items newly excluded, and a clean C1 audit.
-  - The 12 v3 sessions there are local testing (8 `e2e-test-`, 1 other local account, 1 pre-created participant account); none has a consent record.
+  - The 12 v3 sessions there are local testing (9 `e2e-test-`, 1 other local account, 1 pre-created participant account); none has a consent record.
   - Recorded in `docs/published-test-sets-v4.json` and `docs/test-sets-v4.md`. Nothing was written to Render.
 - **Analysis:**
   - `test-items.csv` has a `level` column;

@@ -61,7 +61,7 @@ Published on local `thesis_dev` (localhost) on 2026-11-25, after a dry run with 
 - No new exercise rows or reservations were needed: the v2 Level 3 rows were reused, and reservations stay at 60.
 - Each form has 10 true answers.
 - 204 active practice items were checked, 0 newly excluded, and the C1 practice audit is clean.
-- The 12 sessions already on v3 keep resuming: 8 browser-spec `e2e-test-` accounts, 1 other local account, and 1 pre-created participant account with a pre-test and a post-test from local testing. None has a research-consent record; local consent is disabled.
+- The 12 sessions already on v3 keep resuming: 9 browser-spec `e2e-test-` accounts, 1 other local account, and 1 pre-created participant account with a pre-test and a post-test from local testing. None has a research-consent record; local consent is disabled.
 - The forms are recorded in `docs/published-test-sets-v4.json`.
 
 Nothing was written to Render. Production gets the sets through the content copy.
