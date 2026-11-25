@@ -114,6 +114,11 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
   - every related practice template is already excluded by C1;
   - the C1 protected set already covers all 15 items;
   - the post-test lock and the practice lock work with v5.
+- **Publication:** `scripts/publish-test-sets-v5.js --write --allow-v4-sessions` on local `thesis_dev` on 2026-11-25:
+  - `pretest-v5` / `posttest-v5` were created with 15 items each, and v4 was retired, unchanged;
+  - 0 new exercise rows, 0 new reservations (60 in total), 8 true answers per form, 0 practice items newly excluded, and a clean C1 audit;
+  - the 2 v4 sessions were `e2e-test-` accounts.
+  - Recorded in `docs/published-test-sets-v5.json` and `docs/test-sets-v5.md`. Nothing was written to Render.
 - **Analysis:** `analyze-study.js` reports KR-20 over 15 items, per connective (3 items, descriptive), and per level (Level 2 /10, Level 3 /5, descriptive) beside the totals. Effort screening is unchanged.
 - **Consent wording (open):** with 15 questions per test, `consent-v2`'s "15-question pre-test" and "15-question post-test" are accurate again. Its "three short written tasks" still describes the earlier open-response CTA, which is now 12 multiple-choice questions. The consent file is not changed without the author's wording.
 

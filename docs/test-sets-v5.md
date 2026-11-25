@@ -57,6 +57,17 @@ node --env-file=.env scripts/publish-test-sets-v5.js --write --allow-v4-sessions
 
 v4 is never edited, and sessions already on v4 or v3 keep resuming with their results. `--allow-v4-sessions` confirms that existing sessions on the sets being retired are not participant data. The script writes the published forms to `docs/published-test-sets-v5.json`.
 
+Published on local `thesis_dev` (localhost) on 2026-11-25, after a dry run with the same result:
+- `pretest-v5` / `posttest-v5` were created with 15 items each, and `pretest-v4` / `posttest-v4` were retired, unchanged. v3, v2 and v1 were already retired.
+- No new exercise rows or reservations were needed; reservations stay at 60.
+- Each form has 8 true answers.
+- 204 active practice items were checked, 0 newly excluded, and the C1 practice audit is clean.
+- The only v4 sessions are 2 browser-spec `e2e-test-` accounts, with no consent record; they keep resuming.
+- The real-API browser specs pass against v5.
+- The forms are recorded in `docs/published-test-sets-v5.json`.
+
+Nothing was written to Render. Production gets the sets through the content copy.
+
 ## Analysis and screening
 
 - **Export:** `test-items.csv` has the `level` column, added with v4.
