@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AI Output Quality rating sample</title>
+<style>
+@page { size: A4; margin: 16mm 14mm; }
+* { box-sizing: border-box; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; color: #000; background: #fff; line-height: 1.35; margin: 0 auto; max-width: 190mm; padding: 8mm 0; }
+h1 { font-size: 16pt; margin: 0 0 4mm; } h2 { font-size: 12pt; margin: 0 0 2mm; }
+.small { font-size: 9pt; } .formula { font-family: "Courier New", monospace; font-weight: bold; }
+table { border-collapse: collapse; width: 100%; }
+.facts th { text-align: left; vertical-align: top; width: 32mm; padding: 1.5mm 2mm 1.5mm 0; font-weight: bold; }
+.facts td { padding: 1.5mm 0; vertical-align: top; }
+.steps { width: auto; } .steps th, .steps td { border: 1px solid #000; padding: 1mm 2.5mm; text-align: left; font-size: 9.5pt; }
+.steps tr.wrong td { font-weight: bold; }
+.explanation { border-left: 2px solid #000; padding-left: 3mm !important; font-style: italic; }
+.rating { margin-top: 2.5mm; } .rating th, .rating td { border: 1px solid #000; padding: 1.5mm 2mm; text-align: center; font-size: 9.5pt; }
+.rating td.box { height: 9mm; width: 24mm; } .rating .notes { width: auto; }
+.item { border-top: 1.5px solid #000; padding-top: 3mm; margin-top: 5mm; page-break-inside: avoid; break-inside: avoid; }
+.intro p, .intro li { margin: 1.2mm 0; }
+</style></head><body>
+<div class="intro"><h1>AI Output Quality rating sample</h1>
+<p>30 AI-generated feedback explanations (items E01 to E30), three for each of the ten errors the rule engine detects. Each item shows a practice exercise, the student's answer step by step (the wrong step in bold), the error the rule engine detected, and the explanation the student was shown.</p>
+<p>Rate each explanation on the three criteria below, from 1 (strongly disagree) to 5 (strongly agree), in the boxes and in <b>rating-sheet.csv</b> (rater code R1). Variety applies only to exercises, so it is left as NA.</p>
+<ul><li><b>Clarity:</b> The explanation is understandable to the target student population.</li><li><b>Accuracy:</b> The explanation correctly identifies the logical error and provides a correct explanation.</li><li><b>Relevance:</b> The explanation is directly related to the specific connective and error type triggered by the rule engine.</li></ul>
+<p class="small">Rubric aoqs-rubric-v1; scale 1-2-3-4-5; 1 rater. Explanations by gpt-5-mini with feedback-prompt-v4, delivered through the app's feedback service and logged. Sample built 2026-11-25.</p></div>
+<section class="item"><h2>E01</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ∧ q) ∧ r)</span> with p = T, q = T, r = F<br><span class="small">conjunction, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(p ∧ q)</span></td><td>T</td><td>T</td></tr>
+<tr class="wrong"><td><span class="formula">((p ∧ q) ∧ r)</span> (final answer)</td><td>T ✗</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>AND_FALSE_OPERAND_ACCEPTED</b>: When a part of an AND is false <span class="small">(at <span class="formula">((p ∧ q) ∧ r)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated ((p ∧ q) ∧ r) as true with p=true, q=true, r=false; the correct value is false. Check that AND yields false when any operand (here r) is false.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E02</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ∨ q) ∨ r)</span> with p = T, q = T, r = F<br><span class="small">disjunction, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(p ∨ q)</span></td><td>T</td><td>T</td></tr>
+<tr class="wrong"><td><span class="formula">((p ∨ q) ∨ r)</span> (final answer)</td><td>F ✗</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>OR_TRUE_OPERAND_REJECTED</b>: When at least one part of an OR is true <span class="small">(at <span class="formula">((p ∨ q) ∨ r)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p true, q true, and r false, ((p ∨ q) ∨ r) evaluates to true; you answered false. Check the OR evaluation order; adjust the final value accordingly.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E03</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ∧ q) ∨ r)</span> with p = T, q = F, r = F<br><span class="small">disjunction, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(p ∧ q)</span></td><td>F</td><td>F</td></tr>
+<tr class="wrong"><td><span class="formula">((p ∧ q) ∨ r)</span> (final answer)</td><td>T ✗</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>OR_ALL_FALSE_ACCEPTED</b>: When both parts of an OR are false <span class="small">(at <span class="formula">((p ∧ q) ∨ r)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated ((p ∧ q) ∨ r) with p true, q false, r false. The observed answer was true; the correct value is false. Recheck that AND gives false and OR then yields false.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E04</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ∨ q) ↔ r)</span> with p = F, q = F, r = F<br><span class="small">biconditional, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(p ∨ q)</span></td><td>F</td><td>F</td></tr>
+<tr class="wrong"><td><span class="formula">((p ∨ q) ↔ r)</span> (final answer)</td><td>F ✗</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IFF_MATCH_REJECTED</b>: When both sides of a biconditional match <span class="small">(at <span class="formula">((p ∨ q) ↔ r)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p false, q false, and r false, ((p ∨ q) ↔ r) evaluates true; you answered false. Check that both sides match (false ↔ false yields true). Good attention—review the biconditional rule.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E05</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ∨ q) ∧ p)</span> with p = F, q = F<br><span class="small">conjunction, level 2</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p ∨ q)</span></td><td>T ✗</td><td>F</td></tr>
+<tr><td><span class="formula">((p ∨ q) ∧ p)</span> (final answer)</td><td>F</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>OR_ALL_FALSE_ACCEPTED</b>: When both parts of an OR are false <span class="small">(at <span class="formula">(p ∨ q)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p false and q false, (p ∨ q) evaluates to false; you reported true, so the correct value is false. Check that inclusive OR returns true only if at least one operand is true.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E06</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ∧ q) ∨ p)</span> with p = T, q = T<br><span class="small">disjunction, level 2</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p ∧ q)</span></td><td>F ✗</td><td>T</td></tr>
+<tr><td><span class="formula">((p ∧ q) ∨ p)</span> (final answer)</td><td>T</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>AND_ALL_TRUE_REJECTED</b>: When both parts of an AND are true <span class="small">(at <span class="formula">(p ∧ q)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated (p ∧ q) with p=true and q=true and gave false; the correct value is true. Recompute using AND: it yields true when all operands are true.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E07</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">¬p</span> with p = T<br><span class="small">negation, level 1</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">¬p</span> (final answer)</td><td>T ✗</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>NEG_TRUE_NOT_INVERTED</b>: Negating a true statement <span class="small">(at <span class="formula">¬p</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated ¬p with p=true; the correct value is false, but you answered true. Reverse the truth value of p when applying negation; try flipping it next time.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E08</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">¬(p → (q ∧ r))</span> with p = F, q = F, r = F<br><span class="small">negation, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(q ∧ r)</span></td><td>F</td><td>F</td></tr>
+<tr class="wrong"><td><span class="formula">(p → (q ∧ r))</span></td><td>F ✗</td><td>T</td></tr>
+<tr><td><span class="formula">¬(p → (q ∧ r))</span> (final answer)</td><td>F</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IMP_TRUE_CASE_REJECTED</b>: When an implication is true <span class="small">(at <span class="formula">(p → (q ∧ r))</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p false, q false, and r false, p → (q ∧ r) is true (material implication is true when antecedent is false); you gave false, so the correct value is true. Review that rule.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E09</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">(p ↔ p)</span> with p = T<br><span class="small">biconditional, level 1</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p ↔ p)</span> (final answer)</td><td>F ✗</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IFF_MATCH_REJECTED</b>: When both sides of a biconditional match <span class="small">(at <span class="formula">(p ↔ p)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated (p ↔ p) with p true and p true; you answered false but the correct value is true. Check that biconditional yields true when both operands match; good effort.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E10</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">¬p</span> with p = F<br><span class="small">negation, level 1</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">¬p</span> (final answer)</td><td>F ✗</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>NEG_FALSE_NOT_INVERTED</b>: Negating a false statement <span class="small">(at <span class="formula">¬p</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated ¬p with p = false, gave false, but ¬p is true when p is false; correct value: true, observed answer: false. Check that negation flips the operand's value.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E11</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">(¬p ∧ ¬q)</span> with p = F, q = T<br><span class="small">conjunction, level 2</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">¬p</span></td><td>F ✗</td><td>T</td></tr>
+<tr><td><span class="formula">¬q</span></td><td>F</td><td>F</td></tr>
+<tr><td><span class="formula">(¬p ∧ ¬q)</span> (final answer)</td><td>F</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>NEG_FALSE_NOT_INVERTED</b>: Negating a false statement <span class="small">(at <span class="formula">¬p</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated ¬p as false with p false; the correct value is true given p = false. Check that negation flips the operand’s value; adjust your intermediate value accordingly.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E12</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ∨ q) ∨ r)</span> with p = F, q = T, r = F<br><span class="small">disjunction, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p ∨ q)</span></td><td>F ✗</td><td>T</td></tr>
+<tr><td><span class="formula">((p ∨ q) ∨ r)</span> (final answer)</td><td>T</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>OR_TRUE_OPERAND_REJECTED</b>: When at least one part of an OR is true <span class="small">(at <span class="formula">(p ∨ q)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p false and q true, p ∨ q evaluates to true; you answered false, so the correct value is true. Check that inclusive OR yields true when any operand is true.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E13</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">(p ↔ (q ∧ r))</span> with p = F, q = T, r = T<br><span class="small">biconditional, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(q ∧ r)</span></td><td>T</td><td>T</td></tr>
+<tr class="wrong"><td><span class="formula">(p ↔ (q ∧ r))</span> (final answer)</td><td>T ✗</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IFF_MISMATCH_ACCEPTED</b>: When the sides of a biconditional differ <span class="small">(at <span class="formula">(p ↔ (q ∧ r))</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p false, q true, r true, the subformula (p ↔ (q ∧ r)) is false; you answered true. Re-evaluate the biconditional: unequal truth values make it false.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E14</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">(p ∧ p)</span> with p = T<br><span class="small">conjunction, level 1</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p ∧ p)</span> (final answer)</td><td>F ✗</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>AND_ALL_TRUE_REJECTED</b>: When both parts of an AND are true <span class="small">(at <span class="formula">(p ∧ p)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated (p ∧ p) with p true twice; the correct result is true, but you reported false. Re-evaluate using AND that yields true when all operands are true.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E15</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">(p → (q ∧ r))</span> with p = T, q = T, r = F<br><span class="small">implication, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(q ∧ r)</span></td><td>T ✗</td><td>F</td></tr>
+<tr class="wrong"><td><span class="formula">(p → (q ∧ r))</span> (final answer)</td><td>T ✗</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>AND_FALSE_OPERAND_ACCEPTED</b>: When a part of an AND is false <span class="small">(at <span class="formula">(q ∧ r)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated (q ∧ r) as true with q true and r false; the correct value is false. Check that AND requires both operands true; adjust the intermediate value accordingly.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E16</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">¬q</span> with q = T<br><span class="small">negation, level 1</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">¬q</span> (final answer)</td><td>T ✗</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>NEG_TRUE_NOT_INVERTED</b>: Negating a true statement <span class="small">(at <span class="formula">¬q</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You marked ¬q as true with q true, observed true, but the correct value is false; for q = true the negation evaluates to false. Please invert the value next time.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E17</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ↔ q) ↔ p)</span> with p = T, q = T<br><span class="small">biconditional, level 2</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p ↔ q)</span></td><td>F ✗</td><td>T</td></tr>
+<tr><td><span class="formula">((p ↔ q) ↔ p)</span> (final answer)</td><td>T</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IFF_MATCH_REJECTED</b>: When both sides of a biconditional match <span class="small">(at <span class="formula">(p ↔ q)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p true and q true, you evaluated (p ↔ q) as false; the correct value is true. Check that you mark biconditional true when both operands share the same truth value.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E18</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">¬(p ∨ q)</span> with p = T, q = F<br><span class="small">negation, level 2</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(p ∨ q)</span></td><td>T</td><td>T</td></tr>
+<tr class="wrong"><td><span class="formula">¬(p ∨ q)</span> (final answer)</td><td>T ✗</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>NEG_TRUE_NOT_INVERTED</b>: Negating a true statement <span class="small">(at <span class="formula">¬(p ∨ q)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You reported ¬(p ∨ q) as true with p=true and q=false; p ∨ q evaluates true, so ¬(p ∨ q) is false. Check negation of the inner true value — give it another try.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E19</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ↔ q) ↔ p)</span> with p = T, q = F<br><span class="small">biconditional, level 2</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p ↔ q)</span></td><td>T ✗</td><td>F</td></tr>
+<tr><td><span class="formula">((p ↔ q) ↔ p)</span> (final answer)</td><td>F</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IFF_MISMATCH_ACCEPTED</b>: When the sides of a biconditional differ <span class="small">(at <span class="formula">(p ↔ q)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p true and q false, p ↔ q is false; you answered true, so the biconditional value should be false. Check that ↔ returns true only when both operands share the same truth value.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E20</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ∨ q) → r)</span> with p = T, q = F, r = F<br><span class="small">implication, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p ∨ q)</span></td><td>F ✗</td><td>T</td></tr>
+<tr><td><span class="formula">((p ∨ q) → r)</span> (final answer)</td><td>F</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>OR_TRUE_OPERAND_REJECTED</b>: When at least one part of an OR is true <span class="small">(at <span class="formula">(p ∨ q)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p true and q false, (p ∨ q) evaluates to true; you answered false, so the correct value is true. Check that OR returns true when any operand is true.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E21</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">(p ∨ (q → r))</span> with p = F, q = T, r = F<br><span class="small">disjunction, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(q → r)</span></td><td>T ✗</td><td>F</td></tr>
+<tr><td><span class="formula">(p ∨ (q → r))</span> (final answer)</td><td>F</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IMP_COUNTEREXAMPLE_ACCEPTED</b>: When an implication is false <span class="small">(at <span class="formula">(q → r)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With q true and r false, q → r is false, but you recorded it as true; correct value: false.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E22</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">¬((p ∧ q) ∧ r)</span> with p = T, q = T, r = F<br><span class="small">negation, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p ∧ q)</span></td><td>F ✗</td><td>T</td></tr>
+<tr><td><span class="formula">((p ∧ q) ∧ r)</span></td><td>F</td><td>F</td></tr>
+<tr><td><span class="formula">¬((p ∧ q) ∧ r)</span> (final answer)</td><td>T</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>AND_ALL_TRUE_REJECTED</b>: When both parts of an AND are true <span class="small">(at <span class="formula">(p ∧ q)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p true and q true, (p ∧ q) evaluates to true; you reported false for (p ∧ q). Please set the AND result to true next time.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E23</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">¬(p → (q ∧ r))</span> with p = T, q = F, r = F<br><span class="small">negation, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(q ∧ r)</span></td><td>F</td><td>F</td></tr>
+<tr class="wrong"><td><span class="formula">(p → (q ∧ r))</span></td><td>T ✗</td><td>F</td></tr>
+<tr><td><span class="formula">¬(p → (q ∧ r))</span> (final answer)</td><td>T</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IMP_COUNTEREXAMPLE_ACCEPTED</b>: When an implication is false <span class="small">(at <span class="formula">(p → (q ∧ r))</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p true, q false, r false, p → (q ∧ r) is false; you gave true, so correct value is false. Review implication: true antecedent + false consequent yields false.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E24</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">(p → ¬p)</span> with p = T<br><span class="small">implication, level 2</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">¬p</span></td><td>F</td><td>F</td></tr>
+<tr class="wrong"><td><span class="formula">(p → ¬p)</span> (final answer)</td><td>T ✗</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IMP_COUNTEREXAMPLE_ACCEPTED</b>: When an implication is false <span class="small">(at <span class="formula">(p → ¬p)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated (p → ¬p) with p = true and reported true; with p true and ¬p false, the implication is false, so the correct value is false. Check the implication truth table.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E25</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">¬((p ∧ q) ∧ r)</span> with p = F, q = T, r = T<br><span class="small">negation, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(p ∧ q)</span></td><td>F</td><td>F</td></tr>
+<tr><td><span class="formula">((p ∧ q) ∧ r)</span></td><td>F</td><td>F</td></tr>
+<tr class="wrong"><td><span class="formula">¬((p ∧ q) ∧ r)</span> (final answer)</td><td>F ✗</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>NEG_FALSE_NOT_INVERTED</b>: Negating a false statement <span class="small">(at <span class="formula">¬((p ∧ q) ∧ r)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated ¬((p ∧ q) ∧ r) with p=false, q=true, r=true and answered false; the correct value is true because the inner conjunction is false, so the negation yields true.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E26</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">(p → p)</span> with p = F<br><span class="small">implication, level 1</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p → p)</span> (final answer)</td><td>F ✗</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IMP_TRUE_CASE_REJECTED</b>: When an implication is true <span class="small">(at <span class="formula">(p → p)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p = false, you evaluated (p → p) as false, but material implication p → p is true when both antecedent and consequent are false, so the correct value is true.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E27</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">((p ∨ q) ∨ r)</span> with p = F, q = F, r = F<br><span class="small">disjunction, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(p ∨ q)</span></td><td>T ✗</td><td>F</td></tr>
+<tr class="wrong"><td><span class="formula">((p ∨ q) ∨ r)</span> (final answer)</td><td>T ✗</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>OR_ALL_FALSE_ACCEPTED</b>: When both parts of an OR are false <span class="small">(at <span class="formula">(p ∨ q)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">With p false and q false, (p ∨ q) evaluates to false; you recorded true as the intermediate value. Check that inclusive OR yields false when all operands are false. Good catch next time.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E28</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">(p ↔ (q ∨ r))</span> with p = F, q = T, r = F<br><span class="small">biconditional, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(q ∨ r)</span></td><td>T</td><td>T</td></tr>
+<tr class="wrong"><td><span class="formula">(p ↔ (q ∨ r))</span> (final answer)</td><td>T ✗</td><td>F</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IFF_MISMATCH_ACCEPTED</b>: When the sides of a biconditional differ <span class="small">(at <span class="formula">(p ↔ (q ∨ r))</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated (p ↔ (q ∨ r)) as true with p=false, q=true, r=false, but q∨r is true and p is false, so the biconditional is false; correct value: false, observed: true.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E29</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">¬((p ∧ q) ∧ r)</span> with p = T, q = T, r = F<br><span class="small">negation, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr><td><span class="formula">(p ∧ q)</span></td><td>T</td><td>T</td></tr>
+<tr class="wrong"><td><span class="formula">((p ∧ q) ∧ r)</span></td><td>T ✗</td><td>F</td></tr>
+<tr class="wrong"><td><span class="formula">¬((p ∧ q) ∧ r)</span> (final answer)</td><td>F ✗</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>AND_FALSE_OPERAND_ACCEPTED</b>: When a part of an AND is false <span class="small">(at <span class="formula">((p ∧ q) ∧ r)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated ((p ∧ q) ∧ r) with p=true, q=true, r=false and answered true; the correct value is false. Check the final ∧ with r=false — that makes the whole conjunction false.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+<section class="item"><h2>E30</h2>
+<table class="facts"><tr><th>Exercise</th><td><span class="formula">(p ∨ (q → r))</span> with p = T, q = F, r = T<br><span class="small">disjunction, level 3</span></td></tr>
+<tr><th>Student's answer</th><td><table class="steps"><thead><tr><th>Step</th><th>Student</th><th>Correct</th></tr></thead><tbody>
+<tr class="wrong"><td><span class="formula">(q → r)</span></td><td>F ✗</td><td>T</td></tr>
+<tr><td><span class="formula">(p ∨ (q → r))</span> (final answer)</td><td>T</td><td>T</td></tr>
+</tbody></table></td></tr>
+<tr><th>Detected error</th><td><b>IMP_TRUE_CASE_REJECTED</b>: When an implication is true <span class="small">(at <span class="formula">(q → r)</span>)</span></td></tr>
+<tr><th>Explanation shown</th><td class="explanation">You evaluated (q → r) as false with q = false and r = true; the correct value is true given material implication rules; adjust that intermediate entry accordingly.</td></tr></table>
+<table class="rating"><tr><th>Clarity (1-5)</th><th>Accuracy (1-5)</th><th>Relevance (1-5)</th><th class="notes">Notes</th></tr><tr><td class="box"></td><td class="box"></td><td class="box"></td><td class="notes"></td></tr></table>
+</section>
+</body></html>

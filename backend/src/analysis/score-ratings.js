@@ -91,7 +91,10 @@ export function scoreRatings({ raters, ratings }, key) {
     const criteria = Object.fromEntries(CRITERIA.map(c => [c, values(inGroup, c)]).filter(([, v]) => v.length).map(([c, v]) => [c, describe(v)]));
     groups[group] = { items: Object.keys(key.items).filter(inGroup).length, criteria, overall: describe(CRITERIA.flatMap(c => values(inGroup, c))) };
   }
-  const aiCriteria = Object.fromEntries(CRITERIA.map(c => [c, describe(values(isAI, c))]));
+  // Only the criteria that apply to the rated AI items count: a sample of explanations only (AI
+  // exercises were removed on 2026-11-25) has no Variety ratings, and Variety must not fail it.
+  const applicableToAI = CRITERIA.filter(c => Object.keys(key.items).some(item => isAI(item) && APPLICABLE[key.items[item].kind].includes(c)));
+  const aiCriteria = Object.fromEntries(applicableToAI.map(c => [c, describe(values(isAI, c))]));
   const aoqs = describe(CRITERIA.flatMap(c => values(isAI, c)));
 
   // Fleiss' kappa: each (item, criterion) pair is a subject rated by every rater.
@@ -134,6 +137,7 @@ export function resultsMarkdown(result) {
     ...Object.entries(result.aiCriteria).map(([c, d]) => row(c, d)), ''];
   for (const [group, label] of [['aiExplanations', 'AI explanations'], ['aiExercises', 'AI exercises'], ['fallbackExplanations', 'Fallback explanations (comparison; not in the AOQS)']]) {
     const g = result.groups[group];
+    if (!g.items) continue;   // e.g. no exercises or no fallback items in this sample
     out.push(`## ${label} (${g.items} items)`, '', ...head, row('overall', g.overall), ...Object.entries(g.criteria).map(([c, d]) => row(c, d)), '');
   }
   const distributionLine = `AI-output ratings by scale point: ${SCALE.map(v => `${v}: ${result.distribution[v]}`).join(', ')}.`;

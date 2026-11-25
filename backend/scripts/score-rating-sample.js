@@ -1,5 +1,5 @@
 // Scores completed AI Output Quality rating sheets against a packet's key.json.
-//   node scripts/score-rating-sample.js --sample docs/rating-sample/<ID> R1.csv [more.csv ...] [--expected-raters N] [--write]
+//   node scripts/score-rating-sample.js --sample ../docs/ai-rating-sample R1.csv [more.csv ...] [--expected-raters N] [--write]
 // Each sheet is rating-sheet.csv filled in by a rater (code R1, ...). The adopted design has one
 // rater, the thesis adviser (default 1); agreement is reported only for two or more raters.
 // Refuses incomplete or invalid ratings and lists every problem. Prints the results;

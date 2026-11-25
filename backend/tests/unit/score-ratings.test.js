@@ -83,3 +83,13 @@ test('the adviser alone (the adopted design): scores and verdict without an agre
   assert.match(md, /does not apply/);
   assert.doesNotMatch(md, /\| Kappa \|/);
 });
+
+test('a sample of AI explanations only (no exercises, no fallback) is judged on Clarity, Accuracy and Relevance only', () => {
+  const key = { sampleId: 'explanations-only', rubricVersion: 'aoqs-rubric-v1', items: { E01: { kind: 'explanation', source: 'ai' }, E02: { kind: 'explanation', source: 'ai' } } };
+  const sheet = ['rater,item,clarity,accuracy,relevance,variety', 'R1,E01,4,5,4,NA', 'R1,E02,5,4,4,NA'].join(String.fromCharCode(10));
+  const result = scoreRatings(parseRatings([{ name: 'R1.csv', text: sheet }], key), key);
+  assert.deepEqual(Object.keys(result.aiCriteria), ['clarity', 'accuracy', 'relevance']);
+  assert.equal(result.verdict.accepted, true);
+  const md = resultsMarkdown(result);
+  assert.ok(!md.includes('AI exercises (0 items)') && !md.includes('(0 items)'));
+});
