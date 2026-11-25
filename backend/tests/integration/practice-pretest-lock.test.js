@@ -112,4 +112,6 @@ test('after submitting the pre-test every practice endpoint opens', async () => 
   const lessons = await request('GET', '/exercises/lessons');
   assert.equal(lessons.status, 200);
   assert.deepEqual(lessons.body.cards.map(c => c.operation), ['negation', 'conjunction', 'disjunction', 'implication', 'biconditional']);
+  assert.equal(lessons.body.version, 'lesson-cards-v2');
+  for (const card of lessons.body.cards) for (const part of ['rule', 'truthTable', 'example', 'commonMistake']) assert.ok(card[part], `${card.operation}.${part}`);
 });

@@ -111,17 +111,29 @@ Wording: ¬ "it is not the case that …"; ∧ "… and …"; ∨ "… or …, o
 
 Sentences (24). Everyday: It is raining. The ground is wet. The bus is late. The store is open. I bring an umbrella. The class has started. The light is on. The door is locked. Today is a holiday. The team wins the game. The phone is charged. Maria passes the exam. Computing: The user is logged in. The account is verified. The password is correct. The file exists. The server is online. The battery is low. The input is a number. The list is empty. The download is complete. The Wi-Fi is connected. The program has an error. The cache is full. Review: pending.
 
-### Lesson cards (practice only; `backend/src/content/lesson-cards.js`)
+### Lesson cards (practice only; `backend/src/content/lesson-cards.js`, lesson-cards-v2, author text 2026-11-25)
 
-These state truth rules, so they are kept on the server and served only by `GET /api/v1/exercises/lessons`, which is locked until the pre-test is submitted. They are listed here for review but are not in `learning-content.js`. Truth tables are computed by the rule engine. The common mistake is shown with the "Where to focus" text for its code; which mistake to show is the author's choice per operation, not a measured frequency.
+These cards state truth rules, so they are kept on the server and served only by `GET /api/v1/exercises/lessons`, which is locked until the pre-test is submitted. They are listed here for review but are not in `learning-content.js`, and the text is the author's, used exactly.
 
-| Operation | Meaning | Everyday example | Code example | Common mistake (code and note) | Review |
+Every card has the same four parts, in this order: a one-line rule, a truth table, a plain-language example, and the common mistake. The code example from v1 is kept after the four parts.
+
+The truth table is computed by the rule engine and shown as a real HTML table:
+- a caption ("Truth table for …") and column headers;
+- T/F cells, which screen readers read as "true" or "false";
+- the result column in bold;
+- sideways scrolling inside its box on narrow screens.
+
+v2 replaces the v1 "meaning", "everyday example" and rule-engine common-mistake code and note.
+
+| Operation | Rule | Truth table | Example | Common mistake | Review |
 |---|---|---|---|---|---|
-| ¬ | ¬p has the opposite value of p. If p is true, ¬p is false; if p is false, ¬p is true. | p: "It is raining." ¬p: "It is not the case that it is raining", that is, "It is not raining." | `if (!isLoggedIn) { showLoginButton(); }` | NEG_TRUE_NOT_INVERTED: ¬ always flips the value: when p is true, ¬p is false. | pending |
-| ∧ | p ∧ q is true only when p and q are both true. If either part is false, the whole statement is false. | "It is a holiday and the store is open" is true only on a holiday when the store is also open. | `if (isLoggedIn && isVerified) { openDashboard(); }` | AND_FALSE_OPERAND_ACCEPTED: One false part is enough to make p ∧ q false. | pending |
-| ∨ | p ∨ q is true when at least one of p and q is true, including when both are. It is false only when both are false. | "I bring an umbrella or I wear a jacket" is true if I do either one, or both. | `if (isAdmin \|\| isOwner) { allowEdit(); }` | OR_TRUE_OPERAND_REJECTED: In logic, "or" means "or both": one true part is enough to make p ∨ q true. | pending |
-| → | p → q is false only when p is true and q is false. In every other case it is true, including whenever p is false. | "If it is raining, then the ground is wet" is broken only when it rains and the ground stays dry. On a dry day the statement is not broken, so it counts as true. | `const promiseKept = !isRaining \|\| hasUmbrella;` | IMP_TRUE_CASE_REJECTED: When the "if" part is false, p → q is true, whatever q is. | pending |
-| ↔ | p ↔ q is true when p and q have the same value: both true or both false. It is false when they differ. | "The light is on if and only if the switch is up" is true when both happen, and also when neither happens. | `const inSync = (isSwitchUp === isLightOn);` | IFF_MATCH_REJECTED: Both false is also a match, so p ↔ q is true. | pending |
+| ¬ | ¬p is TRUE when p is false, and FALSE when p is true. It flips the value. | p \| ¬p: T F; F T | p = "The light is on." ¬p = "The light is not on." | Common mistake: in ¬(p ∧ q), the ¬ applies to the whole bracket, not just to p. Work out the bracket first, then flip the result. | pending |
+| ∧ | p ∧ q is TRUE only when both sides are true. | p \| q \| p ∧ q: TTT; TFF; FTF; FFF | "I have my ID and my ticket." You get in only if you have both. | Common mistake: thinking one true side is enough. That is OR, not AND. | pending |
+| ∨ | p ∨ q is FALSE only when both sides are false. In every other case it is TRUE. | p \| q \| p ∨ q: TTT; TFT; FTT; FFF | "I will pay with cash or card." You can pay if you have either one, or both. | Common mistake: thinking p ∨ q is false when both sides are true. In logic, OR includes the case where both are true. | pending |
+| → | p → q is FALSE only when p is true and q is false. In every other case it is TRUE. | p \| q \| p → q: TTT; TFF; FTT; FFT | "If it rains, then the ground is wet." The rule is broken only if it rains and the ground stays dry. If it does not rain, the rule is not broken, whatever the ground is like. | Common mistakes: thinking a false p makes the whole statement false (it does not; it makes it true), and reading p → q as if it were q → p. | pending |
+| ↔ | p ↔ q is TRUE only when both sides have the same truth value (both true or both false). | p \| q \| p ↔ q: TTT; TFF; FTF; FFT | "You pass if and only if you score 75 or higher." Passing and scoring 75+ always go together: both happen, or neither does. | Common mistake: thinking F ↔ F is false. Two false sides match, so p ↔ q is TRUE. | pending |
+
+The code examples (v1, unchanged): `if (!isLoggedIn) …`, `if (isLoggedIn && isVerified) …`, `if (isAdmin || isOwner) …`, `const promiseKept = !isRaining || hasUmbrella;`, `const inSync = (isSwitchUp === isLightOn);`.
 
 ### Plain-language replacements on existing screens (`LEVELS`, `STATUS`, `NEXT_ACTIONS`, `DASHBOARD`, `PROGRESS`, `PRACTICE`, `HISTORY`, `STUDY_PLAN`, `TEST_RESULTS`, `LANDING`)
 
@@ -174,7 +186,7 @@ The guide, symbol sheet, lesson cards, landing "What is this?" section and dashb
 | `TESTS.guideBack` | Back to tests | Tests page | pending |
 | `GUIDE_PAGE.eyebrow` / `confirm` / `symbolSheetLink` / `learnLink` | GUIDE / I've read this / Printable symbol sheet / Read the guide | guide page, Learn page | pending |
 | `SYMBOL_SHEET_PAGE.print` / `back` / `noCode` | Print this sheet / Back / none | symbol sheet | pending |
-| `LESSONS.*` | Lesson: {operation} / Lessons / One short lesson for each logic operation: what it means, an example, its truth table and how it looks in code. / What it means / Everyday example / Truth table / In code / A common mistake / T / F | lesson cards (practice only) | pending |
+| `LESSONS.*` | Lesson: {operation} / Lessons / One short lesson for each logic operation: its rule, its truth table, an example, a common mistake, and how it looks in code. / Rule / Truth table / Truth table for {formula} (caption, screen readers) / Example / In code / T / F / true / false (read aloud) | lesson cards (practice only); the "Common mistake(s)" label comes from the server with the card | pending |
 | `JOURNEY.title` and steps | Your session: Consent, Pre-test, Practice, Post-test, Tasks, Questionnaire (You are here / Done for screen readers) | dashboard | pending |
 | `GUIDE_CARD` | New to logic? / Read the guide: what the symbols mean, how to read them, and how to answer the questions. / Read the guide | dashboard | pending |
 | `LANDING_READING` (replaces the Section 1 rule sentence) | For example, "If it rains, then the ground is wet" is read "if p, then q", with p = "It rains" and q = "The ground is wet". | landing page | pending |
@@ -213,7 +225,7 @@ Server-side demo content (`backend/src/content/practice-demo.js`, served only by
 | Step 1 (p → q) | Here p is true and q is false. An "if … then" statement is false only when the "if" part is true and the "then" part is false, so p → q is false. | pending |
 | Final answer | The ∧ joins the value from step 1 (false) with r (true). An "and" statement is true only when both parts are true, so the whole statement is false. | pending |
 
-The old practice glossary text ("And: true only when both statements are true", and so on) is gone from the site code; the practice glossary now shows each operation's meaning from the lesson cards (listed above under Lesson cards).
+The old practice glossary text ("And: true only when both statements are true", and so on) is gone from the site code; the practice glossary now shows each operation's rule line from the lesson cards (listed above under Lesson cards).
 
 ## Test screen, one question per screen (added 2026-11-25)
 

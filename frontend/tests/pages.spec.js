@@ -10,8 +10,9 @@ const RULES=/only when|is true when|is false when|true if|false if|at least one|
 const session={sessionId:'10000000-0000-4000-8000-000000000009',testSetId:'pretest-v3',kind:'pretest',status:'in-progress',
   exercises:[{exerciseId:'e1',formula:'¬(p↔q)',variableAssignment:{p:true,q:true},intermediateSteps:[{operationPath:'/operand',formula:'p↔q'}]}]};
 const rows=['negation','conjunction','disjunction','implication','biconditional'].map(connectiveType=>({connectiveType,hasAttempts:false,masteryStatus:'not-mastered',currentDifficulty:null,mastery:{scoredCount:0,correctCount:0,accuracy:null,sufficientEvidence:false,mastered:false}}));
-const card={operation:'negation',formula:'¬p',meaning:'SERVER MEANING TEXT',example:'SERVER EXAMPLE',code:'if (!isLoggedIn) {}',mistake:'NEG_TRUE_NOT_INVERTED',mistakeNote:'SERVER NOTE',
-  truthTable:{columns:['p','¬p'],rows:[[true,false],[false,true]]}};
+// lesson-cards-v2 shape: rule, truth table, example, common mistake (label from the server), then code.
+const card={operation:'negation',formula:'¬p',rule:'SERVER RULE TEXT',truthTable:{columns:['p','¬p'],rows:[[true,false],[false,true]]},
+  example:'SERVER EXAMPLE',mistakeLabel:'Common mistake',commonMistake:'SERVER MISTAKE TEXT',code:'if (!isLoggedIn) {}'};
 const dashboard=({pretest=false,posttest=false,tasks=false}={})=>({fullName:'Pat Cruz',practiceOpen:pretest,tasksSubmitted:tasks,focus:null,needsAttention:[],
   nextAction:pretest?{action:'start-practice',to:'/exercises'}:{action:'take-pretest',to:'/tests'},summary:{mastered:0,total:5,practiced:0,tests:{pretest,posttest}}});
 
@@ -29,7 +30,7 @@ async function mock(page,{pretest=false,posttest=false,tasks=false,kind='pretest
     if(path===`/tests/sessions/${session.sessionId}`)return route.fulfill({json:{...session,kind,testSetId:`${kind}-v3`}});
     if(/^\/(exercises|attempts|study-plan|progress\/history)/.test(path)){
       if(!pretest)return route.fulfill({status:409,json:{error:{code:'PRETEST_REQUIRED',message:'Practice opens after the pre-test.'}}});
-      if(path==='/exercises/lessons')return route.fulfill({json:{version:'lesson-cards-v1',status:'pending adviser review',cards:[card]}});
+      if(path==='/exercises/lessons')return route.fulfill({json:{version:'lesson-cards-v2',status:'pending adviser review',cards:[card]}});
       if(path==='/exercises')return route.fulfill({json:{exercises:[{exerciseId:'x1',targetConnective:'negation',difficultyLevel:2,formulaTex:'\\neg p',variableAssignment:{p:true},intermediateSteps:[]}]}});
       if(path==='/exercises/x1')return route.fulfill({json:{exerciseId:'x1',targetConnective:'negation',difficultyLevel:2,formulaTex:'\\neg p',variableAssignment:{p:true},intermediateSteps:[]}});
       if(path==='/progress/history')return route.fulfill({json:{mistakes:[],remediation:[]}});
@@ -123,9 +124,26 @@ test('lesson cards: none before the pre-test; from the server on practice pages 
   await after.goto(`${root}/exercises?connective=negation`);
   const lesson=after.getByTestId('lesson-negation');
   await expect(lesson).toHaveAttribute('open','');
-  await expect(lesson).toContainText('SERVER MEANING TEXT');
-  await expect(lesson.getByTestId('truth-table').locator('tbody tr')).toHaveCount(2);
-  await expect(lesson).toContainText('With ¬, keeping the answer true when the part after ¬ is true. SERVER NOTE');
+  // The four parts in order, then the kept code example.
+  expect(await lesson.locator('[data-part]').evaluateAll(els=>els.map(e=>e.dataset.part))).toEqual(['rule','truthTable','example','commonMistake','code']);
+  expect(await lesson.locator('[data-part] h3').allInnerTexts()).toEqual(['Rule','Truth table','Example','Common mistake','In code']);
+  await expect(lesson.locator('[data-part="rule"] p')).toHaveText('SERVER RULE TEXT');
+  await expect(lesson.locator('[data-part="example"] p')).toHaveText('SERVER EXAMPLE');
+  await expect(lesson.locator('[data-part="commonMistake"] p')).toHaveText('SERVER MISTAKE TEXT');
+  // A real table: caption and column headers for screen readers, T/F cells read as true/false, result column bold.
+  const table=lesson.getByTestId('truth-table');
+  await expect(table.locator('caption')).toHaveText('Truth table for ¬p');
+  await expect(table.getByRole('columnheader')).toHaveText(['p','¬p']);
+  expect(await table.locator('thead th').evaluateAll(els=>els.map(e=>e.getAttribute('scope')))).toEqual(['col','col']);
+  await expect(table.locator('tbody tr')).toHaveCount(2);
+  expect(await table.locator('tbody tr').evaluateAll(rows=>rows.map(r=>[...r.cells].map(c=>c.querySelector('[aria-hidden="true"]').textContent)))).toEqual([['T','F'],['F','T']]);
+  expect(await table.locator('tbody td .sr-only').allTextContents()).toEqual(['true','false','false','true']);
+  const weights=await table.locator('tbody tr:first-child td, thead th').evaluateAll(els=>els.map(e=>[e.dataset.result==='true',Number(getComputedStyle(e).fontWeight)]));
+  for(const [result,weight] of weights) expect(result?weight>=700:weight<700).toBe(true);
+  // Readable on a phone: the page itself never scrolls sideways.
+  await after.setViewportSize({width:360,height:740});
+  expect(await after.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await after.setViewportSize({width:1280,height:900});
   await after.goto(`${root}/exercises/x1`);
   await expect(after.getByTestId('lesson-negation')).toBeVisible();
   await expect(after.getByTestId('lesson-negation')).not.toHaveAttribute('open','');

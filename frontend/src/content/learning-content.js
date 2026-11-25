@@ -256,17 +256,21 @@ export const SYMBOL_SHEET_PAGE = Object.freeze({
   noCode: 'none',
 });
 // Labels around the server's lesson cards (the card text itself comes from GET /exercises/lessons).
+// lesson-cards-v2 (2026-11-25): rule, truth table, example, common mistake, then the code example.
+// The "Common mistake(s)" label comes with the card text from the server.
 export const LESSONS = Object.freeze({
   title: operation => `Lesson: ${operationLabel(operation)}`,
   allTitle: 'Lessons',
-  allIntro: 'One short lesson for each logic operation: what it means, an example, its truth table and how it looks in code.',
-  meaning: 'What it means',
-  example: 'Everyday example',
+  allIntro: 'One short lesson for each logic operation: its rule, its truth table, an example, a common mistake, and how it looks in code.',
+  rule: 'Rule',
   table: 'Truth table',
+  tableCaption: formula => `Truth table for ${formula}`,
+  example: 'Example',
   code: 'In code',
-  mistake: 'A common mistake',
   valueT: 'T',
   valueF: 'F',
+  spokenT: 'true',
+  spokenF: 'false',
 });
 // Dashboard step tracker. The current step is worked out from existing data.
 export const JOURNEY = Object.freeze({

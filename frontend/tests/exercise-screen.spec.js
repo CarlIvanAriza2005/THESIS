@@ -10,7 +10,7 @@ const stepTex=String.raw`\left(\mathrm{p} \rightarrow \mathrm{q}\right)`;
 const view=id=>({exerciseId:id,version:'v',targetConnective:'conjunction',difficultyLevel:3,variableAssignment:{p:true,q:false,r:true},
   formulaTex:String.raw`\left(${stepTex} \land \mathrm{r}\right)`,intermediateSteps:[{operationPath:'/left',formulaTex:stepTex}]});
 const mastery={scoredCount:1,correctCount:0,accuracy:0,sufficientEvidence:false,mastered:false};
-const cards=['negation','conjunction','disjunction','implication','biconditional'].map(operation=>({operation,formula:'p',meaning:`SERVER MEANING ${operation}`,example:'e',code:'c',mistake:'NEG_TRUE_NOT_INVERTED',mistakeNote:'n',truthTable:{columns:['p'],rows:[[true]]}}));
+const cards=['negation','conjunction','disjunction','implication','biconditional'].map(operation=>({operation,formula:'p',rule:`SERVER MEANING ${operation}`,truthTable:{columns:['p'],rows:[[true]]},example:'e',mistakeLabel:'Common mistake',commonMistake:'m',code:'c'}));
 const demo={demo:true,recorded:false,exercise:{...view('demo'),exerciseId:'demo'},answers:{'/left':false,final:false},
   explanations:{'/left':'SERVER DEMO WHY STEP 1','final':'SERVER DEMO WHY FINAL'}};
 
