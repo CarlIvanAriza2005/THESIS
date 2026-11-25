@@ -43,7 +43,7 @@ This supersedes earlier plans in this file wherever they differ.
 | 11 | 35-word cap on AI feedback undocumented | **Manuscript** | Add one sentence. It is a design decision worth owning, and it bears on the rubric's Clarity criterion. |
 | 12 | Pre/post use the same ten formulas | **Manuscript** | State it plainly: same ten structures, different variable assignments, which holds difficulty constant between occasions. |
 | 13 | All twenty test items are Level 2 | **Manuscript** | Defensible as designed: mastery evidence only counts Level 2 and above, so testing at Level 2 is coherent. Say that instead of implying a spread across levels. |
-| 14 | Two items per connective | **System (author decisions 2026-11-23, 2026-11-25)** | **Now 20 items (author decision 2026-11-25):** `pretest-v4` / `posttest-v4` are the 15 Level 2 items of v3 plus five Level 3 items from v2, four per connective (see "Test sets v4" below). **Earlier on 2026-11-25 (author decision):** the forms became 15 items, Level 2 only, three per connective, because the adviser said the 25-item tests were too long: the ten v1 items plus five new Level 2 items (`src/config/test-items-v3.js`, `docs/test-sets-v3.md`), published as `pretest-v3` / `posttest-v3` on local `thesis_dev`, retiring v2. **15-item Level 2 tests published by the author on 2026-11-25 (tests were too long).** No adviser approval is recorded for the five new items. The planned English test section is cancelled. Earlier: extended to 25 items per form, five per connective: the ten v1 items plus fifteen Level 3 items (`src/config/test-items-v2.js`, `docs/test-sets-v2.md`). Both 25-item forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. Published as `pretest-v2` / `posttest-v2` on local `thesis_dev` on 2026-11-24; v1 retired there. Under the adopted design the adviser's content review is the instrument review (no CVI); the 10-student pilot is cancelled (author decision 2026-11-25: no pilot group); KR-20 and Cronbach's alpha come from the study sample. See "Test sets v2: approval record" below. |
+| 14 | Two items per connective | **System (author decisions 2026-11-23, 2026-11-25)** | **Now 15 items (author decision changed 2026-11-25):** `pretest-v5` / `posttest-v5` are the ten v1 items plus five Level 3 items from v2, three per connective (see "Test sets v5" below); v4 retired, not edited. **Before that, on 2026-11-25: 20 items:** `pretest-v4` / `posttest-v4` are the 15 Level 2 items of v3 plus five Level 3 items from v2, four per connective (see "Test sets v4" below). **Earlier on 2026-11-25 (author decision):** the forms became 15 items, Level 2 only, three per connective, because the adviser said the 25-item tests were too long: the ten v1 items plus five new Level 2 items (`src/config/test-items-v3.js`, `docs/test-sets-v3.md`), published as `pretest-v3` / `posttest-v3` on local `thesis_dev`, retiring v2. **15-item Level 2 tests published by the author on 2026-11-25 (tests were too long).** No adviser approval is recorded for the five new items. The planned English test section is cancelled. Earlier: extended to 25 items per form, five per connective: the ten v1 items plus fifteen Level 3 items (`src/config/test-items-v2.js`, `docs/test-sets-v2.md`). Both 25-item forms approved by the thesis adviser, Joanna Victoria Saga Pitao, on 2026-11-24 via chat, as reported by the author. Published as `pretest-v2` / `posttest-v2` on local `thesis_dev` on 2026-11-24; v1 retired there. Under the adopted design the adviser's content review is the instrument review (no CVI); the 10-student pilot is cancelled (author decision 2026-11-25: no pilot group); KR-20 and Cronbach's alpha come from the study sample. See "Test sets v2: approval record" below. |
 | 15 | CTA percentage floor | **Done (system)** | Rescaled from the floor, committed as `5b22b19` and `b9f021f`. Manuscript 3.8.3 already matches. |
 | 16 | CTA omits the biconditional | **Manuscript** | Scope the claim: the transfer task samples four of the five connectives. Changing the instrument means another adviser content review. |
 | 17 | CTA instrument is `pending-expert-review` | **System / process** | **Updated 2026-11-24 (adopted design):** the thesis adviser does the CTA content review; there is no CVI. **Status added 2026-11-24:** `adviser-approved` (migration 013) is accepted for research use exactly like `expert-approved`, by `publish-cta-instrument.js`, the student and submission filters, and the status stored on submissions. `pending-expert-review` stays the pilot status, with the neutral student notice "Pilot task content: pending review". **Published 2026-11-24 on local `thesis_dev`:** `cta-adviser-v1` (`docs/cta-adviser-v1.json`), the draft's three tasks and descriptors unchanged, `reviewStatus: adviser-approved`. Its reviewReference reads "Content review by thesis adviser Joanna Victoria Saga Pitao, 2026-11-24, as reported by the author". `cta-author-draft-v1` keeps `pending-expert-review` but has `pilot_enabled=false`, so students are offered only `cta-adviser-v1`; its one earlier pilot submission is kept and stays pilot data. Production gets both through the content copy. Pilot-flagged data is not research data. **Superseded 2026-11-25:** `publish-cta-instrument.js`, `setup-cta-pilot.js` and `grant-researcher.js` are deleted. The CTA is now ordered multiple choice, `cta-ordered-choice-v2`, `author-reviewed` with the adviser's review pending; `cta-adviser-v1` and the draft are retired (see "CTA as ordered multiple choice" below). |
@@ -96,7 +96,28 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 - **Consent:** `consent-v2` (2026-11-25) replaces only the procedures text (15-question tests, short guide first); every other field is unchanged; still published. Students who accepted consent-v1 are asked to accept again.
 - **Analysis:** `scripts/analyze-study.js` reads each form's item count and items per connective from the data; per-connective results are descriptive only (no significance tests with 3 items each).
 
-## Test sets v4: 20 items (author decision 2026-11-25)
+## Test sets v5: 15 items (author decision changed 2026-11-25)
+
+- **Decision (author, 2026-11-25, replacing the 20-item v4):** 15 items per form.
+  - Positions 1–10 are the ten v1 items, unchanged.
+  - Positions 11–15 are five Level 3 items from `test-items-v2.js` with their v2 pre-test and post-test values: neg-t1, and-t1, or-t1, imp-t1 and iff-t1.
+  - Order of positions 11–15: pre-test neg-t1, and-t1, or-t1, imp-t1, iff-t1; post-test iff-t1, or-t1, neg-t1, imp-t1, and-t1.
+  - The five v3-only Level 2 items are dropped (`backend/src/config/test-items-v5.js`, `docs/test-sets-v5.md`).
+- **Versioning:** v4 had already been published, so v5 is a new immutable pair. It retires v4 (v3 was already retired), and no published set is edited.
+- **Review status:**
+  - All 15 items of each form, with these values, were on the v2 forms the thesis adviser approved on 2026-11-24, as reported by the author ("Test sets v2: approval record"): the ten v1 items and these five Level 3 items.
+  - The 15-item selection is the author's decision. No adviser approval of v5 is recorded.
+- **Rules (tested; publication refuses otherwise):**
+  - 8 true / 7 false per form (truth evaluator);
+  - 15 distinct tasks per form and no pre/post overlap (reservation identity);
+  - the Level 3 items are not equivalent to any other test item, and the only formula-level equivalences are three pairs among the v1 items, already on v1;
+  - every related practice template is already excluded by C1;
+  - the C1 protected set already covers all 15 items;
+  - the post-test lock and the practice lock work with v5.
+- **Analysis:** `analyze-study.js` reports KR-20 over 15 items, per connective (3 items, descriptive), and per level (Level 2 /10, Level 3 /5, descriptive) beside the totals. Effort screening is unchanged.
+- **Consent wording (open):** with 15 questions per test, `consent-v2`'s "15-question pre-test" and "15-question post-test" are accurate again. Its "three short written tasks" still describes the earlier open-response CTA, which is now 12 multiple-choice questions. The consent file is not changed without the author's wording.
+
+## Test sets v4: 20 items (author decision 2026-11-25; superseded the same day by v5)
 
 - **Decision (author, 2026-11-25):** 20 items per form.
   - Positions 1–15 are the 15 Level 2 items of v3, unchanged.
@@ -121,7 +142,7 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
   - `test-items.csv` has a `level` column;
   - `analyze-study.js` reports KR-20 over 20 items, per connective (4 items, descriptive), and per level (Level 2 /15, Level 3 /5, descriptive) beside the totals;
   - effort screening is unchanged: 3 s plus 1 s per step covers the new items, at 5 s and 4 s.
-- **Consent wording (open):** `consent-v2` still says "15-question pre-test" and "15-question post-test", and "three short written tasks", although the CTA is now 12 multiple-choice questions. The consent file is not changed without the author's wording.
+- **Superseded by v5** (author decision changed 2026-11-25): back to 15 items. See "Test sets v5" above.
 
 ## No pilot; rule-based effort thresholds (author decision 2026-11-25)
 

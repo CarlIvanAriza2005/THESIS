@@ -32,7 +32,7 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     const { results } = JSON.parse(readFileSync(join(out, 'chapter4-results.json'), 'utf8'));
     assert.equal(results.sample.accountsInExport, 35);
     assert.equal(results.sample.testAccountsExcluded, 2);
-    // Effort screening: two rapid-guessers (RTE 0.75) and one all-same pattern; pre/post repeated without them.
+    // Effort screening: two rapid-guessers (RTE 0.67) and one all-same pattern; pre/post repeated without them.
     assert.equal(results.effort.flagged.length, 3);
     assert.deepEqual([...new Set(results.effort.thresholds.map(t => t.thresholdMs))].sort(), [3000, 4000, 5000]);
     assert.equal(results.excludingFlagged.paired, 29);
@@ -42,17 +42,17 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     assert.ok(results.prePost.pre.mean > 35 && results.prePost.pre.mean < 55, `pre ${results.prePost.pre.mean}`);
     assert.ok(results.prePost.post.mean > 55 && results.prePost.post.mean < 75, `post ${results.prePost.post.mean}`);
     assert.equal(results.perConnective.length, 5);
-    // Synthetic data uses the 20-item v4 forms: sizes come from the data, 4 items per connective,
-    // per level Level 2 /15 and Level 3 /5 (descriptive), KR-20 over 20 items.
-    assert.deepEqual([results.sample.forms.pretest.testSetId, results.sample.forms.pretest.items], ['pretest-v4', 20]);
-    assert.ok(results.perConnective.every(c => c.items === 4 && c.descriptiveOnly));
-    assert.deepEqual(results.perLevel.map(l => [l.level, l.items, l.postItems, l.descriptiveOnly]), [[2, 15, 15, true], [3, 5, 5, true]]);
+    // Synthetic data uses the 15-item v5 forms: sizes come from the data, 3 items per connective,
+    // per level Level 2 /10 and Level 3 /5 (descriptive), KR-20 over 15 items.
+    assert.deepEqual([results.sample.forms.pretest.testSetId, results.sample.forms.pretest.items], ['pretest-v5', 15]);
+    assert.ok(results.perConnective.every(c => c.items === 3 && c.descriptiveOnly));
+    assert.deepEqual(results.perLevel.map(l => [l.level, l.items, l.postItems, l.descriptiveOnly]), [[2, 10, 10, true], [3, 5, 5, true]]);
     assert.equal(results.perLevel[0].preCorrect.n, 32);   // everyone with both tests, as the totals
     assert.ok(results.perLevel[1].pre.mean < results.perLevel[0].pre.mean, 'the Level 3 items are harder in the synthetic model');
     assert.deepEqual(results.excludingFlagged.perLevel.map(l => [l.level, l.preCorrect.n]), [[2, 29], [3, 29]]);
-    assert.deepEqual(results.reliability.map(r => r.k), [20, 20]);
+    assert.deepEqual(results.reliability.map(r => r.k), [15, 15]);
     const levelReport = readFileSync(join(out, 'chapter4-report.md'), 'utf8');
-    for (const row of ['| Level 2 | 15 |', '| Level 3 | 5 |', '| Total | 20 |']) assert.ok(levelReport.includes(row), row);
+    for (const row of ['| Level 2 | 10 |', '| Level 3 | 5 |', '| Total | 15 |']) assert.ok(levelReport.includes(row), row);
     // CTA: ordered choice, scored automatically; alpha over 12 items; two CTA-flagged participants.
     assert.equal(results.cta.n, 30);
     assert.equal(results.cta.icc, undefined);

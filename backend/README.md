@@ -58,10 +58,10 @@ See [deployment audit and Render/Vercel instructions](../docs/deployment.md) for
 
 See [test-mode.md](../docs/test-mode.md) for migration 005, explicit fixed-set creation, the separate test API and UI, and administration defaults. Test answers use separate tables and never invoke the practice assessment service or AI provider.
 
-The current forms are `pretest-v4` / `posttest-v4`, with 20 items each: 15 Level 2 and 5 Level 3 (author decision 2026-11-25; [test-sets-v4.md](../docs/test-sets-v4.md)). To publish them on a database that has v3, do it on local `thesis_dev` first, and ask before writing to Render:
+The current forms are `pretest-v5` / `posttest-v5`, with 15 items each: 10 Level 2 and 5 Level 3 (author decision changed 2026-11-25; [test-sets-v5.md](../docs/test-sets-v5.md)). They replace the 20-item v4, which stays as published, retired. To publish them on a database that already has the earlier versions, do it on local `thesis_dev` first, and ask before writing to Render:
 
-1. `node --env-file=.env scripts/publish-test-sets-v4.js` is a dry run (READ ONLY). Check that each form has 10 true answers and that no practice item is newly excluded.
-2. `node --env-file=.env scripts/publish-test-sets-v4.js --write --allow-v3-sessions` creates the v4 sets and retires v3. Pass `--allow-v3-sessions` only after confirming that existing v3 sessions are not participant data.
+1. `node --env-file=.env scripts/publish-test-sets-v5.js` is a dry run (READ ONLY). Check that each form has 8 true answers and that no practice item is newly excluded.
+2. `node --env-file=.env scripts/publish-test-sets-v5.js --write --allow-v4-sessions` creates the v5 sets and retires v4 (and v3 if still active). Pass `--allow-v4-sessions` only after confirming that existing sessions on those sets are not participant data.
 
 Production gets the sets through the content copy.
 

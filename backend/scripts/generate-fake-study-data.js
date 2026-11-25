@@ -4,12 +4,12 @@
 // episodes.csv, timings.csv, test-flags.csv) plus questionnaire.csv, synthetic-questionnaire-map.csv
 // and ai-ratings.csv. 35 accounts: 2 flagged test accounts and 33 participants, of whom one
 // misses the post-test and two have no CTA, leaving 30
-// complete datasets. The test forms reuse the real 20-item v4 structure (connective, level and steps
-// per position: 15 Level 2 items, then 5 Level 3 items; 4 per connective); scores come from a Rasch
+// complete datasets. The test forms reuse the real 15-item v5 structure (connective, level and steps
+// per position: 10 Level 2 items, then 5 Level 3 items; 3 per connective); scores come from a Rasch
 // model with pre about 45% and post about 65%, the Level 3 items harder.
 // The questionnaire map is invented for the demo; the real one comes from the instrument.
 // Effort screening (thresholds 3 s + 1 s per step): participants 7 and 12 rapid-guess five
-// post-test items (RTE 0.75) and participant 20 gives the same post-test answer
+// post-test items (RTE 0.67) and participant 20 gives the same post-test answer
 // throughout, so three participants are flagged. CTA (ordered multiple choice, docs/cta-ordered-choice-v2.json):
 // participant 9 always picks the first displayed option and participant 14 answers four questions
 // in 2 s (CTA RTE 0.67), so two participants are CTA-flagged.
@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { parseFormula } from '../src/domain/logic/formula-parser.js';
-import { testFormV4, TEST_FORM_V4_ITEMS } from '../src/config/test-items-v4.js';
+import { testFormV5, TEST_FORM_V5_ITEMS } from '../src/config/test-items-v5.js';
 import { VIOLATION_IDENTIFIERS } from '../src/domain/diagnostics/rule-violation-identifier.js';
 import { toCsv } from '../src/analysis/remediation-export.js';
 
@@ -34,14 +34,14 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const likert = mu => clamp(Math.round(normal(mu, 0.6)), 1, 5);
 
-  // The real form structure (pretest-v4 / posttest-v4): positions 1-15 Level 2, 16-20 Level 3.
+  // The real form structure (pretest-v5 / posttest-v5): positions 1-10 Level 2, 11-15 Level 3.
   const v1 = JSON.parse(readFileSync(new URL('../../docs/published-test-sets.json', import.meta.url), 'utf8'));
   // Intermediate steps per item (operations below the root), as the export gives them.
   const ops = node => (node.type === 'variable' ? 0 : 1 + (node.type === 'negation' ? ops(node.operand) : ops(node.left) + ops(node.right)));
-  const shape = kind => testFormV4(kind, v1).map(i => ({ connective: parseFormula(i.formula).type, level: i.level, steps: ops(parseFormula(i.formula)) - 1 }));
+  const shape = kind => testFormV5(kind, v1).map(i => ({ connective: parseFormula(i.formula).type, level: i.level, steps: ops(parseFormula(i.formula)) - 1 }));
   const form = { pretest: shape('pretest'), posttest: shape('posttest') };
-  const N = TEST_FORM_V4_ITEMS;
-  const difficulty = Array.from({ length: N }, (_, i) => normal(i < 10 ? -0.25 : i < 15 ? 0.35 : 0.8, 0.5));
+  const N = TEST_FORM_V5_ITEMS;
+  const difficulty = Array.from({ length: N }, (_, i) => normal(i < 10 ? -0.25 : 0.8, 0.5));
 
   const students = [], testItems = [], ctaResponses = [], violations = [], episodes = [], timings = [], testFlags = [];
   const ctaContent = JSON.parse(readFileSync(new URL('../../docs/cta-ordered-choice-v2.json', import.meta.url), 'utf8'));
@@ -49,7 +49,7 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
   const timeTest = (pseudonym, kind, rapid = () => false, mean = 25000) => {
     for (let i = 0; i < N; i++) {
       const activeMs = rapid(i) ? 700 + Math.floor(rand() * 600) : itemTime(mean, 0.45);
-      timings.push({ pseudonym, kind, testSetId: `${kind}-v4`, position: i + 1, activeMs, firstAnswerMs: Math.round(activeMs * (0.4 + rand() * 0.4)), answerChanges: rand() < 0.15 ? 1 : 0 });
+      timings.push({ pseudonym, kind, testSetId: `${kind}-v5`, position: i + 1, activeMs, firstAnswerMs: Math.round(activeMs * (0.4 + rand() * 0.4)), answerChanges: rand() < 0.15 ? 1 : 0 });
     }
   };
   for (let n = 1; n <= 35; n++) {
@@ -57,16 +57,16 @@ function generateFakeStudy(seedText = 'chapter4-demo') {
     const theta = normal(0, 1), growth = normal(0.85, 0.35), thetaPost = theta + growth;
     const answer = (kind, th) => form[kind].map(({ connective, level, steps }, i) => {
       const correct = rand() < 1 / (1 + Math.exp(-(th - difficulty[i])));
-      testItems.push({ pseudonym, kind, testSetId: `${kind}-v4`, position: i + 1, connective, level, steps, isCorrect: correct });
+      testItems.push({ pseudonym, kind, testSetId: `${kind}-v5`, position: i + 1, connective, level, steps, isCorrect: correct });
       return correct;
     });
     const pre = answer('pretest', theta);
     const post = n === 31 ? null : answer('posttest', thetaPost);       // participant 31 left before the post-test
     timeTest(pseudonym, 'pretest');
-    testFlags.push({ pseudonym, kind: 'pretest', testSetId: 'pretest-v4', items: N, allSame: false, alternating: false });
+    testFlags.push({ pseudonym, kind: 'pretest', testSetId: 'pretest-v5', items: N, allSame: false, alternating: false });
     if (post) {
       timeTest(pseudonym, 'posttest', i => (n === 7 || n === 12) && i < 5);
-      testFlags.push({ pseudonym, kind: 'posttest', testSetId: 'posttest-v4', items: N, allSame: n === 20, alternating: false });
+      testFlags.push({ pseudonym, kind: 'posttest', testSetId: 'posttest-v5', items: N, allSame: n === 20, alternating: false });
     }
     if (n !== 32 && n !== 33 && post) {                                 // participants 32 and 33 never reached the CTA
       const truePct = clamp(42 + 8 * thetaPost + 22 * growth + normal(0, 7), 0, 100);

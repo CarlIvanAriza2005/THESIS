@@ -1,5 +1,7 @@
 # Formal tests v4: 20 items per form
 
+> **Superseded by v5 (author decision changed 2026-11-25):** 15 items per form, the ten v1 items plus five Level 3 items. v4 stays as published, retired. See `docs/test-sets-v5.md`.
+
 On 2026-11-25 the author decided to extend the pre-test and post-test to 20 items per form. Each form keeps the 15 Level 2 items of v3, unchanged at positions 1–15, and adds five Level 3 items reused from `backend/src/config/test-items-v2.js`. There is one Level 3 item per root connective, and each keeps its existing v2 pre-test and post-test values. v4 supersedes v3 (`docs/test-sets-v3.md`).
 
 ## Forms

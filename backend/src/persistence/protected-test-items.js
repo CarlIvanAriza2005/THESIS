@@ -11,8 +11,8 @@ const PUBLISHED_V1 = new URL('../../../docs/published-test-sets.json', import.me
 // the record test-overlap-report.js reads) followed by its 15 Level 3 items
 // (config/test-items-v2.js, which publish-test-sets-v2.js reads), plus the ten new tasks of the
 // 15-item v3 forms (config/test-items-v3.js, positions 11-15; their positions 1-10 are the same v1
-// items). The v2 Level 3 items stay protected after v3 retires v2. The 20-item v4 forms
-// (config/test-items-v4.js) reuse v3 and five v2 items, so they add no task. includeV3: false gives the
+// items). The v2 Level 3 items stay protected after v3 retires v2. The v4 and v5 forms
+// (config/test-items-v4.js, test-items-v5.js) reuse v1, v3 and v2 items, so they add no task. includeV3: false gives the
 // earlier 50 (publish-test-sets-v3.js compares against it). Labels only; no answers.
 export function sourceTestItems({ publishedV1 = JSON.parse(readFileSync(PUBLISHED_V1, 'utf8')), includeV3 = true } = {}) {
   return ['pretest', 'posttest'].flatMap(kind => [

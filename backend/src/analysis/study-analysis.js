@@ -44,7 +44,7 @@ export function hakeGain(prePct, postPct) {
 
 // Rule 11 support: the study form of each kind is the test set most analysed students took
 // (ties: the later set ID); its item count and items per operation are read from the data,
-// never hard-coded (20 items since v4: 4 per operation; 15 at Level 2 and 5 at Level 3). Sessions
+// never hard-coded (v5: 15 items, 3 per operation; 10 at Level 2 and 5 at Level 3). Sessions
 // on any other set are counted in otherForms and not analysed. Items per level come from the
 // export's level column; an export without it gives no per-level results.
 function forms(testItems, included) {
