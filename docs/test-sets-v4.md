@@ -56,6 +56,16 @@ node --env-file=.env scripts/publish-test-sets-v4.js --write --allow-v3-sessions
 
 Sessions already on v3 keep resuming with their results. `--allow-v3-sessions` confirms that existing v3 sessions are not participant data. The script writes the published forms to `docs/published-test-sets-v4.json`.
 
+Published on local `thesis_dev` (localhost) on 2026-11-25, after a dry run with the same result:
+- `pretest-v4` / `posttest-v4` were created with 20 items each, and `pretest-v3` / `posttest-v3` were retired.
+- No new exercise rows or reservations were needed: the v2 Level 3 rows were reused, and reservations stay at 60.
+- Each form has 10 true answers.
+- 204 active practice items were checked, 0 newly excluded, and the C1 practice audit is clean.
+- The 12 sessions already on v3 keep resuming: 8 browser-spec `e2e-test-` accounts, 1 other local account, and 1 pre-created participant account with a pre-test and a post-test from local testing. None has a research-consent record; local consent is disabled.
+- The forms are recorded in `docs/published-test-sets-v4.json`.
+
+Nothing was written to Render. Production gets the sets through the content copy.
+
 ## Analysis and screening
 
 - **Export:** `test-items.csv` gains a `level` column (2 or 3).
