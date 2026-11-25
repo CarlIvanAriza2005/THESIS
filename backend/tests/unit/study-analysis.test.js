@@ -69,9 +69,24 @@ test('exclusions, form selection and attrition', () => {
   assert.equal(sample.otherForms, 1, 'the 10-item form is set aside, not scored');
   // The form size is read from the data: the set most analysed students took.
   assert.deepEqual(sample.forms.pretest, { testSetId: 'pretest-v2', items: 25,
-    perOperation: { negation: 5, conjunction: 5, disjunction: 5, implication: 5, biconditional: 5 } });
+    perOperation: { negation: 5, conjunction: 5, disjunction: 5, implication: 5, biconditional: 5 }, perLevel: null });   // no level column here
   assert.deepEqual(sample.missing, [{ pseudonym: 'S-p4', missing: ['post-test', 'CTA incomplete'] }]);
   assert.deepEqual(reliability.map(r => [r.form, r.n]), [['pretest', 4], ['posttest', 3]]);
+});
+
+test('per level (descriptive): correct answers and percentages per level beside the totals, levels read from the data', () => {
+  // The first item of each connective is Level 3 (5 items), the rest Level 2 (20 items). An item i
+  // of a connective is correct when i < correct[c], so every participant here gets all Level 3 right.
+  const input = fixture();
+  input.testItems = input.testItems.map(r => ({ ...r, level: (r.position - 1) % 5 === 0 ? 3 : 2 }));
+  const { sample, perLevel, excludingFlagged } = analyzeStudy(input);
+  assert.deepEqual(sample.forms.pretest.perLevel, { 2: 20, 3: 5 });
+  assert.deepEqual(perLevel.map(l => [l.level, l.items, l.descriptiveOnly]), [[2, 20, true], [3, 5, true]]);
+  // Paired: S-p1, S-p2, S-p3. Level 2 correct pre 5, 10, 0; post 10, 15, 6. Level 3: 5 of 5 throughout.
+  close(perLevel[0].preCorrect.mean, 5); close(perLevel[0].postCorrect.mean, 31 / 3);
+  close(perLevel[0].pre.mean, 25); close(perLevel[0].gain.mean, (25 + 25 + 30) / 3);
+  close(perLevel[1].preCorrect.mean, 5); close(perLevel[1].post.mean, 100); close(perLevel[1].gain.mean, 0);
+  assert.ok(Array.isArray(excludingFlagged.perLevel));
 });
 
 test('pre/post scores, Hake gain and per-connective scores', () => {

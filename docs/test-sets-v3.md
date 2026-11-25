@@ -1,5 +1,7 @@
 # Formal tests v3: 15 items per form
 
+> **Superseded by v4 (author decision 2026-11-25):** 20 items per form, these 15 at positions 1-15 plus five Level 3 items. See `docs/test-sets-v4.md`.
+
 Author decision, 2026-11-25: shorten the pre-test and post-test from 25 to 15 items, Level 2 only, three per root connective, because the thesis adviser said the 25-item tests were too long. The planned English test section is cancelled. v3 supersedes v2 (`docs/test-sets-v2.md`).
 
 ## Forms

@@ -44,15 +44,17 @@ export function hakeGain(prePct, postPct) {
 
 // Rule 11 support: the study form of each kind is the test set most analysed students took
 // (ties: the later set ID); its item count and items per operation are read from the data,
-// never hard-coded (15 items, 3 per operation since v3). Sessions on any other set are counted
-// in otherForms and not analysed.
+// never hard-coded (20 items since v4: 4 per operation; 15 at Level 2 and 5 at Level 3). Sessions
+// on any other set are counted in otherForms and not analysed. Items per level come from the
+// export's level column; an export without it gives no per-level results.
 function forms(testItems, included) {
   const sets = new Map();
   for (const r of testItems) {
     if (!included.has(r.pseudonym)) continue;
     const key = `${r.pseudonym}|${r.kind}|${r.testSetId}`;
     if (!sets.has(key)) sets.set(key, { pseudonym: r.pseudonym, kind: r.kind, testSetId: r.testSetId, items: [] });
-    sets.get(key).items.push({ position: Number(r.position), connective: r.connective, correct: bool(r.isCorrect) ? 1 : 0 });
+    const level = r.level === undefined || r.level === null || r.level === '' ? null : Number(r.level);
+    sets.get(key).items.push({ position: Number(r.position), connective: r.connective, level, correct: bool(r.isCorrect) ? 1 : 0 });
   }
   const out = { pretest: new Map(), posttest: new Map() }, otherForms = [], info = { pretest: null, posttest: null };
   for (const kind of ['pretest', 'posttest']) {
@@ -63,7 +65,9 @@ function forms(testItems, included) {
     const [main] = [...tally.entries()].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0] ?? [null];
     const sample = mine.find(s => s.testSetId === main);
     if (sample) info[kind] = { testSetId: main, items: sample.items.length,
-      perOperation: Object.fromEntries(CONNECTIVES.map(c => [c, sample.items.filter(i => i.connective === c).length])) };
+      perOperation: Object.fromEntries(CONNECTIVES.map(c => [c, sample.items.filter(i => i.connective === c).length])),
+      perLevel: sample.items.every(i => Number.isInteger(i.level))
+        ? Object.fromEntries([...new Set(sample.items.map(i => i.level))].sort().map(l => [l, sample.items.filter(i => i.level === l).length])) : null };
     for (const s of mine) {
       if (s.testSetId === main && s.items.length === info[kind].items) out[kind].set(s.pseudonym, s);
       else otherForms.push({ pseudonym: s.pseudonym, kind, testSetId: s.testSetId, items: s.items.length });
@@ -247,6 +251,18 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
       return { connective: c, items: f.info.pretest?.perOperation[c] ?? 0, descriptiveOnly: true,
         pre: S.describe(pre), post: S.describe(post), gain: S.describe(post.map((v, i) => v - pre[i])), hake: hakeGain(pre, post) };
     }) : [];
+    // Per level (Level 2 /15 and Level 3 /5 on v4): descriptive only, beside the totals. Correct
+    // answers (M, SD) and percentages; levels from the pre-test form (both forms share them).
+    const levels = f.info.pretest?.perLevel && f.info.posttest?.perLevel ? Object.keys(f.info.pretest.perLevel).map(Number) : [];
+    const perLevel = paired.length ? levels.map(level => {
+      const correct = (form, p) => S.sum(form.get(p).items.filter(i => i.level === level).map(i => i.correct));
+      const items = f.info.pretest.perLevel[level];
+      const pre = paired.map(p => correct(f.pretest, p)), post = paired.map(p => correct(f.posttest, p));
+      return { level, items, postItems: f.info.posttest.perLevel[level] ?? 0, descriptiveOnly: true,
+        preCorrect: S.describe(pre), postCorrect: S.describe(post),
+        pre: S.describe(pre.map(v => pct(v, items))), post: S.describe(post.map(v => pct(v, items))),
+        gain: S.describe(post.map((v, i) => pct(v, items) - pct(pre[i], items))) };
+    }) : [];
     // Rule 5: KR-20 per form, on every kept participant who took that form.
     const reliability = ['pretest', 'posttest'].map(kind => {
       const rows = [...f[kind].entries()].filter(([p]) => keep(p)).map(([, s]) => s.items.map(i => i.correct));
@@ -263,12 +279,12 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
       objective5 = { n: both.length, normality: { gain: ng, cta: nc }, method: usePearson ? 'Pearson r' : 'Spearman rho',
         coefficient: usePearson ? pr.r : sp.rho, p: usePearson ? pr.p : sp.p, pearson: pr, spearman: sp };
     }
-    return { paired, prePost, perConnective, reliability, objective5 };
+    return { paired, prePost, perConnective, perLevel, reliability, objective5 };
   }
   const all = prePostResults(() => true);
   // Without flagged participants: pre/post without test-flagged; Objective 5 also without CTA-flagged.
   const clean = prePostResults(p => !flaggedSet.has(p), p => !flaggedSet.has(p) && !ctaFlagged.has(p));
-  const { paired, prePost: overall, perConnective, reliability, objective5 } = all;
+  const { paired, prePost: overall, perConnective, perLevel, reliability, objective5 } = all;
 
   // Rule 6: CTA, for all participants and again without CTA-flagged participants.
   const ctaBlock = keep => {
@@ -313,8 +329,8 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
       forms: f.info, otherForms: f.otherForms.length, missing: attrition.filter(a => a.missing.length),
       questionnaireStudentResponses: questionnaire ? questionnaire.filter(r => (r.form ?? '').toLowerCase() === 'student').length : null,
     },
-    prePost: overall, perConnective, reliability, effort,
-    excludingFlagged: { flagged: flaggedSet.size, paired: clean.paired.length, prePost: clean.prePost, perConnective: clean.perConnective,
+    prePost: overall, perConnective, perLevel, reliability, effort,
+    excludingFlagged: { flagged: flaggedSet.size, paired: clean.paired.length, prePost: clean.prePost, perConnective: clean.perConnective, perLevel: clean.perLevel,
       reliability: clean.reliability, objective5: clean.objective5 },
     cta: { ...ctaBlock(() => true), scoring: 'automatic: the chosen options\' rubric levels, scored by summarizeCTA (raw 12-48; CTA% = (raw - 12) / 36 x 100)',
       byReviewStatus: ctaResult.byReviewStatus, incomplete: ctaResult.incomplete.size, alpha: ctaResult.alpha,

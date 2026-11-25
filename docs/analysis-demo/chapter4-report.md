@@ -2,7 +2,7 @@
 
 > **SYNTHETIC DATA: 35 invented accounts from scripts/generate-fake-study-data.js (seed chapter4-demo), with an invented questionnaire map. These are not study results and must not be cited.**
 
-Generated 2026-11-24 by `backend/scripts/analyze-study.js` (read-only). Every number is also in the JSON file. Inputs: export, questionnaire, questionnaireMap, aiRatings.
+Generated 2026-11-25 by `backend/scripts/analyze-study.js` (read-only). Every number is also in the JSON file. Inputs: export, questionnaire, questionnaireMap, aiRatings.
 
 ## 4.1 Respondents and data completeness
 
@@ -11,8 +11,8 @@ Generated 2026-11-24 by `backend/scripts/analyze-study.js` (read-only). Every nu
 | Accounts in the export | 35 |
 | Test accounts excluded | 2 |
 | Participants analysed | 33 |
-| Took the pre-test (pretest-v3, 15 items) | 33 |
-| Took the post-test (posttest-v3, 15 items) | 32 |
+| Took the pre-test (pretest-v4, 20 items) | 33 |
+| Took the post-test (posttest-v4, 20 items) | 32 |
 | Pre-test and post-test (paired) | 32 |
 | CTA submitted (scored automatically) | 30 |
 | **Complete datasets** (pre-test, post-test, CTA; target 30) | **30** |
@@ -22,55 +22,65 @@ Generated 2026-11-24 by `backend/scripts/analyze-study.js` (read-only). Every nu
 
 | Participant | Missing |
 | --- | --- |
-| S-3d3b340fbcf1 | CTA |
-| S-be4436391fc2 | post-test, CTA |
-| S-ed14f9c0835c | CTA |
+| S-00fe3e9abc84 | post-test, CTA |
+| S-4b9f9de9d1fc | CTA |
+| S-679cb3bf2630 | CTA |
 
 ## 4.2 Normality (Shapiro-Wilk)
 
 | Variable | n | W | p | Normal (p >= .05) |
 | --- | --- | --- | --- | --- |
-| Pre-test % | 32 | 0.956 | .209 | yes |
-| Post-test % | 32 | 0.966 | .402 | yes |
-| Gain (post - pre) | 32 | 0.894 | .004 | no |
+| Pre-test % | 32 | 0.953 | .174 | yes |
+| Post-test % | 32 | 0.973 | .584 | yes |
+| Gain (post - pre) | 32 | 0.970 | .510 | yes |
 
 ## 4.3 Pre-test and post-test
 
 | Measure | n | Mean % | SD | Median |
 | --- | --- | --- | --- | --- |
-| Pre-test | 32 | 50.42 | 24.88 | 53.33 |
-| Post-test | 32 | 64.79 | 22.86 | 63.33 |
-| Gain (points) | 32 | 14.38 | 15.16 | 20.00 |
+| Pre-test | 32 | 42.34 | 18.96 | 42.50 |
+| Post-test | 32 | 55.94 | 19.57 | 55.00 |
+| Gain (points) | 32 | 13.59 | 16.91 | 12.50 |
 
-**Test:** Wilcoxon signed-rank, chosen because the gains were not normally distributed. T = 38.0 (T+ = 427.0, T- = 38.0), z = 3.998, p < .001, r = 0.84.
+**Test:** paired t-test, chosen because the gains were normally distributed. t(31) = 4.548, p < .001, d = 0.80 (large).
 
-Mean gain 14.38 points, 95% CI [8.91, 19.84].
+Mean gain 13.59 points, 95% CI [7.50, 19.69].
 
 ## 4.4 Normalized gain (Hake)
 
 | Measure | g | Level |
 | --- | --- | --- |
-| Class-average g (from mean pre % and mean post %) | 0.290 | low |
-| Mean of individual g (n = 31; 1 excluded with pre = 100%) | 0.260 | low |
+| Class-average g (from mean pre % and mean post %) | 0.236 | low |
+| Mean of individual g (n = 32; 0 excluded with pre = 100%) | 0.204 | low |
 
-## 4.5 Mastery gain per connective (3 items each; descriptive)
+## 4.5 Mastery gain per connective (4 items each; descriptive)
 
 | Connective | Items | Pre % M (SD) | Post % M (SD) | Gain M (SD) | Hake g |
 | --- | --- | --- | --- | --- | --- |
-| Negation | 3 | 61.46 (33.98) | 61.46 (33.98) | -0.00 (42.33) | 0.000 (low) |
-| Conjunction | 3 | 50.00 (32.79) | 69.79 (27.25) | 19.79 (36.77) | 0.396 (medium) |
-| Disjunction | 3 | 53.12 (31.52) | 70.83 (30.23) | 17.71 (33.85) | 0.378 (medium) |
-| Implication | 3 | 47.92 (34.84) | 54.17 (36.66) | 6.25 (41.85) | 0.120 (low) |
-| Biconditional | 3 | 39.58 (32.17) | 67.71 (35.40) | 28.13 (31.80) | 0.466 (medium) |
+| Negation | 4 | 49.22 (26.55) | 58.59 (25.88) | 9.38 (30.95) | 0.185 (low) |
+| Conjunction | 4 | 42.19 (27.27) | 52.34 (26.46) | 10.16 (32.91) | 0.176 (low) |
+| Disjunction | 4 | 43.75 (31.11) | 62.50 (26.18) | 18.75 (29.10) | 0.333 (medium) |
+| Implication | 4 | 45.31 (26.52) | 48.44 (26.89) | 3.13 (34.64) | 0.057 (low) |
+| Biconditional | 4 | 31.25 (25.40) | 57.81 (25.74) | 26.56 (26.13) | 0.386 (medium) |
 
-Descriptive only: with 3 items per connective, scores move in steps of 33.3 points, too coarse for per-connective significance tests.
+Descriptive only: with 4 items per connective, scores move in steps of 25.0 points, too coarse for per-connective significance tests.
+
+**Per level (descriptive), beside the totals:** correct answers M (SD) out of the items at each level, and the percentage.
+
+| Level | Items | Pre correct M (SD) | Post correct M (SD) | Pre % M (SD) | Post % M (SD) | Gain M (SD) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Level 2 | 15 | 7.34 (3.04) | 9.25 (3.05) | 48.96 (20.29) | 61.67 (20.32) | 12.71 (17.30) |
+| Level 3 | 5 | 1.13 (1.16) | 1.94 (1.08) | 22.50 (23.14) | 38.75 (21.52) | 16.25 (25.62) |
+| Total | 20 |  |  | 42.34 (18.96) | 55.94 (19.57) | 13.59 (16.91) |
+
+No significance tests per level: the levels are descriptive; the pre/post test above uses the total.
 
 ## 4.6 Reliability of the mastery test (KR-20)
 
 | Form | n | Items | KR-20 | Interpretation |
 | --- | --- | --- | --- | --- |
-| Pretest | 33 | 15 | 0.792 | acceptable |
-| Posttest | 32 | 15 | 0.773 | acceptable |
+| Pretest | 33 | 20 | 0.711 | acceptable |
+| Posttest | 32 | 20 | 0.737 | acceptable |
 
 KR-20 uses the population variance of total scores, so it equals Cronbach's alpha on the same 0/1 data. 0.70 acceptable, 0.80 good.
 
@@ -78,14 +88,14 @@ KR-20 uses the population variance of total scores, so it equals Cronbach's alph
 
 Ordered multiple choice, scored automatically: each answer is the rubric level (1-4) of the chosen option for its criterion; the existing rubric code totals the 12 levels (raw 12-48). There are no raters, so no inter-rater reliability.
 
-CTA% = (raw - 12) / 36 x 100 for raw totals 12-48. n = 30; mean 64.44%, SD 16.25, median 63.89.
+CTA% = (raw - 12) / 36 x 100 for raw totals 12-48. n = 30; mean 66.67%, SD 12.29, median 66.67.
 
 | Band | Range | f | % |
 | --- | --- | --- | --- |
 | High Transfer | 85-100 | 3 | 10.0 |
-| Moderate | 70-84 | 9 | 30.0 |
-| Partial | 55-69 | 10 | 33.3 |
-| Minimal | below 55 | 8 | 26.7 |
+| Moderate | 70-84 | 6 | 20.0 |
+| Partial | 55-69 | 17 | 56.7 |
+| Minimal | below 55 | 4 | 13.3 |
 
 Instrument review status of the scored attempts: author-reviewed 30; 0 attempt(s) incomplete.
 
@@ -93,34 +103,34 @@ Instrument review status of the scored attempts: author-reviewed 30; 0 attempt(s
 | --- | --- |
 | Items (k) | 12 |
 | Complete attempts (n) | 30 |
-| Cronbach's alpha | 0.788 (acceptable) |
+| Cronbach's alpha | 0.600 (below 0.70) |
 
 **CTA effort screening:** a response under 5 s is a rapid guess; a participant is flagged when CTA RTE < 0.90 or the same displayed position was chosen on all 12 questions. Flagged: 2.
 
 | Participant | CTA RTE | Reasons |
 | --- | --- | --- |
-| S-d2ea7eeeda24 | 1.00 | CTA: same displayed position on all 12 questions |
-| S-bda58bed0086 | 0.67 | CTA RTE < 0.90 |
+| S-4c0872024828 | 1.00 | CTA: same displayed position on all 12 questions |
+| S-06d11cbd6583 | 0.67 | CTA RTE < 0.90 |
 
 ### CTA excluding CTA-flagged participants (2 excluded)
 
-CTA% = (raw - 12) / 36 x 100 for raw totals 12-48. n = 28; mean 64.68%, SD 16.80, median 65.28.
+CTA% = (raw - 12) / 36 x 100 for raw totals 12-48. n = 28; mean 67.66%, SD 12.10, median 66.67.
 
 | Band | Range | f | % |
 | --- | --- | --- | --- |
 | High Transfer | 85-100 | 3 | 10.7 |
-| Moderate | 70-84 | 9 | 32.1 |
-| Partial | 55-69 | 8 | 28.6 |
-| Minimal | below 55 | 8 | 28.6 |
+| Moderate | 70-84 | 6 | 21.4 |
+| Partial | 55-69 | 16 | 57.1 |
+| Minimal | below 55 | 3 | 10.7 |
 
 ## 4.8 Mastery gain and critical thinking transfer (Objective 5)
 
 | Variable | W | p | Normal |
 | --- | --- | --- | --- |
-| Gain (points) | 0.904 | .011 | no |
-| CTA % | 0.978 | .770 | yes |
+| Gain (points) | 0.970 | .546 | yes |
+| CTA % | 0.975 | .669 | yes |
 
-**Spearman rho** = 0.138, p = .467, n = 30. Spearman is used because at least one variable is not normally distributed.
+**Pearson r** = 0.126, p = .508, n = 30.
 
 ## 4.9 ISO/IEC 25010 questionnaires
 
@@ -128,145 +138,145 @@ CTA% = (raw - 12) / 36 x 100 for raw totals 12-48. n = 28; mean 64.68%, SD 16.80
 
 | Dimension | Responses | Weighted mean | Verbal interpretation | Qualitative description |
 | --- | --- | --- | --- | --- |
-| Functional Suitability | 450 | 4.18 | Agree | Acceptable |
-| Usability | 450 | 4.17 | Agree | Acceptable |
+| Functional Suitability | 450 | 4.15 | Agree | Acceptable |
+| Usability | 450 | 4.15 | Agree | Acceptable |
 
 | Sub-characteristic | Responses | Weighted mean | Verbal interpretation | Qualitative description |
 | --- | --- | --- | --- | --- |
-| Functional completeness | 150 | 4.23 | Strongly Agree | Highly Acceptable |
-| Functional correctness | 150 | 4.24 | Strongly Agree | Highly Acceptable |
-| Functional appropriateness | 150 | 4.07 | Agree | Acceptable |
-| Learnability | 150 | 4.13 | Agree | Acceptable |
-| Operability | 150 | 4.15 | Agree | Acceptable |
-| User interface aesthetics | 150 | 4.23 | Strongly Agree | Highly Acceptable |
+| Functional completeness | 150 | 4.07 | Agree | Acceptable |
+| Functional correctness | 150 | 4.25 | Strongly Agree | Highly Acceptable |
+| Functional appropriateness | 150 | 4.13 | Agree | Acceptable |
+| Learnability | 150 | 4.12 | Agree | Acceptable |
+| Operability | 150 | 4.11 | Agree | Acceptable |
+| User interface aesthetics | 150 | 4.21 | Strongly Agree | Highly Acceptable |
 
 | Item | n | Weighted mean | Verbal interpretation | Qualitative description |
 | --- | --- | --- | --- | --- |
-| A1 | 30 | 4.40 | Strongly Agree | Highly Acceptable |
-| A2 | 30 | 4.20 | Agree | Acceptable |
-| A3 | 30 | 4.37 | Strongly Agree | Highly Acceptable |
-| A4 | 30 | 3.93 | Agree | Acceptable |
-| A5 | 30 | 4.23 | Strongly Agree | Highly Acceptable |
-| A6 | 30 | 4.40 | Strongly Agree | Highly Acceptable |
-| A7 | 30 | 4.23 | Strongly Agree | Highly Acceptable |
-| A8 | 30 | 4.20 | Agree | Acceptable |
-| A9 | 30 | 4.27 | Strongly Agree | Highly Acceptable |
-| A10 | 30 | 4.10 | Agree | Acceptable |
-| A11 | 30 | 3.57 | Agree | Acceptable |
-| A12 | 30 | 4.30 | Strongly Agree | Highly Acceptable |
-| A13 | 30 | 4.10 | Agree | Acceptable |
-| A14 | 30 | 4.10 | Agree | Acceptable |
-| A15 | 30 | 4.30 | Strongly Agree | Highly Acceptable |
-| A16 | 30 | 4.30 | Strongly Agree | Highly Acceptable |
-| A17 | 30 | 4.17 | Agree | Acceptable |
-| A18 | 30 | 3.57 | Agree | Acceptable |
-| A19 | 30 | 4.27 | Strongly Agree | Highly Acceptable |
-| A20 | 30 | 4.33 | Strongly Agree | Highly Acceptable |
-| A21 | 30 | 4.13 | Agree | Acceptable |
+| A1 | 30 | 4.17 | Agree | Acceptable |
+| A2 | 30 | 4.07 | Agree | Acceptable |
+| A3 | 30 | 4.00 | Agree | Acceptable |
+| A4 | 30 | 3.97 | Agree | Acceptable |
+| A5 | 30 | 4.17 | Agree | Acceptable |
+| A6 | 30 | 4.20 | Agree | Acceptable |
+| A7 | 30 | 4.20 | Agree | Acceptable |
+| A8 | 30 | 4.47 | Strongly Agree | Highly Acceptable |
+| A9 | 30 | 4.20 | Agree | Acceptable |
+| A10 | 30 | 4.17 | Agree | Acceptable |
+| A11 | 30 | 3.77 | Agree | Acceptable |
+| A12 | 30 | 4.27 | Strongly Agree | Highly Acceptable |
+| A13 | 30 | 4.30 | Strongly Agree | Highly Acceptable |
+| A14 | 30 | 4.20 | Agree | Acceptable |
+| A15 | 30 | 4.13 | Agree | Acceptable |
+| A16 | 30 | 4.13 | Agree | Acceptable |
+| A17 | 30 | 4.23 | Strongly Agree | Highly Acceptable |
+| A18 | 30 | 3.77 | Agree | Acceptable |
+| A19 | 30 | 4.40 | Strongly Agree | Highly Acceptable |
+| A20 | 30 | 4.07 | Agree | Acceptable |
+| A21 | 30 | 4.23 | Strongly Agree | Highly Acceptable |
 | A22 | 30 | 4.23 | Strongly Agree | Highly Acceptable |
-| A23 | 30 | 4.17 | Agree | Acceptable |
-| A24 | 30 | 4.37 | Strongly Agree | Highly Acceptable |
-| A25 | 30 | 3.87 | Agree | Acceptable |
-| A26 | 30 | 4.17 | Agree | Acceptable |
-| A27 | 30 | 4.30 | Strongly Agree | Highly Acceptable |
-| A28 | 30 | 4.27 | Strongly Agree | Highly Acceptable |
-| A29 | 30 | 4.23 | Strongly Agree | Highly Acceptable |
-| A30 | 30 | 4.20 | Agree | Acceptable |
+| A23 | 30 | 4.10 | Agree | Acceptable |
+| A24 | 30 | 4.13 | Agree | Acceptable |
+| A25 | 30 | 3.83 | Agree | Acceptable |
+| A26 | 30 | 4.40 | Strongly Agree | Highly Acceptable |
+| A27 | 30 | 4.43 | Strongly Agree | Highly Acceptable |
+| A28 | 30 | 4.00 | Agree | Acceptable |
+| A29 | 30 | 4.13 | Agree | Acceptable |
+| A30 | 30 | 4.10 | Agree | Acceptable |
 
 ### Expert respondents (n = 3)
 
 | Dimension | Responses | Weighted mean | Verbal interpretation | Qualitative description |
 | --- | --- | --- | --- | --- |
-| Functional Suitability | 45 | 4.09 | Agree | Acceptable |
-| Performance Efficiency | 30 | 4.07 | Agree | Acceptable |
-| Usability | 45 | 4.20 | Agree | Acceptable |
-| Security | 30 | 4.23 | Strongly Agree | Highly Acceptable |
-| AI Feature Quality | 30 | 4.20 | Agree | Acceptable |
+| Functional Suitability | 45 | 4.31 | Strongly Agree | Highly Acceptable |
+| Performance Efficiency | 30 | 4.20 | Agree | Acceptable |
+| Usability | 45 | 4.00 | Agree | Acceptable |
+| Security | 30 | 4.43 | Strongly Agree | Highly Acceptable |
+| AI Feature Quality | 30 | 4.30 | Strongly Agree | Highly Acceptable |
 
 | Sub-characteristic | Responses | Weighted mean | Verbal interpretation | Qualitative description |
 | --- | --- | --- | --- | --- |
-| Functional completeness | 15 | 4.13 | Agree | Acceptable |
+| Functional completeness | 15 | 4.27 | Strongly Agree | Highly Acceptable |
 | Functional correctness | 15 | 4.27 | Strongly Agree | Highly Acceptable |
-| Functional appropriateness | 15 | 3.87 | Agree | Acceptable |
-| Time behaviour | 15 | 4.27 | Strongly Agree | Highly Acceptable |
-| Resource utilization | 15 | 3.87 | Agree | Acceptable |
+| Functional appropriateness | 15 | 4.40 | Strongly Agree | Highly Acceptable |
+| Time behaviour | 15 | 4.13 | Agree | Acceptable |
+| Resource utilization | 15 | 4.27 | Strongly Agree | Highly Acceptable |
 | Learnability | 15 | 4.20 | Agree | Acceptable |
-| Operability | 15 | 4.27 | Strongly Agree | Highly Acceptable |
-| User interface aesthetics | 15 | 4.13 | Agree | Acceptable |
-| Confidentiality | 15 | 4.53 | Strongly Agree | Highly Acceptable |
-| Integrity | 15 | 3.93 | Agree | Acceptable |
-| AI feedback accuracy | 15 | 4.20 | Agree | Acceptable |
-| AI exercise correctness and variety | 15 | 4.20 | Agree | Acceptable |
+| Operability | 15 | 3.87 | Agree | Acceptable |
+| User interface aesthetics | 15 | 3.93 | Agree | Acceptable |
+| Confidentiality | 15 | 4.67 | Strongly Agree | Highly Acceptable |
+| Integrity | 15 | 4.20 | Agree | Acceptable |
+| AI feedback accuracy | 15 | 4.27 | Strongly Agree | Highly Acceptable |
+| AI exercise correctness and variety | 15 | 4.33 | Strongly Agree | Highly Acceptable |
 
 | Item | n | Weighted mean | Verbal interpretation | Qualitative description |
 | --- | --- | --- | --- | --- |
 | B1 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
-| B2 | 3 | 3.67 | Agree | Acceptable |
+| B2 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
 | B3 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
 | B4 | 3 | 3.67 | Agree | Acceptable |
 | B5 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B6 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B7 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B8 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B9 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B6 | 3 | 4.00 | Agree | Acceptable |
+| B7 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B8 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B9 | 3 | 4.00 | Agree | Acceptable |
 | B10 | 3 | 4.00 | Agree | Acceptable |
-| B11 | 3 | 3.33 | Moderately Agree | Moderately Acceptable |
-| B12 | 3 | 4.00 | Agree | Acceptable |
-| B13 | 3 | 3.33 | Moderately Agree | Moderately Acceptable |
-| B14 | 3 | 3.67 | Agree | Acceptable |
-| B15 | 3 | 5.00 | Strongly Agree | Highly Acceptable |
+| B11 | 3 | 3.67 | Agree | Acceptable |
+| B12 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B13 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B14 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B15 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
 | B16 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
-| B17 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B17 | 3 | 4.00 | Agree | Acceptable |
 | B18 | 3 | 3.67 | Agree | Acceptable |
 | B19 | 3 | 4.00 | Agree | Acceptable |
-| B20 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
-| B21 | 3 | 4.00 | Agree | Acceptable |
-| B22 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B23 | 3 | 3.67 | Agree | Acceptable |
+| B20 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B21 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B22 | 3 | 4.00 | Agree | Acceptable |
+| B23 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
 | B24 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B25 | 3 | 3.00 | Moderately Agree | Moderately Acceptable |
-| B26 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B27 | 3 | 3.67 | Agree | Acceptable |
-| B28 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
-| B29 | 3 | 3.67 | Agree | Acceptable |
-| B30 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
-| B31 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
-| B32 | 3 | 4.00 | Agree | Acceptable |
-| B33 | 3 | 4.00 | Agree | Acceptable |
-| B34 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B25 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B26 | 3 | 3.67 | Agree | Acceptable |
+| B27 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B28 | 3 | 4.00 | Agree | Acceptable |
+| B29 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B30 | 3 | 4.00 | Agree | Acceptable |
+| B31 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B32 | 3 | 3.33 | Moderately Agree | Moderately Acceptable |
+| B33 | 3 | 3.67 | Agree | Acceptable |
+| B34 | 3 | 4.00 | Agree | Acceptable |
 | B35 | 3 | 4.00 | Agree | Acceptable |
 | B36 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B37 | 3 | 3.67 | Agree | Acceptable |
+| B37 | 3 | 4.00 | Agree | Acceptable |
 | B38 | 3 | 4.00 | Agree | Acceptable |
-| B39 | 3 | 3.67 | Agree | Acceptable |
-| B40 | 3 | 5.00 | Strongly Agree | Highly Acceptable |
-| B41 | 3 | 5.00 | Strongly Agree | Highly Acceptable |
+| B39 | 3 | 3.00 | Moderately Agree | Moderately Acceptable |
+| B40 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B41 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
 | B42 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
-| B43 | 3 | 4.00 | Agree | Acceptable |
-| B44 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B45 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B43 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B44 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B45 | 3 | 5.00 | Strongly Agree | Highly Acceptable |
 | B46 | 3 | 3.67 | Agree | Acceptable |
-| B47 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
-| B48 | 3 | 3.67 | Agree | Acceptable |
-| B49 | 3 | 3.67 | Agree | Acceptable |
+| B47 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B48 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B49 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
 | B50 | 3 | 4.00 | Agree | Acceptable |
-| B51 | 3 | 4.00 | Agree | Acceptable |
-| B52 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B53 | 3 | 3.67 | Agree | Acceptable |
-| B54 | 3 | 4.00 | Agree | Acceptable |
-| B55 | 3 | 5.00 | Strongly Agree | Highly Acceptable |
-| B56 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
-| B57 | 3 | 4.00 | Agree | Acceptable |
-| B58 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
-| B59 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B51 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B52 | 3 | 4.00 | Agree | Acceptable |
+| B53 | 3 | 4.00 | Agree | Acceptable |
+| B54 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B55 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B56 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B57 | 3 | 4.33 | Strongly Agree | Highly Acceptable |
+| B58 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
+| B59 | 3 | 4.67 | Strongly Agree | Highly Acceptable |
 | B60 | 3 | 3.67 | Agree | Acceptable |
 
 ### Reliability (student questionnaire, study sample, Cronbach's alpha per dimension)
 
 | Questionnaire | Dimension | Items | Complete responses | Alpha | Interpretation |
 | --- | --- | --- | --- | --- | --- |
-| Student | Functional Suitability | 15 | 30 | 0.656 | below 0.70 |
-| Student | Usability | 15 | 30 | 0.705 | acceptable |
+| Student | Functional Suitability | 15 | 30 | 0.769 | acceptable |
+| Student | Usability | 15 | 30 | 0.861 | good |
 
 Alpha uses the student respondents' complete responses (listwise). 0.70 acceptable, 0.80 good. The expert questionnaire (three IT experts) is reported with weighted means only.
 
@@ -278,77 +288,77 @@ One rater (the thesis adviser): no kappa. Each criterion and the overall AOQS mu
 
 | Criterion | Ratings | Mean | Interpretation (Table 3-9) | Reaches 4.00 |
 | --- | --- | --- | --- | --- |
-| Clarity | 60 | 4.25 | Strongly Agree (Highly Acceptable) | yes |
-| Accuracy | 60 | 4.38 | Strongly Agree (Highly Acceptable) | yes |
-| Relevance | 60 | 4.43 | Strongly Agree (Highly Acceptable) | yes |
-| Variety | 30 | 3.90 | Agree (Acceptable) | no |
-| **AOQS** | 210 | 4.29 | Strongly Agree (Highly Acceptable) | yes |
+| Clarity | 60 | 4.30 | Strongly Agree (Highly Acceptable) | yes |
+| Accuracy | 60 | 4.42 | Strongly Agree (Highly Acceptable) | yes |
+| Relevance | 60 | 4.55 | Strongly Agree (Highly Acceptable) | yes |
+| Variety | 30 | 3.93 | Agree (Acceptable) | no |
+| **AOQS** | 210 | 4.35 | Strongly Agree (Highly Acceptable) | yes |
 
 **Not accepted.** Below 4.00: variety.
 
 | Fallback explanations (comparison) | Ratings | Mean |
 | --- | --- | --- |
-| Clarity | 10 | 4.00 |
-| Accuracy | 10 | 4.30 |
-| Relevance | 10 | 4.20 |
+| Clarity | 10 | 4.10 |
+| Accuracy | 10 | 4.10 |
+| Relevance | 10 | 4.70 |
 
 ### Round: audit (30 AI outputs)
 
 | Criterion | Ratings | Mean | Interpretation (Table 3-9) | Reaches 4.00 |
 | --- | --- | --- | --- | --- |
-| Clarity | 30 | 4.57 | Strongly Agree (Highly Acceptable) | yes |
-| Accuracy | 30 | 4.57 | Strongly Agree (Highly Acceptable) | yes |
-| Relevance | 30 | 4.50 | Strongly Agree (Highly Acceptable) | yes |
-| Variety | 10 | 4.30 | Strongly Agree (Highly Acceptable) | yes |
-| **AOQS** | 100 | 4.52 | Strongly Agree (Highly Acceptable) | yes |
+| Clarity | 30 | 4.17 | Agree (Acceptable) | yes |
+| Accuracy | 30 | 4.53 | Strongly Agree (Highly Acceptable) | yes |
+| Relevance | 30 | 4.47 | Strongly Agree (Highly Acceptable) | yes |
+| Variety | 10 | 4.20 | Agree (Acceptable) | yes |
+| **AOQS** | 100 | 4.37 | Strongly Agree (Highly Acceptable) | yes |
 
 **Accepted.**
 
 ## 4.11 Diagnostic error log and practice
 
-Total recorded misconception occurrences: 945.
+Total recorded misconception occurrences: 932.
 
 | Misconception | Connective | f | % |
 | --- | --- | --- | --- |
-| `NEG_TRUE_NOT_INVERTED` | negation | 73 | 7.7 |
-| `NEG_FALSE_NOT_INVERTED` | negation | 81 | 8.6 |
-| `AND_ALL_TRUE_REJECTED` | conjunction | 61 | 6.5 |
-| `AND_FALSE_OPERAND_ACCEPTED` | conjunction | 63 | 6.7 |
-| `OR_TRUE_OPERAND_REJECTED` | disjunction | 61 | 6.5 |
-| `OR_ALL_FALSE_ACCEPTED` | disjunction | 63 | 6.7 |
-| `IMP_TRUE_CASE_REJECTED` | implication | 138 | 14.6 |
-| `IMP_COUNTEREXAMPLE_ACCEPTED` | implication | 136 | 14.4 |
-| `IFF_MATCH_REJECTED` | biconditional | 136 | 14.4 |
-| `IFF_MISMATCH_ACCEPTED` | biconditional | 133 | 14.1 |
+| `NEG_TRUE_NOT_INVERTED` | negation | 67 | 7.2 |
+| `NEG_FALSE_NOT_INVERTED` | negation | 54 | 5.8 |
+| `AND_ALL_TRUE_REJECTED` | conjunction | 58 | 6.2 |
+| `AND_FALSE_OPERAND_ACCEPTED` | conjunction | 63 | 6.8 |
+| `OR_TRUE_OPERAND_REJECTED` | disjunction | 68 | 7.3 |
+| `OR_ALL_FALSE_ACCEPTED` | disjunction | 66 | 7.1 |
+| `IMP_TRUE_CASE_REJECTED` | implication | 135 | 14.5 |
+| `IMP_COUNTEREXAMPLE_ACCEPTED` | implication | 136 | 14.6 |
+| `IFF_MATCH_REJECTED` | biconditional | 148 | 15.9 |
+| `IFF_MISMATCH_ACCEPTED` | biconditional | 137 | 14.7 |
 
 | Connective | f | % |
 | --- | --- | --- |
-| Negation | 154 | 16.3 |
-| Conjunction | 124 | 13.1 |
-| Disjunction | 124 | 13.1 |
-| Implication | 274 | 29.0 |
-| Biconditional | 269 | 28.5 |
+| Negation | 121 | 13.0 |
+| Conjunction | 121 | 13.0 |
+| Disjunction | 134 | 14.4 |
+| Implication | 271 | 29.1 |
+| Biconditional | 285 | 30.6 |
 
 | Per participant | n | Mean | SD | Median | Min | Max |
 | --- | --- | --- | --- | --- | --- | --- |
-| Time on task (minutes, reconstructed sessions) | 33 | 164.34 | 14.43 | 165.20 | 132.00 | 188.70 |
-| Practice items attempted | 33 | 73.76 | 19.46 | 72.00 | 46.00 | 113.00 |
-| Distinct practice exercises | 33 | 50.58 | 14.44 | 47.00 | 30.00 | 85.00 |
+| Time on task (minutes, reconstructed sessions) | 33 | 164.10 | 13.76 | 163.10 | 138.00 | 186.80 |
+| Practice items attempted | 33 | 77.64 | 19.92 | 77.00 | 45.00 | 110.00 |
+| Distinct practice exercises | 33 | 53.06 | 15.48 | 49.00 | 28.00 | 81.00 |
 
 Remediation episodes (remediation-v2):
 
 | Misconception | Opened | Resolved | Needs support | Resolution rate | Median attempts to resolve |
 | --- | --- | --- | --- | --- | --- |
-| `NEG_TRUE_NOT_INVERTED` | 8 | 7 | 1 | 87.5% | 6.0 |
-| `NEG_FALSE_NOT_INVERTED` | 10 | 5 | 4 | 50.0% | 4.0 |
-| `AND_ALL_TRUE_REJECTED` | 2 | 1 | 0 | 50.0% | 4.0 |
-| `AND_FALSE_OPERAND_ACCEPTED` | 5 | 4 | 1 | 80.0% | 5.5 |
-| `OR_TRUE_OPERAND_REJECTED` | 3 | 2 | 0 | 66.7% | 5.5 |
-| `OR_ALL_FALSE_ACCEPTED` | 4 | 3 | 1 | 75.0% | 6.0 |
-| `IMP_TRUE_CASE_REJECTED` | 20 | 17 | 2 | 85.0% | 6.0 |
-| `IMP_COUNTEREXAMPLE_ACCEPTED` | 17 | 10 | 2 | 58.8% | 3.0 |
-| `IFF_MATCH_REJECTED` | 11 | 10 | 0 | 90.9% | 5.0 |
-| `IFF_MISMATCH_ACCEPTED` | 9 | 7 | 1 | 77.8% | 7.0 |
+| `NEG_TRUE_NOT_INVERTED` | 4 | 2 | 1 | 50.0% | 7.0 |
+| `NEG_FALSE_NOT_INVERTED` | 2 | 0 | 1 | 0.0% | n/a |
+| `AND_ALL_TRUE_REJECTED` | 1 | 0 | 1 | 0.0% | n/a |
+| `AND_FALSE_OPERAND_ACCEPTED` | 5 | 2 | 1 | 40.0% | 7.5 |
+| `OR_TRUE_OPERAND_REJECTED` | 3 | 1 | 0 | 33.3% | 8.0 |
+| `OR_ALL_FALSE_ACCEPTED` | 3 | 3 | 0 | 100.0% | 5.0 |
+| `IMP_TRUE_CASE_REJECTED` | 21 | 18 | 1 | 85.7% | 6.0 |
+| `IMP_COUNTEREXAMPLE_ACCEPTED` | 18 | 11 | 3 | 61.1% | 7.0 |
+| `IFF_MATCH_REJECTED` | 17 | 11 | 4 | 64.7% | 6.0 |
+| `IFF_MISMATCH_ACCEPTED` | 13 | 9 | 2 | 69.2% | 6.0 |
 
 ## 4.12 Test-taking effort and answer patterns
 
@@ -362,9 +372,9 @@ Response Time Effort (Wise & Kong, 2005): a response is a rapid guess when its a
 
 | Participant | Pre-test RTE | Post-test RTE | Reasons |
 | --- | --- | --- | --- |
-| S-b9d820923b74 | 1.00 | 0.67 | posttest RTE < 0.90 |
-| S-c25fe4b0bc2e | 1.00 | 0.67 | posttest RTE < 0.90 |
-| S-febdded9fabd | 1.00 | 1.00 | posttest all answers the same |
+| S-66d2d3437338 | 1.00 | 0.75 | posttest RTE < 0.90 |
+| S-7cdcf576da5d | 1.00 | 1.00 | posttest all answers the same |
+| S-d53e254d807f | 1.00 | 0.75 | posttest RTE < 0.90 |
 
 ### Pre/post results excluding flagged participants (3 excluded; 29 paired)
 
@@ -374,47 +384,57 @@ The same analyses as 4.2-4.6 and 4.8, without the flagged participants. Compare 
 
 | Variable | n | W | p | Normal (p >= .05) |
 | --- | --- | --- | --- | --- |
-| Pre-test % | 29 | 0.963 | .382 | yes |
-| Post-test % | 29 | 0.958 | .289 | yes |
-| Gain (post - pre) | 29 | 0.892 | .006 | no |
+| Pre-test % | 29 | 0.952 | .202 | yes |
+| Post-test % | 29 | 0.983 | .897 | yes |
+| Gain (post - pre) | 29 | 0.944 | .128 | yes |
 
 #### 4.3x Pre-test and post-test (excluding flagged participants)
 
 | Measure | n | Mean % | SD | Median |
 | --- | --- | --- | --- | --- |
-| Pre-test | 29 | 50.34 | 24.01 | 53.33 |
-| Post-test | 29 | 67.13 | 21.15 | 66.67 |
-| Gain (points) | 29 | 16.78 | 13.64 | 20.00 |
+| Pre-test | 29 | 43.62 | 18.17 | 45.00 |
+| Post-test | 29 | 56.38 | 18.89 | 55.00 |
+| Gain (points) | 29 | 12.76 | 16.51 | 10.00 |
 
-**Test:** Wilcoxon signed-rank, chosen because the gains were not normally distributed. T = 20.5 (T+ = 385.5, T- = 20.5), z = 4.153, p < .001, r = 0.90.
+**Test:** paired t-test, chosen because the gains were normally distributed. t(28) = 4.162, p < .001, d = 0.77 (medium).
 
-Mean gain 16.78 points, 95% CI [11.59, 21.97].
+Mean gain 12.76 points, 95% CI [6.48, 19.04].
 
 #### 4.4x Normalized gain (Hake) (excluding flagged participants)
 
 | Measure | g | Level |
 | --- | --- | --- |
-| Class-average g (from mean pre % and mean post %) | 0.338 | medium |
-| Mean of individual g (n = 28; 1 excluded with pre = 100%) | 0.326 | medium |
+| Class-average g (from mean pre % and mean post %) | 0.226 | low |
+| Mean of individual g (n = 29; 0 excluded with pre = 100%) | 0.190 | low |
 
-#### 4.5x Mastery gain per connective (3 items each; descriptive) (excluding flagged participants)
+#### 4.5x Mastery gain per connective (4 items each; descriptive) (excluding flagged participants)
 
 | Connective | Items | Pre % M (SD) | Post % M (SD) | Gain M (SD) | Hake g |
 | --- | --- | --- | --- | --- | --- |
-| Negation | 3 | 62.07 (34.18) | 62.07 (33.00) | 0.00 (43.64) | 0.000 (low) |
-| Conjunction | 3 | 49.43 (31.65) | 73.56 (25.79) | 24.14 (33.21) | 0.477 (medium) |
-| Disjunction | 3 | 52.87 (30.23) | 73.56 (28.70) | 20.69 (33.82) | 0.439 (medium) |
-| Implication | 3 | 48.28 (35.17) | 56.32 (36.84) | 8.05 (43.33) | 0.156 (low) |
-| Biconditional | 3 | 39.08 (32.21) | 70.11 (33.74) | 31.03 (30.77) | 0.509 (medium) |
+| Negation | 4 | 50.86 (27.13) | 58.62 (26.11) | 7.76 (31.41) | 0.158 (low) |
+| Conjunction | 4 | 42.24 (28.43) | 52.59 (24.41) | 10.34 (31.71) | 0.179 (low) |
+| Disjunction | 4 | 44.83 (28.64) | 62.07 (26.41) | 17.24 (29.20) | 0.313 (medium) |
+| Implication | 4 | 46.55 (25.64) | 47.41 (27.01) | 0.86 (33.73) | 0.016 (low) |
+| Biconditional | 4 | 33.62 (25.25) | 61.21 (23.70) | 27.59 (27.01) | 0.416 (medium) |
 
-Descriptive only: with 3 items per connective, scores move in steps of 33.3 points, too coarse for per-connective significance tests.
+Descriptive only: with 4 items per connective, scores move in steps of 25.0 points, too coarse for per-connective significance tests.
+
+**Per level (descriptive), beside the totals:** correct answers M (SD) out of the items at each level, and the percentage.
+
+| Level | Items | Pre correct M (SD) | Post correct M (SD) | Pre % M (SD) | Post % M (SD) | Gain M (SD) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Level 2 | 15 | 7.59 (2.87) | 9.31 (2.97) | 50.57 (19.15) | 62.07 (19.77) | 11.49 (16.89) |
+| Level 3 | 5 | 1.14 (1.19) | 1.97 (1.05) | 22.76 (23.74) | 39.31 (21.03) | 16.55 (25.67) |
+| Total | 20 |  |  | 43.62 (18.17) | 56.38 (18.89) | 12.76 (16.51) |
+
+No significance tests per level: the levels are descriptive; the pre/post test above uses the total.
 
 #### 4.6x Reliability of the mastery test (KR-20) (excluding flagged participants)
 
 | Form | n | Items | KR-20 | Interpretation |
 | --- | --- | --- | --- | --- |
-| Pretest | 30 | 15 | 0.774 | acceptable |
-| Posttest | 29 | 15 | 0.732 | acceptable |
+| Pretest | 30 | 20 | 0.679 | below 0.70 |
+| Posttest | 29 | 20 | 0.720 | acceptable |
 
 KR-20 uses the population variance of total scores, so it equals Cronbach's alpha on the same 0/1 data. 0.70 acceptable, 0.80 good.
 
@@ -422,10 +442,10 @@ KR-20 uses the population variance of total scores, so it equals Cronbach's alph
 
 | Variable | W | p | Normal |
 | --- | --- | --- | --- |
-| Gain (points) | 0.910 | .031 | no |
-| CTA % | 0.974 | .743 | yes |
+| Gain (points) | 0.953 | .294 | yes |
+| CTA % | 0.964 | .509 | yes |
 
-**Spearman rho** = 0.110, p = .600, n = 25. Spearman is used because at least one variable is not normally distributed.
+**Pearson r** = 0.316, p = .123, n = 25.
 
 ## Method notes
 

@@ -58,6 +58,13 @@ See [deployment audit and Render/Vercel instructions](../docs/deployment.md) for
 
 See [test-mode.md](../docs/test-mode.md) for migration 005, explicit fixed-set creation, the separate test API and UI, and administration defaults. Test answers use separate tables and never invoke the practice assessment service or AI provider.
 
+The current forms are `pretest-v4` / `posttest-v4`, with 20 items each: 15 Level 2 and 5 Level 3 (author decision 2026-11-25; [test-sets-v4.md](../docs/test-sets-v4.md)). To publish them on a database that has v3, do it on local `thesis_dev` first, and ask before writing to Render:
+
+1. `node --env-file=.env scripts/publish-test-sets-v4.js` is a dry run (READ ONLY). Check that each form has 10 true answers and that no practice item is newly excluded.
+2. `node --env-file=.env scripts/publish-test-sets-v4.js --write --allow-v3-sessions` creates the v4 sets and retires v3. Pass `--allow-v3-sessions` only after confirming that existing v3 sessions are not participant data.
+
+Production gets the sets through the content copy.
+
 ## Participant accounts (pre-created)
 
 Students do not register. The researchers pre-create the participant accounts (author decision 2026-11-25). The system sends no email (no verification, password reset or notifications), so the addresses are only sign-in names.

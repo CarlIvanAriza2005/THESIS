@@ -4,6 +4,7 @@ import { attemptEvidence } from '../domain/rule-engine/remediation-episodes.js';
 import { episodeMetrics, summarizeEpisodes } from './remediation-metrics.js';
 import { SESSION_GAP_MINUTES, reconstructSessions, sessionColumns, summarizeSessions } from './sessions.js';
 import { parseFormula } from '../domain/logic/formula-parser.js';
+import { classifyDifficulty } from '../domain/rule-engine/difficulty-classifier.js';
 
 const PREFIX_CONNECTIVE = { NEG: 'negation', AND: 'conjunction', OR: 'disjunction', IMP: 'implication', IFF: 'biconditional' };
 import { REMEDIATION_EPISODE_VERSION, REMEDIATION_PROFILE_VERSION, MASTERY_RULE_VERSION, REMEDIATION_RESOLVE_STREAK,
@@ -75,13 +76,15 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
       const distinctExercises = (await client.query(
         'SELECT count(DISTINCT exercise_id)::int AS n FROM attempts WHERE student_id = $1 AND adaptive_result IS NOT NULL', [id])).rows[0].n;
       // Item-level test results (no formulas or answers): connective is the item's root connective;
-      // steps is its number of intermediate steps (operations below the root), for the RTE threshold.
+      // level is its difficulty level (2 or 3 on the v4 forms); steps is its number of intermediate
+      // steps (operations below the root), for the RTE threshold.
       for (const r of (await client.query(`SELECT s.kind, s.test_set_id AS "testSetId", r.position, e.formula,
           (r.diagnostic->>'isCorrect')::boolean AS correct
         FROM test_sessions s JOIN test_responses r ON r.session_id = s.id JOIN exercises e ON e.id = r.exercise_id
         WHERE s.student_id = $1 AND s.submitted_at IS NOT NULL ORDER BY s.kind, s.test_set_id, r.position`, [id])).rows) {
         testItems.push({ pseudonym: p, kind: r.kind, testSetId: r.testSetId, position: r.position + 1,
-          connective: parseFormula(r.formula).type, steps: operationCount(parseFormula(r.formula)) - 1, isCorrect: r.correct === true });
+          connective: parseFormula(r.formula).type, level: classifyDifficulty(parseFormula(r.formula)).level,
+          steps: operationCount(parseFormula(r.formula)) - 1, isCorrect: r.correct === true });
       }
       // Per-question timing (optional, browser-recorded; position 1-based like testItems).
       if (hasTimingTable) for (const t of (await client.query(`SELECT s.kind, s.test_set_id AS "testSetId", t.position, t.active_ms AS "activeMs",

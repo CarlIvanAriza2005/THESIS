@@ -201,6 +201,8 @@ test('timing rows, answer-pattern flags and item step counts are exported; answe
     assert.deepEqual(data.testFlags.filter(t => t.pseudonym === p), [{ pseudonym: p, kind: 'pretest', testSetId: 'export-pre', items: 3, allSame: true, alternating: false }]);
     // (p→q)→p has two operations: one intermediate step, so a 4 s RTE threshold.
     assert.ok(data.testItems.filter(t => t.pseudonym === p).every(t => t.steps === 1));
+    // Its difficulty level (2: two variables) is exported for the per-level results (v4: Level 2 /15, Level 3 /5).
+    assert.ok(data.testItems.filter(t => t.pseudonym === p).every(t => t.level === 2));
     const text = JSON.stringify({ students: data.students, timings: data.timings, testFlags: data.testFlags, testItems: data.testItems });
     for (const leaked of [student, session, 'timed-one@example.test', 'finalValue']) assert.equal(text.toLowerCase().includes(leaked.toLowerCase()), false, leaked);
   } finally {

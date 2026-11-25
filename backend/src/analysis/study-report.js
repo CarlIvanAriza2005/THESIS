@@ -21,8 +21,8 @@ function testLine(c) {
 
 // Pre/post results (4.2-4.6) for one group of participants; h(number, title) gives the heading.
 const mainHeading = (number, title) => `## ${number} ${title}`;
-function renderPrePost(out, { pp, perConnective, reliability }, h) {
-  const r = { perConnective, reliability };
+function renderPrePost(out, { pp, perConnective, perLevel = [], reliability }, h) {
+  const r = { perConnective, perLevel, reliability };
   if (pp) {
     out.push(h('4.2', 'Normality (Shapiro-Wilk)'), '', ...table(['Variable', 'n', 'W', 'p', 'Normal (p >= .05)'],
       [['Pre-test %', pp.normality.pre], ['Post-test %', pp.normality.post], ['Gain (post - pre)', pp.normality.gain]]
@@ -38,6 +38,14 @@ function renderPrePost(out, { pp, perConnective, reliability }, h) {
     out.push(h('4.5', `Mastery gain per connective (${k} items each; descriptive)`), '', ...table(['Connective', 'Items', 'Pre % M (SD)', 'Post % M (SD)', 'Gain M (SD)', 'Hake g'],
       r.perConnective.map(c => [cap(c.connective), c.items, desc(c.pre), desc(c.post), desc(c.gain), `${f(c.hake.classAverage, 3)} (${c.hake.classAverageLabel ?? 'n/a'})`])));
     out.push(`Descriptive only: with ${k} items per connective, scores move in steps of ${f(100 / k, 1)} points, too coarse for per-connective significance tests.`, '');
+    if (r.perLevel.length) {
+      const total = r.perLevel.reduce((s, l) => s + l.items, 0);
+      out.push(`**Per level (descriptive), beside the totals:** correct answers M (SD) out of the items at each level, and the percentage.`, '',
+        ...table(['Level', 'Items', 'Pre correct M (SD)', 'Post correct M (SD)', 'Pre % M (SD)', 'Post % M (SD)', 'Gain M (SD)'], [
+          ...r.perLevel.map(l => [`Level ${l.level}`, l.items, desc(l.preCorrect), desc(l.postCorrect), desc(l.pre), desc(l.post), desc(l.gain)]),
+          ['Total', total, '', '', desc(pp.pre), desc(pp.post), desc(pp.gain)]]),
+        'No significance tests per level: the levels are descriptive; the pre/post test above uses the total.', '');
+    }
   } else out.push(h('4.2 - 4.5', 'Pre-test and post-test'), '', 'No participant has both test forms.', '');
 
   out.push(h('4.6', 'Reliability of the mastery test (KR-20)'), '', ...table(['Form', 'n', 'Items', 'KR-20', 'Interpretation'],
@@ -69,7 +77,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
   if (s.missing.length) out.push('**Attrition** (participants missing an instrument):', '', ...table(['Participant', 'Missing'], s.missing.map(m => [m.pseudonym, m.missing.join(', ')])));
   else out.push('No participant is missing an instrument.', '');
 
-  renderPrePost(out, { pp: r.prePost, perConnective: r.perConnective, reliability: r.reliability }, mainHeading);
+  renderPrePost(out, { pp: r.prePost, perConnective: r.perConnective, perLevel: r.perLevel, reliability: r.reliability }, mainHeading);
 
   // 4.7 CTA (ordered multiple choice, scored automatically), all participants and without CTA-flagged.
   const c = r.cta;
@@ -141,7 +149,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
     out.push(`### Pre/post results excluding flagged participants (${x.flagged} excluded; ${x.paired} paired)`, '',
       'The same analyses as 4.2-4.6 and 4.8, without the flagged participants. Compare with the results for all participants above.', '');
     const sub = (number, title) => `#### ${number}x ${title} (excluding flagged participants)`;
-    renderPrePost(out, { pp: x.prePost, perConnective: x.perConnective, reliability: x.reliability }, sub);
+    renderPrePost(out, { pp: x.prePost, perConnective: x.perConnective, perLevel: x.perLevel, reliability: x.reliability }, sub);
     renderObjective5(out, x.objective5, sub);
   };
 

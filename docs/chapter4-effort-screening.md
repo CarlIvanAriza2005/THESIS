@@ -23,6 +23,10 @@ Implementation: `backend/src/analysis/effort.js`. Known-answer tests: `backend/t
 
 Normality, pre/post test (paired t or Wilcoxon), mean gain with 95% CI, Hake's g, per-connective descriptives, KR-20 per form, and Objective 5 (gain vs CTA): once for all participants (4.2-4.6, 4.8) and once without flagged participants (4.12). The synthetic demo (`docs/analysis-demo/`) includes two rapid-guessers and one all-same pattern.
 
+## The 20-item v4 forms (author decision 2026-11-25)
+
+The thresholds come from each item's `steps` column, so the five Level 3 items at positions 16–20 are covered without any change. ¬((p∧q)∨r) has 2 steps, so its threshold is 5 s; the other four have 1 step each, so theirs is 4 s. KR-20 is computed over all 20 items. The `level` column adds per-level results (Level 2 /15, Level 3 /5), which are descriptive and reported beside the totals.
+
 ## CTA effort screening (author decision 2026-11-25)
 
 The CTA, which is now ordered multiple choice, is screened separately:
