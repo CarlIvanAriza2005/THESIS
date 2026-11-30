@@ -37,4 +37,4 @@ API references: [GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5
 
 Feedback prompt v4 supplies three varied style examples. OpenAI feedback is limited server-side to 35 whitespace-delimited tokens (standalone symbols count; hyphenated words count as one). Overlong feedback uses the same single retry as invalid JSON, within the original 4500 ms total deadline. Exhaustion or timeout reaches the existing application-supplied reviewed-feedback fallback. The mock remains unchanged.
 
-The adviser's AI Output Quality rating sample (30 logged explanations) is built with `scripts/build-ai-rating-sample.js`; see `docs/ai-output-rating.md`.
+The AI feedback explanations are evaluated only through the ISO/IEC 25010 questionnaires. The separate AI Output Quality rating, and its sample and scripts, were dropped on 2026-11-30 (author decision, adviser-approved; see `backend/decisions-and-tasks.md`).

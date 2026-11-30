@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ApplicationError } from '../application/errors.js';
+import { convertedScore } from '../domain/test-score.js';
 
 export function createTestRepository(pool) {
   async function transaction(work) {
@@ -25,11 +26,15 @@ export function createTestRepository(pool) {
         return deliver();
       });
     },
-    // With a student: the post-test stays hidden until that student has submitted a pre-test.
+    // With a student: the post-test stays hidden until that student has submitted a pre-test, and
+    // once a pre-test is submitted no other pre-test set is offered (author decision 2026-11-29: the
+    // pre-test is taken once, before the intervention; a newer version is never taken afterwards).
     async list(studentId) {
       const rows = (await pool.query('SELECT id, kind, jsonb_array_length(items) AS count FROM test_sets WHERE retired_at IS NULL ORDER BY id')).rows;
-      if (studentId === undefined || await this.pretestSubmitted(studentId)) return rows;
-      return rows.filter(row => row.kind !== 'posttest');
+      if (studentId === undefined) return rows;
+      if (!(await this.pretestSubmitted(studentId))) return rows.filter(row => row.kind !== 'posttest');
+      const mine = new Set((await pool.query('SELECT test_set_id FROM test_sessions WHERE student_id=$1',[studentId])).rows.map(r => r.test_set_id));
+      return rows.filter(row => row.kind !== 'pretest' || mine.has(row.id));
     },
     async pretestSubmitted(studentId, client = pool) {
       return (await client.query("SELECT 1 FROM test_sessions WHERE student_id=$1 AND kind='pretest' AND submitted_at IS NOT NULL LIMIT 1",[studentId])).rows.length > 0;
@@ -45,6 +50,8 @@ export function createTestRepository(pool) {
         violations: (r.diagnostic?.violations ?? []).map(v => v.violationIdentifier) }));
     },
     async submittedKinds(studentId) { return (await pool.query('SELECT DISTINCT kind FROM test_sessions WHERE student_id=$1 AND submitted_at IS NOT NULL',[studentId])).rows.map(r=>r.kind); },
+    // The student's submitted post-test session, which the CTA tasks hang off (/cta/:posttestId).
+    async submittedPosttestId(studentId) { return (await pool.query("SELECT id FROM test_sessions WHERE student_id=$1 AND kind='posttest' AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1",[studentId])).rows[0]?.id ?? null; },
     async active(studentId) { return (await pool.query('SELECT id FROM test_sessions WHERE student_id=$1 AND submitted_at IS NULL',[studentId])).rows[0]?.id ?? null; },
     async start(testSetId,studentId) {
       return transaction(async client => {
@@ -58,12 +65,30 @@ export function createTestRepository(pool) {
         const set = (await client.query('SELECT * FROM test_sets WHERE id=$1',[testSetId])).rows[0];
         // A retired set stays resumable for sessions already started (above), but no new session may begin.
         if(!set || set.retired_at) throw notFound();
+        // One pre-test per student (author decision 2026-11-29): after submitting a pre-test on any set,
+        // no other pre-test set may begin; the earlier pre-test stays the student's pre-test.
+        if(set.kind==='pretest' && await this.pretestSubmitted(studentId,client)) {
+          throw new ApplicationError(409,'PRETEST_DONE','You have already taken the pre-test.');
+        }
         // The post-test can only begin once this student's pre-test is submitted. When practice ends is the facilitator's call.
         if(set.kind==='posttest' && !(await this.pretestSubmitted(studentId,client))) {
           throw new ApplicationError(409,'PRETEST_REQUIRED','Submit the pre-test before starting the post-test.');
         }
-        return (await client.query(`INSERT INTO test_sessions (id,student_id,test_set_id,kind,items)
-          VALUES ($1,$2,$3,$4,$5) RETURNING *`,[randomUUID(),studentId,set.id,set.kind,JSON.stringify(set.items)])).rows[0];
+        // Carry-over (author decision 2026-11-29, adviser-approved; migration 017): the questions this
+        // set shares with the student's latest submitted test of the same kind on another set keep
+        // that test's answers, so only the new questions are asked.
+        const earlier = (await client.query(`SELECT s.id, s.items FROM test_sessions s WHERE s.student_id=$1 AND s.kind=$2
+          AND s.test_set_id<>$3 AND s.submitted_at IS NOT NULL ORDER BY s.submitted_at DESC LIMIT 1`,[studentId,set.kind,set.id])).rows[0];
+        let carried=null;
+        if(earlier){
+          const answered=new Set((await client.query('SELECT position FROM test_responses WHERE session_id=$1',[earlier.id])).rows.map(r=>r.position));
+          carried=set.items.map((item,position)=>({position,fromPosition:earlier.items.findIndex(old=>old.exerciseId===item.exerciseId)}))
+            .filter(c=>c.fromPosition>=0&&answered.has(c.fromPosition)).map(c=>({position:c.position,fromSessionId:earlier.id,fromPosition:c.fromPosition}));
+          // Every question shared would leave nothing to answer: start the set fresh instead.
+          if(!carried.length||carried.length===set.items.length) carried=null;
+        }
+        return (await client.query(`INSERT INTO test_sessions (id,student_id,test_set_id,kind,items,carried)
+          VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,[randomUUID(),studentId,set.id,set.kind,JSON.stringify(set.items),carried&&JSON.stringify(carried)])).rows[0];
       });
     },
     async read(id,studentId) {
@@ -75,10 +100,20 @@ export function createTestRepository(pool) {
         const session = (await client.query('SELECT * FROM test_sessions WHERE id=$1 AND student_id=$2 FOR UPDATE',[id,studentId])).rows[0];
         if(!session) throw notFound();
         if(session.submitted_at) throw new ApplicationError(409,'TEST_SUBMITTED','This test has already been submitted.');
-        const records = evaluate(session); // Validate/evaluate everything before any write.
-        for (const [position,record] of records.entries()) await client.query(`INSERT INTO test_responses
-          (session_id,position,exercise_id,response,diagnostic,rule_version) VALUES ($1,$2,$3,$4,$5,$6)`,
-          [id,position,record.exerciseId,JSON.stringify(record.response),JSON.stringify(record.diagnostic),'rules-v1']);
+        // Validate/evaluate everything before any write. One record per question; null at a carried
+        // position, whose earlier answer is copied unchanged below.
+        const records = evaluate(session);
+        for (const [position,record] of records.entries()) {
+          if (record) { await client.query(`INSERT INTO test_responses
+            (session_id,position,exercise_id,response,diagnostic,rule_version) VALUES ($1,$2,$3,$4,$5,$6)`,
+            [id,position,record.exerciseId,JSON.stringify(record.response),JSON.stringify(record.diagnostic),'rules-v1']); continue; }
+          const carry = (session.carried ?? []).find(c => c.position === position);
+          const copied = carry && (await client.query(`INSERT INTO test_responses
+            (session_id,position,exercise_id,response,diagnostic,rule_version,carried_from_session)
+            SELECT $1,$2,$3,response,diagnostic,rule_version,session_id FROM test_responses
+            WHERE session_id=$4 AND position=$5 AND exercise_id=$3`,[id,position,session.items[position].exerciseId,carry.fromSessionId,carry.fromPosition])).rowCount;
+          if (!copied) throw new ApplicationError(409,'CARRY_MISSING','An earlier answer could not be carried over. Please contact your facilitator.');
+        }
         // Optional browser timing (already sanitized): stored for research, never read for scoring.
         // A savepoint keeps a timing failure (e.g. a database without migration 014) from ever
         // blocking the submission: only the timing rows are lost.
@@ -103,7 +138,10 @@ export function createTestRepository(pool) {
         count(*) FILTER (WHERE (diagnostic->>'isCorrect')::boolean IS TRUE)::int AS correct
         FROM test_responses WHERE session_id=$1`,[id]);
       return {sessionId:id,testSetId:session.test_set_id,kind:session.kind,status:'submitted',
-        correct:rows[0].correct,total:rows[0].total,submittedAt:new Date(session.submitted_at).toISOString()};
+        correct:rows[0].correct,total:rows[0].total,
+        // Display only: a test of another length shown out of 20 (raw correct / total unchanged).
+        converted:convertedScore(rows[0].correct,rows[0].total),
+        submittedAt:new Date(session.submitted_at).toISOString()};
     },
   };
 }

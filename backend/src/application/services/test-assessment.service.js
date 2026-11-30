@@ -1,5 +1,6 @@
 import { parseFormula } from '../../domain/logic/formula-parser.js';
 import { evaluateFormula } from '../../domain/logic/truth-evaluator.js';
+import { readFormulaInEnglish, readStepInEnglish } from '../../domain/logic/english-reading.js';
 import { assessResponse } from '../../domain/diagnostics/assess-response.js';
 import { ApplicationError } from '../errors.js';
 import { sanitizeTiming, TEST_TIMING_VERSION } from '../../domain/test-timing.js';
@@ -8,14 +9,27 @@ function sessionId(id) { if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test
 function exact(object,keys) { return object && typeof object==='object' && !Array.isArray(object) && Object.keys(object).length===keys.length && keys.every(key=>Object.hasOwn(object,key)); }
 
 export function testItemView(item) {
-  const evaluated = evaluateFormula(parseFormula(item.formula),item.variableAssignment);
-  return {exerciseId:item.exerciseId,formula:item.formula,variableAssignment:{...item.variableAssignment},
+  const ast = parseFormula(item.formula);
+  const evaluated = evaluateFormula(ast,item.variableAssignment);
+  // path -> AST node (same path scheme as the evaluator and exerciseView), for each step's English.
+  const nodeAt = {};
+  (function visit(node,path){
+    nodeAt[path]=node;
+    if(node.type==='variable') return;
+    for(const edge of node.type==='negation'?['operand']:['left','right']) visit(node[edge],`${path==='/'?'':path}/${edge}`);
+  })(ast,'/');
+  return {exerciseId:item.exerciseId,formula:item.formula,english:readFormulaInEnglish(ast),variableAssignment:{...item.variableAssignment},
     intermediateSteps:Object.entries(evaluated.nodes).filter(([path,node])=>path!=='/'&&node.type!=='variable')
-      .map(([operationPath,node])=>({operationPath,formula:node.subformula}))};
+      .map(([operationPath,node])=>({operationPath,formula:node.subformula,english:readStepInEnglish(nodeAt[operationPath])}))};
 }
 export function createTestAssessmentService(repository) {
-  const view = session => ({sessionId:session.id,testSetId:session.test_set_id,kind:session.kind,
-    status:session.submitted_at?'submitted':'in-progress',exercises:session.items.map(testItemView)});
+  // carried (migration 017): questions answered on the student's earlier version of this test. They
+  // are listed with carried: true and are not asked again; their earlier answers are kept.
+  const carriedSet = session => new Set((session.carried ?? []).map(c => c.position));
+  const view = session => { const carried = carriedSet(session);
+    return {sessionId:session.id,testSetId:session.test_set_id,kind:session.kind,
+      status:session.submitted_at?'submitted':'in-progress',carriedCount:carried.size,
+      exercises:session.items.map((item,position)=>({...testItemView(item),...(carried.has(position)?{carried:true}:{})}))}; };
   return {
     async start(body,studentId) {
       if(!exact(body,['testSetId']) || typeof body.testSetId!=='string' || !body.testSetId.trim()) throw invalid('Supply testSetId only.');
@@ -28,9 +42,14 @@ export function createTestAssessmentService(repository) {
       const keys=body&&typeof body==='object'&&!Array.isArray(body)?Object.keys(body):null;
       if(!keys || !keys.includes('answers') || !keys.every(key=>key==='answers'||key==='timing') || !Array.isArray(body.answers)) throw invalid('Supply an answers array only.');
       const timing=session=>({version:TEST_TIMING_VERSION,rows:sanitizeTiming(body.timing,session.items.length)});
+      // answers: one per question still to answer (not carried), in test order. Timing positions are
+      // the question positions in the full test.
       return repository.submit(id,studentId,session=>{
-        if(body.answers.length!==session.items.length) throw invalid('Answer every question before submitting.');
-        return session.items.map((item,index)=>{
+        const carried=carriedSet(session);
+        const open=session.items.map((item,position)=>({item,position})).filter(q=>!carried.has(q.position));
+        if(body.answers.length!==open.length) throw invalid('Answer every question before submitting.');
+        const records=session.items.map(()=>null);
+        open.forEach(({item,position},index)=>{
           const answer=body.answers[index];
           if(!exact(answer,['exerciseId','response']) || answer.exerciseId!==item.exerciseId) throw invalid('Answers must match the complete test order.');
           const expected=testItemView(item).intermediateSteps.map(step=>step.operationPath);
@@ -43,8 +62,9 @@ export function createTestAssessmentService(repository) {
           }
           // No practice assessment service, remediation, mastery, or AI dependency.
           const {diagnostic}=assessResponse(parseFormula(item.formula),item.variableAssignment,response);
-          return {exerciseId:item.exerciseId,response,diagnostic};
+          records[position]={exerciseId:item.exerciseId,response,diagnostic};
         });
+        return records;
       },timing);
     },
     async results(id,studentId) { sessionId(id); return repository.results(id,studentId); },

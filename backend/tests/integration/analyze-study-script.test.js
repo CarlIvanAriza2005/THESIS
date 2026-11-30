@@ -27,14 +27,13 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     run('generate-fake-study-data.js', ['--out', dir]);
     const out = join(dir, 'report');
     run('analyze-study.js', ['--export', dir, '--questionnaire', join(dir, 'questionnaire.csv'),
-      '--questionnaire-map', join(dir, 'synthetic-questionnaire-map.csv'),
-      '--ai-ratings', join(dir, 'ai-ratings.csv'), '--out', out, '--banner', 'SYNTHETIC DATA']);
+      '--questionnaire-map', join(dir, 'synthetic-questionnaire-map.csv'), '--out', out, '--banner', 'SYNTHETIC DATA']);
     const { results } = JSON.parse(readFileSync(join(out, 'chapter4-results.json'), 'utf8'));
     assert.equal(results.sample.accountsInExport, 35);
     assert.equal(results.sample.testAccountsExcluded, 2);
     // Effort screening: two rapid-guessers (RTE 0.67) and one all-same pattern; pre/post repeated without them.
     assert.equal(results.effort.flagged.length, 3);
-    assert.deepEqual([...new Set(results.effort.thresholds.map(t => t.thresholdMs))].sort(), [3000, 4000, 5000]);
+    assert.deepEqual([...new Set(results.effort.thresholds.map(t => t.thresholdMs))].sort(), [2000, 3000, 4000]);
     assert.equal(results.excludingFlagged.paired, 29);
     assert.ok(results.excludingFlagged.prePost && results.excludingFlagged.objective5);
     assert.equal(results.sample.completeDatasets, 30);
@@ -64,10 +63,14 @@ test('end to end on the synthetic study: 35 accounts, 2 test accounts, 30 comple
     assert.deepEqual(results.questionnaires.reliability.map(r => r.form), ['student', 'student']);
     assert.equal(results.questionnaires.byForm.expert.respondents, 3);
     assert.ok(results.questionnaires.byForm.expert.dimensions.length > 0);
-    assert.deepEqual(results.aiOutputQuality.byRound.map(r => r.round), ['pre-deployment', 'audit']);
+    // The AI Output Quality rating is dropped (author decision 2026-11-30): no result, no section.
+    assert.equal(results.aiOutputQuality, undefined);
     const report = readFileSync(join(out, 'chapter4-report.md'), 'utf8');
     assert.match(report, /^# Chapter 4 results\n\n> \*\*SYNTHETIC DATA\*\*/);
-    for (const heading of ['4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7', '4.8', '4.9', '4.10', '4.11', '4.12']) assert.match(report, new RegExp(`^## ${heading.replace('.', '\\.')} `, 'm'));
+    for (const heading of ['4.1', '4.2', '4.3', '4.4', '4.5', '4.6', '4.7', '4.8', '4.9', '4.10', '4.11']) assert.match(report, new RegExp(`^## ${heading.replace('.', '\\.')} `, 'm'));
+    assert.doesNotMatch(report, /^## 4\.12 |AI Output Quality/m);
+    assert.match(report, /^## 4\.10 Diagnostic error log/m);
+    assert.match(report, /^## 4\.11 Test-taking effort/m);
     assert.doesNotMatch(report, /NaN|undefined|null/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

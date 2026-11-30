@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { parseFormula } from '../../domain/logic/formula-parser.js';
 import { classifyDifficulty } from '../../domain/rule-engine/difficulty-classifier.js';
 import { CONNECTIVES } from '../../domain/logic/formula.js';
+import { readFormulaInEnglish, readStepInEnglish } from '../../domain/logic/english-reading.js';
 import { ApplicationError } from '../../application/errors.js';
 import { templateAnnotationFor, aboutFormulaView } from '../../domain/logic/template-association.js';
 import { selectFocusedPractice } from '../../domain/logic/focused-practice.js';
@@ -21,10 +22,10 @@ export function exerciseView(exercise) {
   function visit(node, path) {
     if (node.type === 'variable') return;
     for (const edge of node.type === 'negation' ? ['operand'] : ['left', 'right']) visit(node[edge], `${path === '/' ? '' : path}/${edge}`);
-    if (path !== '/') intermediateSteps.push({ operationPath: path, formulaTex: tex(node) });
+    if (path !== '/') intermediateSteps.push({ operationPath: path, formulaTex: tex(node), english: readStepInEnglish(node) });
   }
   visit(ast, '/');
-  return { exerciseId: exercise.id, version: exercise.version, formulaTex: tex(ast),
+  return { exerciseId: exercise.id, version: exercise.version, formulaTex: tex(ast), english: readFormulaInEnglish(ast),
     variableAssignment: exercise.variableAssignment, targetConnective: exercise.targetConnective,
     difficultyLevel: classifyDifficulty(ast).level, intermediateSteps };
 }

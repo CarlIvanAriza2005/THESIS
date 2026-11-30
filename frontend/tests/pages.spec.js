@@ -151,14 +151,16 @@ test('lesson cards: none before the pre-test; from the server on practice pages 
 });
 
 test('the dashboard step tracker highlights the current step, and the guide card links to the guide',async({page})=>{
-  const cases=[[{},'pretest'],[{pretest:true},'practice'],[{pretest:true,posttest:true},'tasks'],[{pretest:true,posttest:true,tasks:true},'questionnaire']];
+  const cases=[[{},'pretest'],[{pretest:true},'practice'],[{pretest:true,posttest:true},'tasks'],[{pretest:true,posttest:true,tasks:true},null]];
   for(const [state,current] of cases){
     const tab=await page.context().newPage();
     await mock(tab,state);
     await tab.goto(`${root}/app`);
     const journey=tab.getByTestId('journey');
-    await expect(journey.locator('li')).toHaveCount(6);
-    await expect(journey.locator('[aria-current="step"]')).toHaveAttribute('data-testid',`journey-${current}`);
+    await expect(journey.locator('li')).toHaveCount(5);
+    await expect(tab.getByTestId('journey-questionnaire')).toHaveCount(0);   // done on paper
+    if(current)await expect(journey.locator('[aria-current="step"]')).toHaveAttribute('data-testid',`journey-${current}`);
+    else{await expect(journey.locator('[aria-current="step"]')).toHaveCount(0);await expect(journey.locator('[data-state="done"]')).toHaveCount(5);}
     await expect(tab.getByTestId('journey-consent')).toHaveAttribute('data-state','done');
     await tab.close();
   }

@@ -1,15 +1,17 @@
 // Test-taking effort (Chapter 4 data screening). Author decision of 2026-11-25: no pilot group,
-// so thresholds are rule-based instead of pilot-derived.
+// so thresholds are rule-based instead of pilot-derived. Base lowered from 3 s to 2 s on
+// 2026-11-29 (author decision): about 2 s to read a short formula and give one answer, plus 1 s
+// for each further answer (intermediate step).
 //
 // Response Time Effort (Wise & Kong, 2005). A response is a rapid guess when its active time is
-// under the item's threshold: 3 seconds plus 1 second per intermediate step of that item. A
+// under the item's threshold: 2 seconds plus 1 second per intermediate step of that item. A
 // response at or above the threshold is solution behaviour. RTE is a student's share of timed
 // items with solution behaviour on a test; RTE < 0.90 is flagged. The response time is the active
 // on-screen time on the question (test_response_timings).
 //
 // Answer patterns: the final answers across a test all the same, or strictly alternating
 // (T, F, T, F, ...). Computed where the answers are (the export); only the flags leave.
-export const RTE_BASE_MS = 3000;
+export const RTE_BASE_MS = 2000;
 export const RTE_PER_STEP_MS = 1000;
 export const RTE_FLAG_BELOW = 0.90;
 export const itemKey = ({ kind, testSetId, position }) => `${kind}|${testSetId}|${Number(position)}`;
@@ -27,7 +29,7 @@ export function itemThresholds(items) {
 }
 
 // timings: one student's rows for one test [{ kind, testSetId, position, activeMs }].
-// An item missing from thresholds uses the 0-step threshold (3 s).
+// An item missing from thresholds uses the 0-step threshold (2 s).
 // Returns { timedItems, solutionBehaviour, rte, flagged } (rte null when nothing is timed).
 export function responseTimeEffort(timings, thresholds, { flagBelow = RTE_FLAG_BELOW } = {}) {
   const timed = timings.filter(t => t.activeMs !== '' && t.activeMs !== null && t.activeMs !== undefined && Number.isFinite(Number(t.activeMs)));

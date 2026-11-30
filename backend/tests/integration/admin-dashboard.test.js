@@ -195,6 +195,16 @@ test('the dashboard shows the same pre/post/gain and CTA figures as scripts/anal
   assert.ok(cta.perQuestion[0].meanLevel <= cta.perQuestion.at(-1).meanLevel, 'hardest first');
   const mastery = (await call('/admin/mastery', { id: adminId })).body.mastery;
   assert.deepEqual(mastery.perConnective, results.mastery.perConnective);
+  // Summary page (2026-11-29): the headline figures of the same report; real data, so no sample flag.
+  const summary = await call('/admin/summary', { id: adminId });
+  assert.equal(summary.status, 200);
+  assert.equal(summary.body.sample, undefined);
+  const sm = summary.body.summary;
+  assert.equal(sm.completeDatasets, results.sample.completeDatasets);
+  assert.deepEqual([sm.prePost.pre, sm.prePost.post, sm.prePost.gain, sm.prePost.test], [results.prePost.pre.mean, results.prePost.post.mean, results.prePost.gain.mean, results.prePost.test]);
+  assert.equal(sm.cta.mean, results.cta.percentage.mean);
+  assert.equal(sm.flagged, results.effort.flagged.length);
+  assert.deepEqual(sm.perConnective.map(c => c.pre), results.perConnective.map(c => c.pre?.mean ?? null));
   // The dashboard lists every non-admin, non-test account (Student4 has not consented and has no data);
   // the research export holds consented students only. Same counts for the same students.
   assert.equal(mastery.participants, results.mastery.participants + 1);

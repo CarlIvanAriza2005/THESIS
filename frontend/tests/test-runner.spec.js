@@ -32,6 +32,9 @@ const setVisibility=(page,state)=>page.evaluate(s=>{Object.defineProperty(docume
 test('one question per screen with Back/Next, symbol names, a review screen listing unanswered questions, then submit',async({page})=>{
   const {submissions,errors}=await mock(page);
   await page.goto(`${root}/tests/sessions/${SESSION}`);
+  // Top bar: Home and Sign out (2026-11-26).
+  await expect(page.getByTestId('header-home')).toHaveAttribute('href','/app');
+  await expect(page.locator('.practice-header').getByRole('button',{name:'Sign out'})).toBeVisible();
   await expect(page.getByTestId('question-counter')).toHaveText('Question 1 of 3');
   await expect(page.getByTestId('test-question')).toHaveCount(1);
   await expect(page.getByTestId('answers-saved-note')).toContainText('saved automatically');

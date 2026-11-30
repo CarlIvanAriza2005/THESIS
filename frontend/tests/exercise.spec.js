@@ -26,6 +26,7 @@ test('seeded exercise to real violation and real AI feedback',async({page,contex
  expect(body.status).toBe('generated');
  await expect(page.getByTestId('explanation')).toHaveText(body.explanation);
  await page.screenshot({path:`${directory}/real-feedback.png`,fullPage:true});
+ await page.getByTestId('close-result').click();
  await page.locator(`input[name="final"][value="${wrong==='true'?'false':'true'}"]`).check();await page.getByRole('button',{name:'Submit another attempt'}).click();
  await expect(page.getByRole('heading',{name:'Correct',exact:true})).toBeVisible();
  await expect(page.getByText('You corrected your answer. You can move on to another question.')).toBeVisible();

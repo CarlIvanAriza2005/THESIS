@@ -102,7 +102,7 @@ test('focused practice never includes a reserved test item, even a renamed copy'
 
 test('the study plan is blocked while a test is active', async () => {
   const id = await rowFor('template-v1:imp-2e', { p: true, q: true });
-  await pool.query('INSERT INTO test_sets VALUES ($1,$2,$3,DEFAULT)', ['plan-fixture', 'pretest',
+  await pool.query('INSERT INTO test_sets VALUES ($1,$2,$3,DEFAULT)', ['plan-fixture', 'posttest',
     JSON.stringify([{ exerciseId: id, version: 'template-v1:imp-2e', formula: '(p→q)→p', variableAssignment: { p: true, q: true } }])]);
   assert.equal((await call(onBase, '/tests/sessions', students.eli, { testSetId: 'plan-fixture' })).status, 200);
   const blocked = await call(onBase, '/study-plan', students.eli);

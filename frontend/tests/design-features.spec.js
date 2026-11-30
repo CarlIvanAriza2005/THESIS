@@ -52,10 +52,10 @@ test('sign-up asks for name and password confirmation, then signs in and opens t
   await expect(page.getByRole('alert')).toHaveText('Passwords do not match.');
   expect(calls.some(c=>c.key==='POST /auth/register')).toBe(false);
   await page.getByLabel('Confirm password').fill('a-long-enough-password');
-  await page.getByLabel(/School or section/).fill('BSCS 1-A');
+  await expect(page.getByLabel(/School or section/)).toHaveCount(0);
   await page.getByRole('button',{name:/Create account/}).click();
   await expect(page.getByTestId('greeting')).toHaveText('Welcome back, Ana!');
-  expect(calls.find(c=>c.key==='POST /auth/register').body).toEqual({email:'ana@example.test',password:'a-long-enough-password',fullName:'Ana Reyes',schoolSection:'BSCS 1-A'});
+  expect(calls.find(c=>c.key==='POST /auth/register').body).toEqual({email:'ana@example.test',password:'a-long-enough-password',fullName:'Ana Reyes'});
   expect(errors).toEqual([]);
 });
 
@@ -85,7 +85,7 @@ test('the profile can be saved, and a wrong current password shows an error with
   await pw.getByRole('button',{name:'Change password'}).click();
   await expect(pw.getByRole('alert')).toHaveText('Current password is incorrect.');
   await expect(page).toHaveURL(/\/profile$/);
-  expect(calls.find(c=>c.key==='PUT /profile').body).toEqual({fullName:'Ana R.',schoolSection:''});
+  expect(calls.find(c=>c.key==='PUT /profile').body).toEqual({fullName:'Ana R.'});
   await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible();
   expect(errors).toEqual([]);
 });

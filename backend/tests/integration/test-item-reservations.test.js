@@ -24,7 +24,7 @@ test('reserved combination blocks catalog, direct GET/POST, duplicates and stale
  await assert.rejects(repos.attempts.save({studentId:student,response:{},diagnostic:{exerciseId:ids[0]}}),e=>e.status===404);
  assert.equal((await pool.query('SELECT * FROM attempts')).rows.length,0);assert.equal((await pool.query('SELECT * FROM student_connective_progress')).rows.length,0);
  assert.equal((await call(`/exercises/${ids[2]}`)).status,200);
- await pool.query('INSERT INTO test_sets VALUES($1,$2,$3,DEFAULT)',['fixture','pretest',JSON.stringify([{exerciseId:ids[0],version:'v1',formula:'¬p',variableAssignment:{p:true}}])]);
+ await pool.query('INSERT INTO test_sets VALUES($1,$2,$3,DEFAULT)',['fixture','posttest',JSON.stringify([{exerciseId:ids[0],version:'v1',formula:'¬p',variableAssignment:{p:true}}])]);
  const started=await call('/tests/sessions',{testSetId:'fixture'});assert.equal(started.status,200);assert.equal(started.body.exercises[0].exerciseId,ids[0]);
  }finally{if(server)await new Promise(r=>server.close(r));await db.close();}
 });

@@ -1,48 +1,46 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
-import { accessTokenMinutes, createJwtAuth, DEFAULT_ACCESS_TOKEN_MINUTES } from '../../src/security/jwt.js';
+import { createJwtAuth } from '../../src/security/jwt.js';
 import { createAuthService } from '../../src/application/services/auth.service.js';
 
+// Sign-in tokens have no expiry (author decision 2026-11-26).
 const secret = 'a-test-secret-that-is-at-least-32-bytes-long';
-
-test('ACCESS_TOKEN_MINUTES: unset or blank keeps 15; whole minutes 5-480 accepted; anything else stops startup', () => {
-  assert.equal(DEFAULT_ACCESS_TOKEN_MINUTES, 15);
-  assert.equal(accessTokenMinutes({}), 15);
-  assert.equal(accessTokenMinutes({ ACCESS_TOKEN_MINUTES: '' }), 15);
-  assert.equal(accessTokenMinutes({ ACCESS_TOKEN_MINUTES: '   ' }), 15);
-  for (const [raw, minutes] of [['5', 5], ['240', 240], ['480', 480], [' 60 ', 60]]) assert.equal(accessTokenMinutes({ ACCESS_TOKEN_MINUTES: raw }), minutes);
-  for (const raw of ['4', '481', '0', '-5', '15.5', 'abc', '1e2', '0x10', '240m']) {
-    assert.throws(() => accessTokenMinutes({ ACCESS_TOKEN_MINUTES: raw }), /whole number from 5 to 480/, raw);
-  }
+const authenticate = (tokens, token) => new Promise(resolve => {
+  const req = { headers: { authorization: `Bearer ${token}` } };
+  tokens.authenticate(req, {}, error => resolve({ error, req }));
 });
 
-test('the token lifetime follows the configured minutes, and invalid lifetimes are refused', () => {
-  for (const minutes of [15, 240]) {
-    const tokens = createJwtAuth({ secret, lifetimeMinutes: minutes });
-    assert.equal(tokens.lifetimeSeconds, minutes * 60);
-    const claims = jwt.decode(tokens.issue('00000000-0000-4000-8000-000000000001'));
-    assert.equal(claims.exp - claims.iat, minutes * 60);
-  }
-  assert.equal(createJwtAuth({ secret }).lifetimeSeconds, 900);   // default unchanged
-  for (const bad of [4, 481, 15.5, '240', null]) assert.throws(() => createJwtAuth({ secret, lifetimeMinutes: bad }), /5 to 480/);
+test('issued tokens carry no expiry and authenticate', async () => {
+  const tokens = createJwtAuth({ secret });
+  const token = tokens.issue('00000000-0000-4000-8000-000000000001');
+  const claims = jwt.decode(token);
+  assert.equal(claims.exp, undefined);
+  assert.ok(Number.isInteger(claims.iat));
+  const { error, req } = await authenticate(tokens, token);
+  assert.equal(error, undefined);
+  assert.equal(req.auth.studentId, '00000000-0000-4000-8000-000000000001');
 });
 
-test("the login response's expiresIn matches the token it returns", async () => {
+test('older tokens that carry an expiry are still refused once it has passed', async () => {
+  const tokens = createJwtAuth({ secret });
+  const options = { algorithm: 'HS256', subject: '00000000-0000-4000-8000-000000000001', issuer: 'logic-remediation', audience: 'logic-students' };
+  assert.equal((await authenticate(tokens, jwt.sign({}, secret, { ...options, expiresIn: '15m' }))).error, undefined);
+  const expired = await authenticate(tokens, jwt.sign({}, secret, { ...options, expiresIn: -1 }));
+  assert.equal(expired.error?.status, 401);
+});
+
+test('the login response has no expiresIn and its token authenticates', async () => {
   const byEmail = new Map();
   const students = { async create(s) { byEmail.set(s.email, s); }, async findByEmail(email) { return byEmail.get(email) ?? null; } };
-  for (const minutes of [15, 240]) {
-    const tokens = createJwtAuth({ secret, lifetimeMinutes: minutes });
-    const auth = createAuthService({ students, tokens });
-    const email = `lifetime-${minutes}@example.test`, password = 'a-long-enough-password';
-    await auth.register({ email, password });
-    const login = await auth.login({ email, password });
-    assert.equal(login.expiresIn, minutes * 60);
-    const claims = jwt.decode(login.accessToken);
-    assert.equal(claims.exp - claims.iat, login.expiresIn);
-    // The issued token authenticates.
-    const req = { headers: { authorization: `Bearer ${login.accessToken}` } };
-    await new Promise((resolve, reject) => tokens.authenticate(req, {}, error => (error ? reject(error) : resolve())));
-    assert.equal(typeof req.auth.studentId, 'string');
-  }
+  const tokens = createJwtAuth({ secret });
+  const auth = createAuthService({ students, tokens });
+  const email = 'no-expiry@example.test', password = 'a-long-enough-password';
+  await auth.register({ email, password });
+  const login = await auth.login({ email, password });
+  assert.deepEqual(Object.keys(login).sort(), ['accessToken', 'tokenType']);
+  assert.equal(jwt.decode(login.accessToken).exp, undefined);
+  const { error, req } = await authenticate(tokens, login.accessToken);
+  assert.equal(error, undefined);
+  assert.equal(typeof req.auth.studentId, 'string');
 });

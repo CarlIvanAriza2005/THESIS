@@ -7,7 +7,7 @@ let issued=0;
 const tokenFor=(sub,seconds=900)=>`test.${Buffer.from(JSON.stringify({sub,exp:Math.floor(Date.now()/1000)+seconds,iat:Math.floor(Date.now()/1000),jti:++issued})).toString('base64url')}.test`;
 const exercise={exerciseId:'exercise-demo',targetConnective:'conjunction',difficultyLevel:2,formulaTex:String.raw`p \land \neg q`,variableAssignment:{p:true,q:true},intermediateSteps:[{operationPath:'/right',formulaTex:String.raw`\neg q`}]};
 
-test('renewing keeps practice drafts and the page mounted; another student never inherits them',async({page})=>{
+test('another student never inherits practice drafts',async({page})=>{
   const logins=[];
   await page.addInitScript(session=>{if(!sessionStorage.getItem('logic-lab-session'))sessionStorage.setItem('logic-lab-session',JSON.stringify(session));},{token:tokenFor(STUDENT_A),email:'a@example.test'});
   await page.route('**/api/v1/**',async route=>{
@@ -26,19 +26,6 @@ test('renewing keeps practice drafts and the page mounted; another student never
   await page.goto(`${root}/exercises/exercise-demo`);
   await expect(page.getByTestId('exercise-formula')).toBeVisible();
   await page.locator('input[name="/right"][value="true"]').check();
-  await page.getByTestId('exercise-formula').evaluate(node=>{node.dataset.sameNode='yes';});
-  const before=await token();
-
-  // Renew: new token for the same student. The draft stays and the page is never unmounted.
-  await page.getByRole('button',{name:'Renew session',exact:true}).click();
-  await page.getByLabel('Password',{exact:true}).fill('renewal-password-only');
-  await page.getByRole('dialog').getByRole('button',{name:'Renew session'}).click();
-  await expect(page.getByRole('dialog')).not.toBeVisible();
-  expect(logins).toEqual(['a@example.test']);
-  expect(await token()).not.toBe(before);
-  await expect(page.locator('input[name="/right"][value="true"]')).toBeChecked();
-  await expect(page.locator('[data-same-node="yes"]')).toHaveCount(1);
-  await expect(page.getByText('Checking participation requirements...')).toHaveCount(0);
 
   // Student A signs out; student B signs in on the same tab and opens the same exercise in-app.
   await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Profile',exact:true}).click();

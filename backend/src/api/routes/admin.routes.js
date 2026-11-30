@@ -24,6 +24,7 @@ export function createAdminRouter(admin) {
   router.get('/misconceptions', view(d => ({ misconceptions: d.misconceptions })));
   router.get('/mastery', view(d => ({ mastery: d.mastery })));
   router.get('/cta', view(d => ({ cta: d.cta })));
+  router.get('/summary', view(d => ({ summary: d.summary })));
   router.get('/students/:code', async (req, res, next) => {
     try {
       if (!/^[A-Za-z0-9._-]{1,40}$/.test(req.params.code)) throw new ApplicationError(400, 'INVALID_REQUEST', 'Invalid participant code.');

@@ -1,18 +1,18 @@
 import {Link} from 'react-router-dom';
 import {JOURNEY,GUIDE_CARD} from '../content/learning-content.js';
 
-// Consent → Pre-test → Practice → Post-test → Tasks → Questionnaire, from existing data: the
-// dashboard is reached only after consent; practice runs until the post-test is submitted; the
-// questionnaire is outside the system, so it becomes current once the tasks are submitted.
+// Consent → Pre-test → Practice → Post-test → Tasks, from existing data: the dashboard is reached
+// only after consent; practice runs until the post-test is submitted. The questionnaire is done on
+// paper (author decision 2026-11-26), so it is not shown; after the tasks every step is done.
 export function currentStep({tests,tasksSubmitted}){
   if(!tests?.pretest)return 'pretest';
   if(!tests?.posttest)return 'practice';
   if(!tasksSubmitted)return 'tasks';
-  return 'questionnaire';
+  return 'done';
 }
 export default function JourneyTracker({summary,tasksSubmitted}){
   const current=currentStep({tests:summary?.tests,tasksSubmitted});
-  const index=JOURNEY.steps.findIndex(s=>s.key===current);
+  const index=current==='done'?JOURNEY.steps.length:JOURNEY.steps.findIndex(s=>s.key===current);
   return <nav aria-label={JOURNEY.title} className="mt-6 rounded-xl border border-stone-200 bg-white p-5" data-testid="journey">
     <h2 className="text-sm font-semibold text-stone-500">{JOURNEY.title}</h2>
     <ol className="mt-3 flex flex-wrap gap-2">{JOURNEY.steps.map((step,i)=>{

@@ -85,7 +85,7 @@ test('text shown before or during tests states no truth rules', () => {
 test('every code the backend sends has wording, and every word list is complete', () => {
   const dashboardSource = readFileSync(new URL('../../src/application/services/dashboard.service.js', import.meta.url), 'utf8');
   const actions = [...new Set([...dashboardSource.matchAll(/action: '([a-z-]+)'/g)].map(m => m[1]))];
-  assert.equal(actions.length, 7);
+  assert.equal(actions.length, 8);
   for (const action of actions) assert.ok(content.NEXT_ACTIONS[action], action);
   assert.doesNotMatch(dashboardSource, /label:/, 'the dashboard sends codes, not wording');
   assert.deepEqual(Object.keys(content.MISTAKES).sort(), [...VIOLATION_IDENTIFIERS].sort());

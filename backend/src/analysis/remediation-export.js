@@ -86,14 +86,15 @@ export async function collectRemediationExport(pool, { pseudonymKey, includeAllS
         'SELECT count(DISTINCT exercise_id)::int AS n FROM attempts WHERE student_id = $1 AND adaptive_result IS NOT NULL', [id])).rows[0].n;
       // Item-level test results (no formulas or answers): connective is the item's root connective;
       // level is its difficulty level (2 or 3 on the v4 forms); steps is its number of intermediate
-      // steps (operations below the root), for the RTE threshold.
+      // steps (operations below the root), for the RTE threshold. carried: the answer was copied from
+      // the student's earlier version of the test (migration 017), not given in this session.
       for (const r of (await client.query(`SELECT s.kind, s.test_set_id AS "testSetId", r.position, e.formula,
-          (r.diagnostic->>'isCorrect')::boolean AS correct
+          (r.diagnostic->>'isCorrect')::boolean AS correct, r.carried_from_session IS NOT NULL AS carried
         FROM test_sessions s JOIN test_responses r ON r.session_id = s.id JOIN exercises e ON e.id = r.exercise_id
         WHERE s.student_id = $1 AND s.submitted_at IS NOT NULL ORDER BY s.kind, s.test_set_id, r.position`, [id])).rows) {
         testItems.push({ pseudonym: p, kind: r.kind, testSetId: r.testSetId, position: r.position + 1,
           connective: parseFormula(r.formula).type, level: classifyDifficulty(parseFormula(r.formula)).level,
-          steps: operationCount(parseFormula(r.formula)) - 1, isCorrect: r.correct === true });
+          steps: operationCount(parseFormula(r.formula)) - 1, isCorrect: r.correct === true, carried: r.carried === true });
       }
       // Per-question timing (optional, browser-recorded; position 1-based like testItems).
       if (hasTimingTable) for (const t of (await client.query(`SELECT s.kind, s.test_set_id AS "testSetId", t.position, t.active_ms AS "activeMs",

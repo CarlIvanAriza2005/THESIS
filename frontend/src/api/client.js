@@ -6,7 +6,7 @@ export const sessionStore = {
   clear() { sessionStorage.removeItem(KEY); },
 };
 export function tokenExpiry(token) {
-  try { const claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return Number.isFinite(claims.exp) ? claims.exp * 1000 : 0; } catch { return 0; }
+  try { const claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return Number.isFinite(claims.exp) ? claims.exp * 1000 : Infinity; } catch { return 0; }
 }
 // Stable identity of the signed-in student: the token's subject, with the email as a
 // fallback for tokens without one. Unlike the token, it survives session renewal.
@@ -55,6 +55,7 @@ export const adminApi = {
   misconceptions: () => apiRequest('/admin/misconceptions'),
   mastery: () => apiRequest('/admin/mastery'),
   cta: () => apiRequest('/admin/cta'),
+  summary: () => apiRequest('/admin/summary'),
   student: code => apiRequest(`/admin/students/${encodeURIComponent(code)}`),
 };
 export const profileApi = {

@@ -169,32 +169,17 @@ test('questionnaires: weighted means per item, sub-characteristic and dimension;
   assert.match(q.reliabilityScope, /student questionnaire only/);
 });
 
-test('AI output quality: per-criterion means, AOQS, fallback comparison, one rater', () => {
-  const aiRatings = [
-    { round: 'r1', item: 'F1', kind: 'explanation', source: 'ai', clarity: '4', accuracy: '5', relevance: '4', variety: 'NA' },
-    { round: 'r1', item: 'X1', kind: 'exercise', source: 'ai', clarity: '4', accuracy: '5', relevance: '4', variety: '3' },
-    { round: 'r1', item: 'F2', kind: 'explanation', source: 'fallback', clarity: '2', accuracy: '2', relevance: '2', variety: 'NA' },
-  ];
-  const { aiOutputQuality: ai } = analyzeStudy({ ...fixture(), aiRatings });
-  assert.equal(ai.raters, 1);
-  const [round] = ai.byRound;
-  assert.equal(round.aiOutputs, 2);
-  assert.equal(round.fallbackItems, 1);
-  assert.equal(round.criteria.variety.n, 1);
-  close(round.aoqs.mean, 29 / 7);
-  assert.equal(round.aoqs.meetsThreshold, true);
-  assert.equal(round.accepted, false, 'every criterion must also reach 4.00');
-  assert.deepEqual(round.criteriaBelowThreshold, ['variety']);
-  assert.equal(round.fallbackComparison.clarity.mean, 2);
+test('no AI output quality result: the rating is dropped (author decision 2026-11-30)', () => {
+  assert.equal('aiOutputQuality' in analyzeStudy(fixture()), false);
 });
 
-test('effort screening: rule-based thresholds (3 s + 1 s per step), flagged participants, and pre/post repeated without them', () => {
+test('effort screening: rule-based thresholds (2 s + 1 s per step), flagged participants, and pre/post repeated without them', () => {
   const base = fixture();
-  // Item 1 has two intermediate steps (threshold 5 s); the others none (3 s).
+  // Item 1 has two intermediate steps (threshold 4 s); the others none (2 s).
   const testItems = base.testItems.map(t => ({ ...t, steps: Number(t.position) === 1 ? 2 : 0 }));
   const time = (pseudonym, kind, ms) => Array.from({ length: 25 }, (_, i) => ({ pseudonym, kind, testSetId: kind + '-v2', position: i + 1, activeMs: ms(i + 1) }));
   const timings = [
-    ...time('S-p1', 'posttest', p => (p === 1 ? 4500 : p <= 3 ? 2000 : 10000)),   // 22 of 25 = 0.88 -> flagged
+    ...time('S-p1', 'posttest', p => (p === 1 ? 3500 : p <= 3 ? 1500 : 10000)),   // 22 of 25 = 0.88 -> flagged
     ...time('S-p3', 'pretest', () => 10000), ...time('S-p3', 'posttest', p => (p === 1 ? 5000 : 10000)),   // all at or above
     ...time('S-t1', 'posttest', () => 100),                                       // a test account: ignored
   ];
@@ -202,9 +187,9 @@ test('effort screening: rule-based thresholds (3 s + 1 s per step), flagged part
   const r = analyzeStudy({ ...base, testItems, timings, testFlags });
   assert.equal(r.sample.analysed, 4);
   assert.equal(r.sample.pilotAccountsExcluded, undefined, 'no pilot group');
-  assert.deepEqual([r.effort.baseMs, r.effort.perStepMs, r.effort.flagBelow], [3000, 1000, 0.9]);
-  assert.equal(r.effort.thresholds.find(t => t.kind === 'posttest' && t.position === 1).thresholdMs, 5000);
-  assert.equal(r.effort.thresholds.find(t => t.kind === 'posttest' && t.position === 2).thresholdMs, 3000);
+  assert.deepEqual([r.effort.baseMs, r.effort.perStepMs, r.effort.flagBelow], [2000, 1000, 0.9]);
+  assert.equal(r.effort.thresholds.find(t => t.kind === 'posttest' && t.position === 1).thresholdMs, 4000);
+  assert.equal(r.effort.thresholds.find(t => t.kind === 'posttest' && t.position === 2).thresholdMs, 2000);
   const p1 = r.effort.perStudent.find(e => e.pseudonym === 'S-p1');
   assert.deepEqual([p1.posttest.timedItems, p1.posttest.solutionBehaviour, p1.posttest.flagged], [25, 22, true]);
   assert.deepEqual(p1.reasons, ['posttest RTE < 0.90']);

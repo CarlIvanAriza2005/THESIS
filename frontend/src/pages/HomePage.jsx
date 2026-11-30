@@ -25,6 +25,9 @@ export default function HomePage(){
       <section className="mt-8 rounded-2xl border border-stone-200 bg-white p-8">
         <p className="text-sm font-semibold text-stone-500">Your next step</p>
         <Link data-testid="main-action" className="primary max-w-xs" to={data.nextAction.to}>{NEXT_ACTIONS[data.nextAction.action]??data.nextAction.action} <span aria-hidden="true">&#8594;</span></Link>
+        {/* After the pre-test the post-test is one click away here too, whatever the main action is. */}
+        {s.tests.pretest&&!s.tests.posttest&&!['take-posttest','continue-test'].includes(data.nextAction.action)&&
+          <Link data-testid="home-take-posttest" className="secondary-action mt-3 max-w-xs text-center" to="/tests?start=posttest">Take the post-test</Link>}
         {data.practiceOpen===false&&<PracticeLocked action={false}/>}
       </section>
       <JourneyTracker summary={s} tasksSubmitted={data.tasksSubmitted}/>

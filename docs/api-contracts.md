@@ -13,8 +13,8 @@ The same `authenticate(req, res, next)` interface now verifies bearer JWTs and s
 ### Authentication contracts (engineering choices)
 
 - POST `/api/v1/auth/register`: `{ "email": "student@example.test", "password": "your-password" }`; 201 `{ "studentId": "UUID" }`. Exactly these two fields; normalized lowercase email; duplicate account 409.
-- POST `/api/v1/auth/login`: same request fields; 200 `{ "accessToken": "JWT", "tokenType": "Bearer", "expiresIn": <seconds> }` (`ACCESS_TOKEN_MINUTES` × 60; 900 by default); invalid credentials 401.
-- Bcrypt cost 12, password minimum 12 characters and maximum 72 UTF-8 bytes. JWT HS256, issuer `logic-remediation`, audience `logic-students`, UUID subject, expiry of `ACCESS_TOKEN_MINUTES` (whole minutes 5-480, default 15; 240 in `render.yaml`). These are explicit security implementation choices, not source-derived assessment thresholds.
+- POST `/api/v1/auth/login`: same request fields; 200 `{ "accessToken": "JWT", "tokenType": "Bearer" }`; invalid credentials 401.
+- Bcrypt cost 12, password minimum 12 characters and maximum 72 UTF-8 bytes. JWT HS256, issuer `logic-remediation`, audience `logic-students`, UUID subject, no expiry claim (author decision 2026-11-26; earlier tokens with `exp` are still refused after it passes). These are explicit security implementation choices, not source-derived assessment thresholds.
 - Credential hashing and account creation precede token issuance via login. Tokens and hashes are not assessment response fields. Account recovery, email verification and refresh tokens are outside this milestone.
 - Migration 002 adds nullable paired `email` and `password_hash` columns to existing students; old credentialless students cannot log in until provisioned. New registrations populate both. A `schema_migrations` table records migration checksums.
 
@@ -406,6 +406,10 @@ Configuration: src/security/auth-rate-limits.js (relative to backend). Reference
 
 See [test-mode.md](test-mode.md) for the separate authenticated test API, complete ordered submission, delayed score results, and isolated diagnostic storage. Practice attempt contracts remain unchanged.
 
+## Test carry-over to a newer version (migration 017, 2026-11-29)
+
+A session started on a set when the student has a submitted session of the same kind on another set lists the shared questions (same exercise) with `carried: true` and gives `carriedCount`. `POST /api/v1/tests/sessions/:id/submit` then takes `answers` for the other questions only, in test order (timing positions stay those of the full test); the carried answers are copied unchanged from the earlier session and marked with `carried_from_session`. If every question is shared, nothing carries and the full test is asked. See docs/test-sets-v6.md.
+
 ## CTA (ordered multiple choice)
 
 The implemented interface and endpoints are documented in [cta-interface.md](cta-interface.md). Since 2026-11-25 the CTA is ordered multiple choice, scored automatically on submit; the researcher rating endpoints have been removed. The earlier CTA-result contract above remains a historical specification.
@@ -421,7 +425,9 @@ All routes need a valid JWT; without one they answer 401.
 | GET `/api/v1/admin/misconceptions` | admin | `misconceptions.{pretest, practice, posttest}`: total, top mistake codes with their titles, and counts per connective. |
 | GET `/api/v1/admin/mastery` | admin | `mastery`: participants, and how many mastered each connective. |
 | GET `/api/v1/admin/cta` | admin | `cta`: n, raw and CTA% (M, SD, median), bands, and mean level per question, hardest first. |
+| GET `/api/v1/admin/summary` | admin | `summary`: the headline results of the Chapter 4 report: complete datasets, pre/post means and gain, the paired test (t-test or Wilcoxon), Hake g, CTA mean and bands, Cronbach's alpha, Objective 5 correlation, practice mistakes per connective, timing-flag count, and pre/post % per connective. |
 | GET `/api/v1/admin/students/:code` | admin | One participant: summary row, practice attempts, correct answers and mastery per connective, and mistake codes by phase. 404 for unknown codes and test accounts. |
+
 
 Every admin response except the student detail also carries `generatedAt`, `studyForms` and `excluded` (the number of test accounts left out).
 

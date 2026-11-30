@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { CONSENT_API, TEST_ACCOUNTS, TEST_PASSWORD, TEST_CONSENT_DOCUMENT } from './support/research-consent-fixture.js';
 
-const researchLabel = 'I am 18 years of age or older and voluntarily consent to participate in this research.';
-const privacyLabel = 'I acknowledge that I have read the privacy information.';
+// One "I agree" button (author decision 2026-11-26): no checkboxes, no decline button.
+const agreeButton = page => page.getByRole('button', { name: 'I agree', exact: true });
 async function signIn(page, email) {
   await page.goto('/login');
   await page.getByLabel('Email address').fill(email);
@@ -18,36 +18,25 @@ async function consentStatus(request, token) {
   expect(response.status()).toBe(200);
   return response.json();
 }
-async function checkBoth(page) {
-  await page.getByRole('checkbox', { name: researchLabel, exact: true }).check();
-  await page.getByRole('checkbox', { name: privacyLabel, exact: true }).check();
-}
 
-test('existing account must explicitly acknowledge both sections; acceptance survives reload', async ({ page, request }) => {
+test('existing account sees the consent and agrees with one I agree button; acceptance survives reload', async ({ page, request }) => {
   const consentPosts = [];
   page.on('request', req => {
     if (req.method() === 'POST' && req.url() === `${CONSENT_API}/research/consent`) consentPosts.push(req.postDataJSON());
   });
   await signIn(page, TEST_ACCOUNTS.existing);
   await expect(page).toHaveURL(/\/consent$/);
-  await expect(page.getByRole('heading', { name: 'Research participation', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Research consent', exact: true })).toBeVisible();
   await expect(page.getByText(TEST_CONSENT_DOCUMENT.content.researchConsent.purpose, { exact: true })).toBeVisible();
   await expect(page.getByText(TEST_CONSENT_DOCUMENT.content.privacyAcknowledgment.aiProcessing, { exact: true })).toBeVisible();
-  const research = page.getByRole('checkbox', { name: researchLabel, exact: true });
-  const privacy = page.getByRole('checkbox', { name: privacyLabel, exact: true });
-  const agree = page.getByRole('button', { name: 'Agree and continue', exact: true });
-  await expect(research).not.toBeChecked();
-  await expect(privacy).not.toBeChecked();
-  await expect(agree).toBeDisabled();
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Decline/ })).toHaveCount(0);
+  await expect(page.getByTestId('consent-agree')).toContainText('18 years of age or older');
+  const agree = agreeButton(page);
+  await expect(agree).toBeEnabled();
   const token = await sessionToken(page);
   expect((await consentStatus(request, token)).accepted).toBe(false);
-  await research.check();
-  await expect(agree).toBeDisabled();
-  await research.uncheck();
-  await privacy.check();
-  await expect(agree).toBeDisabled();
   expect(consentPosts).toEqual([]);
-  await research.check();
   await agree.click();
   await expect(page).toHaveURL(/\/app$/);
   expect(consentPosts).toEqual([{
@@ -63,8 +52,8 @@ test('existing account must explicitly acknowledge both sections; acceptance sur
   await expect(page).toHaveURL(/\/app$/);
   await page.goto('/consent');
   await expect(page).toHaveURL(/\/consent$/);
-  await expect(page.getByRole('status')).toContainText('Your acknowledgment was recorded');
-  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('You agreed on');
+  await expect(agreeButton(page)).toHaveCount(0);
   expect((await consentStatus(request, token)).acceptedAt).toBe(saved.acceptedAt);
 });
 
@@ -79,8 +68,7 @@ test('newly registered account is gated and cannot bypass consent through a prot
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   // Registration signs the new account in; the consent gate then takes over.
   await expect(page).toHaveURL(/\/consent$/);
-  await expect(page.getByRole('checkbox', { name: researchLabel, exact: true })).not.toBeChecked();
-  await expect(page.getByRole('checkbox', { name: privacyLabel, exact: true })).not.toBeChecked();
+  await expect(agreeButton(page)).toBeVisible();
   const token = await sessionToken(page);
   const blocked = await request.get(`${CONSENT_API}/progress`, { headers: { Authorization: `Bearer ${token}` } });
   expect(blocked.status()).toBe(403);
@@ -90,33 +78,28 @@ test('newly registered account is gated and cannot bypass consent through a prot
   expect((await consentStatus(request, token)).accepted).toBe(false);
 });
 
-test('declining signs out and does not save an acknowledgment', async ({ page, request }) => {
+test('not clicking I agree saves nothing, and every page stays behind the consent', async ({ page, request }) => {
   await signIn(page, TEST_ACCOUNTS.decline);
   await expect(page).toHaveURL(/\/consent$/);
   const token = await sessionToken(page);
-  await checkBoth(page);
-  await page.getByRole('button', { name: 'Decline and sign out', exact: true }).click();
-  await expect(page).toHaveURL(/\/login$/);
-  expect(await page.evaluate(() => sessionStorage.getItem('logic-lab-session'))).toBeNull();
+  await page.goto('/app');
+  await expect(page).toHaveURL(/\/consent$/);
   const status = await consentStatus(request, token);
   expect(status.accepted).toBe(false);
   expect(status.acceptedAt).toBeNull();
-  await page.goto('/app');
-  await expect(page).toHaveURL(/\/login$/);
 });
 
 test('save failure keeps the gate closed and permits an explicit retry', async ({ page, request }) => {
   await signIn(page, TEST_ACCOUNTS.saveError);
   await expect(page).toHaveURL(/\/consent$/);
   const token = await sessionToken(page);
-  await checkBoth(page);
   const failed = page.waitForResponse(response => response.url() === `${CONSENT_API}/research/consent` && response.request().method() === 'POST');
-  await page.getByRole('button', { name: 'Agree and continue', exact: true }).click();
+  await agreeButton(page).click();
   expect((await failed).status()).toBe(500);
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page).toHaveURL(/\/consent$/);
   expect((await consentStatus(request, token)).accepted).toBe(false);
-  await page.getByRole('button', { name: 'Agree and continue', exact: true }).click();
+  await agreeButton(page).click();
   await expect(page).toHaveURL(/\/app$/);
   expect((await consentStatus(request, token)).accepted).toBe(true);
 });
@@ -129,6 +112,5 @@ test('status failure blocks protected content until the real API succeeds on ret
   await expect(page.getByRole('heading', { name: "You're in. Welcome to Logic Lab." })).not.toBeVisible();
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
   await expect(page).toHaveURL(/\/consent$/);
-  await expect(page.getByRole('checkbox', { name: researchLabel, exact: true })).not.toBeChecked();
-  await expect(page.getByRole('checkbox', { name: privacyLabel, exact: true })).not.toBeChecked();
+  await expect(agreeButton(page)).toBeVisible();
 });

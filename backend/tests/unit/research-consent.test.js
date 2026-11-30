@@ -65,13 +65,18 @@ test('disabled consent never records acceptance and required service needs its r
 });
 
 test('the deployed consent file is published with no placeholders, and placeholders are refused', () => {
-  // consent-v1 was filled and published on 2026-11-24; consent-v2 (2026-11-25) changes only the
-  // procedures text for the 15-question tests. Loading fails if it regresses.
+  // consent-v1 was filled and published on 2026-11-24; consent-v2 (2026-11-25) changed the procedures
+  // text for the 15-question tests; consent-v3 (2026-11-26) is a plainer rewrite for the one-button
+  // "I agree" page, with no school section and the questionnaire given on paper; consent-v4
+  // (2026-11-27) changes only the procedures text to the 20-question v6 tests.
   const path = fileURLToPath(new URL('../../config/research-consent.json', import.meta.url));
   const { required, document } = loadResearchConsentConfig({ RESEARCH_CONSENT_MODE: 'required', RESEARCH_CONSENT_FILE: path });
   assert.equal(required, true);
-  assert.equal(document.version, 'consent-v2');
-  assert.match(document.content.researchConsent.procedures, /15-question pre-test/);
+  assert.equal(document.version, 'consent-v4');
+  assert.match(document.content.researchConsent.voluntaryParticipation, /18 or older/);
+  assert.doesNotMatch(JSON.stringify(document.content), /school section|ticking/i);
+  assert.match(document.content.researchConsent.procedures, /20-question pre-test/);
+  assert.match(document.content.researchConsent.procedures, /20-question post-test/);
   assert.doesNotMatch(JSON.stringify(document.content), /25-question/);
   const input = researchConsentFixture();
   input.content.researchConsent.contact = 'Researcher: [FILL IN: name and email]';

@@ -153,7 +153,7 @@ AUTH_EVALUATION_ENDS_AT=2026-12-03T03:30:00Z
 | One student mistypes a password repeatedly | up to 10 | 10 per account |
 
 **On the day:**
-- **Sessions:** `ACCESS_TOKEN_MINUTES=240` (in `render.yaml`) covers a three-hour session on one sign-in. A student who closes the tab signs back in, and their unsubmitted test answers are restored in that browser.
+- **Sessions:** sign-in tokens have no expiry (author decision 2026-11-26), so a student is never signed out during a session. A student who closes the tab signs back in, and their unsubmitted test answers are restored in that browser.
 - **Before the window opens:** don't let the class register. The ordinary limit is 15 registrations per IP per 15 minutes.
 - **Instances:** keep exactly one instance with autoscaling off. The counters live in the process.
 - **During the session:** don't deploy or restart. That would interrupt students, and it also resets the counters.

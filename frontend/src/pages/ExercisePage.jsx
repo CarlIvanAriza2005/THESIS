@@ -16,6 +16,19 @@ function CodeText({text}){return text.split('`').map((part,i)=>i%2?<code key={i}
 // AI explanation and the next-step guidance; it describes the formula, not the student.
 function AboutFormula({about}){return <section data-testid="about-formula" className="mt-6 rounded-2xl border border-stone-200 bg-stone-50 p-7" aria-labelledby="about-formula-heading"><h2 id="about-formula-heading" className="font-serif text-2xl">About this formula</h2><p className="mt-1 text-xs text-stone-500">A general concept note for this kind of formula. It does not diagnose your answer.</p><p className="mt-4 font-semibold">{about.concept}</p><p className="mt-2 leading-7 text-stone-700">{about.explanation}</p>{about.computerStudiesExample&&<p className="mt-3 text-sm leading-6 text-stone-600"><span className="font-semibold">In code: </span><CodeText text={about.computerStudiesExample}/></p>}</section>;}
 
+// The verdict and AI explanation open in a pop-up right after "Check answer", so the student
+// does not have to scroll. It opens once per attempt; Close (or Esc) hides it and the
+// "Show result and explanation again" button on the page reopens it.
+function ResultDialog({children}){
+  const dialog=useRef(null);
+  useEffect(()=>{const d=dialog.current;if(d&&!d.open)d.showModal();return()=>{if(d?.open)d.close();};},[]);
+  return <dialog ref={dialog} className="ux-dialog result-dialog" aria-labelledby="result-heading" aria-live="polite" data-testid="result">
+    <p className="eyebrow mb-3 text-stone-500">SYSTEM VERDICT &middot; RULE-BASED ASSESSMENT</p>
+    {children}
+    <button type="button" className="secondary-action" data-testid="close-result" onClick={()=>dialog.current.close()}>Close</button>
+  </dialog>;
+}
+
 // The next exercise after this one: same logic operation, at the student's current level when
 // there is one, in catalog order (wrapping). A suggestion only; the whole library stays open.
 function pickNext(exercises,current,result){
@@ -66,15 +79,17 @@ export default function ExercisePage(){
         submitLabel={busy?EXERCISE_SCREEN.checking:result?EXERCISE_SCREEN.again:EXERCISE_SCREEN.check} submitClass={result?'secondary-action':'primary'}>
         {error&&<p role="alert" className="error mt-5">{error}</p>}
       </ExerciseWorkspace>
-      {result&&<section className="mt-6 rounded-2xl border border-stone-200 bg-white p-7" aria-live="polite" data-testid="result">
-        <p className="eyebrow mb-3 text-stone-500">SYSTEM VERDICT &middot; RULE-BASED ASSESSMENT</p>
-        <h2 className="font-serif text-3xl">{result.isCorrect===true?'Correct':result.isCorrect===false?'Not quite right':'Answer not scored'}</h2>
+      {result&&<ResultDialog key={result.attemptId}>
+        <h2 id="result-heading" className="font-serif text-3xl">{result.isCorrect===true?'Correct':result.isCorrect===false?'Not quite right':'Answer not scored'}</h2>
         {wrong&&<WrongStep wrong={wrong}/>}
         {['checking','loading'].includes(feedback?.status)&&<p role="status" className="notice mt-5">{feedback.status==='loading'?'Preparing your explanation...':'Loading your feedback...'}</p>}
         {feedback?.explanation&&<div className="explanation-panel"><p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">{feedback.status==='reviewed'?'Why was I wrong? · Reviewed feedback':'Why was I wrong? · AI explanation'}</p><p className="mt-1 text-xs text-stone-500">Learning support &middot; separate from your system score</p><p data-testid="explanation" className="mt-2 leading-7">{feedback.explanation}</p><ExplanationRating key={result.attemptId} attemptId={result.attemptId}/></div>}
         {feedback?.status==='unavailable'&&<p role="status" className="notice mt-5">Your answer is saved, but an explanation is unavailable right now. You can review your steps or continue practicing.</p>}
         {nextId&&<Link className="primary mt-5 max-w-xs" data-testid="next-exercise" to={`/exercises/${nextId}`}>{EXERCISE_SCREEN.nextExercise} <span aria-hidden="true">&#8594;</span></Link>}
-        <div className="mt-6 border-t border-stone-100 pt-5"><h3 className="font-semibold">Your next step</h3><p className="mt-2 leading-7 text-stone-600">{nextMessage}</p>
+      </ResultDialog>}
+      {result&&<section className="mt-6 rounded-2xl border border-stone-200 bg-white p-7" data-testid="next-step">
+        <div><button type="button" className="text-sm font-semibold text-emerald-800 underline" data-testid="show-result" onClick={()=>document.querySelector('[data-testid="result"]')?.showModal()}>Show result and explanation again</button></div>
+        <div className="mt-4 border-t border-stone-100 pt-5"><h3 className="font-semibold">Your next step</h3><p className="mt-2 leading-7 text-stone-600">{nextMessage}</p>
           {profileMessage&&<p data-testid="remediation-profile" className="mt-2 leading-7 text-stone-600">{profileMessage}</p>}
           <p className="mt-3 text-sm text-stone-500">{result.mastery.sufficientEvidence?PRACTICE.progressLine(result.mastery.correctCount,result.mastery.scoredCount,result.mastery.mastered):PRACTICE.buildingLine(result.mastery.scoredCount)}{result.difficultyLevel===1?PRACTICE.warmUpNote:''}</p>
           {suggested.length>0&&<div data-testid="suggested-practice" className="mt-4"><p className="text-sm font-semibold">Suggested practice</p><p className="text-sm text-stone-500">These exercises practice a pattern that appeared in several of your recent answers.</p><ul className="mt-2 space-y-1">{suggested.map((s,i)=><li key={s.exerciseId}><Link className="text-emerald-800 underline" to={`/exercises/${s.exerciseId}`}>{PRACTICE.suggestedLink(i+1,s.targetConnective,s.difficultyLevel)}</Link></li>)}</ul></div>}

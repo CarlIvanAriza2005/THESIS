@@ -36,6 +36,9 @@ async function mock(page,{initial='not-started'}={}){
 test('one question per screen with the scenario above it; answers saved by option id and locked; submit at the end',async({page})=>{
   const {answers,requests,errors}=await mock(page);
   await page.goto(`${root}/cta/fixture-posttest`);
+  // Top bar: Home and Sign out, so a student can leave the CTA at any time (2026-11-26).
+  await expect(page.getByTestId('header-home')).toHaveAttribute('href','/app');
+  await expect(page.getByTestId('header-sign-out')).toBeVisible();
   await page.getByRole('button',{name:'Start the tasks'}).click();
   await expect(page.getByTestId('cta-counter')).toHaveText('Question 1 of 12');
   await expect(page.getByTestId('cta-scenario')).toContainText('Task 1 of 3: Task one');

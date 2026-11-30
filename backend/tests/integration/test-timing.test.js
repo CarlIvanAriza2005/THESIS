@@ -63,7 +63,7 @@ test('with timing, without timing (old client) and with malformed timing: same s
     assert.equal(run.submitted.status, 200, JSON.stringify(run.submitted.body));
     assert.deepEqual(Object.keys(run.submitted.body).sort(), ['resultsUrl', 'sessionId', 'status'], 'timing is not echoed');
     assert.deepEqual([run.results.correct, run.results.total], [1, 2], 'timing never changes the score');
-    assert.deepEqual(Object.keys(run.results).sort(), ['correct', 'kind', 'sessionId', 'status', 'submittedAt', 'testSetId', 'total'], 'no timing in results');
+    assert.deepEqual(Object.keys(run.results).sort(), ['converted', 'correct', 'kind', 'sessionId', 'status', 'submittedAt', 'testSetId', 'total'], 'no timing in results');
   }
   assert.deepEqual(await timingRows(timed.session.sessionId), [
     { position: 0, active_ms: 4200, first_answer_ms: 1800, answer_changes: 1, timing_version: 'test-timing-v1' },

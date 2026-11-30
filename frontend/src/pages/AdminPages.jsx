@@ -12,7 +12,19 @@ const REFRESH_MS = 30000;
 const num = (v, digits = 1) => (v === null || v === undefined || Number.isNaN(v) ? '—' : Number(v).toFixed(digits));
 const yes = v => (v ? 'Yes' : '—');
 const meanSd = d => (d?.n ? `${num(d.mean)} (${num(d.sd)})` : '—');
+// A participant's own test score with its version under it; * = not on the study form, so not in
+// the statistics (2026-11-27: the list shows every student's own test, whatever its version).
+// converted: a score from an older version shown on the newest one (e.g. 11/15 on v5 -> 15/20 on v6).
+// Scores, percentages and gains are whole numbers (author request 2026-11-29: no decimal point).
+const scoreCell = (value, form, inStatistics, key, converted) => value === null || value === undefined ? '—'
+  : <span key={key} data-testid={`score-${key}`}>{num(value,0)}{inStatistics ? '' : '*'}{form && <span className="block text-xs text-stone-500">{form}</span>}
+    {converted && <span className="block text-xs text-stone-500" data-testid="score-converted">{num(converted.correct,0)}/{converted.total}, converted from {converted.fromCorrect}/{converted.fromTotal} on {converted.from}</span>}</span>;
+const SCORE_NOTE = 'Scores from an earlier test version are shown converted to the current test and counted in the statistics. * = left out of the statistics. Gain compares the two scores shown.';
 const PHASE_LABEL = Object.freeze({pretest: 'Pre-test', practice: 'Practice', posttest: 'Post-test'});
+const BAND_SHORT = Object.freeze({'High Transfer': 'High'});
+const band = b => BAND_SHORT[b] ?? b ?? '—';
+// p as written in the report: "< .001", otherwise three decimals without the leading zero.
+const pText = p => (p === null || p === undefined ? '—' : p < 0.001 ? 'p < .001' : `p = ${p.toFixed(3).replace(/^0/, '')}`);
 
 function useAdmin(load, {refreshMs = 0} = {}) {
   const [data,setData]=useState(null),[error,setError]=useState(''),[updated,setUpdated]=useState(null);
@@ -42,7 +54,7 @@ function AdminShell({children}){
     <header className="border-b border-stone-200 bg-white"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
       <span className="mr-2 font-semibold">Logic Lab · Admin <span className="text-xs font-normal text-stone-500">(read-only)</span></span>
       <nav aria-label="Admin" className="flex flex-wrap gap-1">
-        <NavLink end to="/admin" className={tab}>Participants</NavLink><NavLink to="/admin/misconceptions" className={tab}>Misconceptions</NavLink>
+        <NavLink end to="/admin" className={tab}>Participants</NavLink><NavLink to="/admin/summary" className={tab}>Summary</NavLink><NavLink to="/admin/misconceptions" className={tab}>Misconceptions</NavLink>
         <NavLink to="/admin/mastery" className={tab}>Mastery</NavLink><NavLink to="/admin/cta" className={tab}>CTA</NavLink></nav>
       <button type="button" onClick={logout} className="ml-auto rounded-lg px-3 py-1.5 text-sm hover:bg-stone-100">Sign out</button>
     </div></header>
@@ -57,7 +69,40 @@ function ParticipantsPage(){
     <Status {...state}/>
     {state.data&&<Table testId="admin-participants" caption="Participants" head={['Code','Consent','Pre-test','Practice attempts','Post-test','CTA','Pre %','Post %','Gain']}
       rows={rows.map(p=>[<Link key="c" to={`/admin/students/${encodeURIComponent(p.code)}`} className="font-mono underline">{p.code}</Link>,
-        yes(p.consent),yes(p.pretestSubmitted),p.practiceAttempts,yes(p.posttestSubmitted),yes(p.ctaSubmitted),num(p.pre),num(p.post),num(p.gain)])}/>}
+        yes(p.consent),yes(p.pretestSubmitted),p.practiceAttempts,yes(p.posttestSubmitted),yes(p.ctaSubmitted),scoreCell(p.pre,p.preForm,p.preInStatistics,'pre',p.preConverted),scoreCell(p.post,p.postForm,p.postInStatistics,'post',p.postConverted),num(p.gain,0)])}/>}
+    {state.data&&<p className="mt-2 text-xs text-stone-500" data-testid="score-note">{SCORE_NOTE}</p>}
+  </AdminShell>;
+}
+
+// The headline results, worded as in the Chapter 4 report.
+function SummaryPage(){
+  const state=useAdmin(adminApi.summary,{refreshMs:REFRESH_MS});
+  const s=state.data?.summary;
+  const pp=s?.prePost, t=pp?.tTest;
+  const bands=s?Object.entries(s.cta.bands).map(([b,n])=>`${n} ${band(b)}`).join(', '):'';
+  const top=s?[...s.practiceMistakes.perConnective].filter(c=>c.frequency>0).sort((a,b)=>b.frequency-a.frequency).slice(0,2):[];
+  const rows=s?[
+    ['Complete datasets',`${s.completeDatasets} of ${s.analysed}, ${s.missing?`${s.missing} missing an instrument`:'no one missing an instrument'} (target ${s.target})`],
+    ['Pre-test → post-test',pp?`${num(pp.pre)}% → ${num(pp.post)}%, mean gain ${pp.gain>0?'+':''}${num(pp.gain)} points`:'—'],
+    [pp?.test==='Wilcoxon signed-rank'?'Wilcoxon signed-rank test':'Paired t-test',
+      pp?(pp.test==='paired t-test'&&t?`t(${t.df}) = ${num(t.t,2)}, ${pText(t.p)}, d = ${num(t.cohensD,2)} (${t.dLabel})`:pText(pp.wilcoxon.p)):'—'],
+    ['Hake normalized gain',pp?.hake?.g!=null?`${num(pp.hake.g,2)} (${pp.hake.label})`:'—'],
+    ['CTA',s.cta.n?`mean ${num(s.cta.mean)}%: ${bands}`:'—'],
+    ["CTA reliability (Cronbach's alpha)",s.alpha.value!=null?`${num(s.alpha.value,2)} (${s.alpha.interpretation})`:'—'],
+    ['Gain vs CTA (Objective 5)',s.objective5?`${s.objective5.method} = ${num(s.objective5.coefficient,2)}, ${pText(s.objective5.p)}`:'—'],
+    ['Practice mistakes',s.practiceMistakes.total&&top.length?`${num(top.reduce((a,c)=>a+c.percentage,0),0)}% ${top.map(c=>`${c.connective} (${num(c.percentage)}%)`).join(' or ')}`:'—'],
+    ['Flagged by the timing checks',s.flagged],
+  ]:[];
+  return <AdminShell><h1 className="font-serif text-3xl">Summary</h1>
+    <p className="mt-1 text-sm text-stone-600">The headline results, computed the same way as the Chapter 4 report.</p>
+    <Status {...state}/>
+    {s&&<>
+      <Table testId="admin-summary" caption="Summary" head={['Measure','Result']} rows={rows}/>
+      {s.converted?.length>0&&<p className="mt-2 text-xs text-stone-500" data-testid="admin-summary-converted">Includes {s.converted.length} score(s) from an earlier test version ({[...new Set(s.converted.map(c=>c.testSetId))].join(', ')}), converted to the current test by proportion (the same share correct). They are not in the per-level results or KR-20.</p>}
+      <h2 className="mt-6 font-semibold">Per connective (pre → post)</h2>
+      <Table testId="admin-summary-connectives" caption="Per connective, pre-test to post-test" head={['Connective','Pre-test %','Post-test %']}
+        rows={s.perConnective.map(c=>[operationLabel(c.connective),num(c.pre,0),num(c.post,0)])}/>
+    </>}
   </AdminShell>;
 }
 
@@ -112,7 +157,8 @@ function StudentPage(){
     <h1 className="mt-2 font-serif text-3xl">Participant <span className="font-mono">{code}</span></h1>
     {state.error?<p role="alert" className="error mt-4">{state.error}</p>:!d?<p role="status" className="mt-4">Loading…</p>:<>
       <Table testId="admin-student-summary" caption="Summary" head={['Consent','Pre %','Post %','Gain','Practice attempts','CTA']}
-        rows={[[yes(d.participant.consent),num(d.participant.pre),num(d.participant.post),num(d.participant.gain),d.participant.practiceAttempts,yes(d.participant.ctaSubmitted)]]}/>
+        rows={[[yes(d.participant.consent),scoreCell(d.participant.pre,d.participant.preForm,d.participant.preInStatistics,'pre',d.participant.preConverted),scoreCell(d.participant.post,d.participant.postForm,d.participant.postInStatistics,'post',d.participant.postConverted),num(d.participant.gain,0),d.participant.practiceAttempts,yes(d.participant.ctaSubmitted)]]}/>
+      <p className="mt-2 text-xs text-stone-500">{SCORE_NOTE}</p>
       <h2 className="mt-6 font-semibold">Practice per connective</h2>
       <Table testId="admin-student-connectives" caption="Practice per connective" head={['Connective','Attempts','Correct','Mastered']} rows={d.perConnective.map(c=>[operationLabel(c.connective),c.attempts,c.correct,yes(c.mastered)])}/>
       <h2 className="mt-6 font-semibold">Mistake codes</h2>
@@ -128,6 +174,7 @@ function StudentPage(){
 export default function AdminApp(){
   return <Routes>
     <Route index element={<ParticipantsPage/>}/>
+    <Route path="summary" element={<SummaryPage/>}/>
     <Route path="misconceptions" element={<MisconceptionsPage/>}/>
     <Route path="mastery" element={<MasteryPage/>}/>
     <Route path="cta" element={<CtaPage/>}/>

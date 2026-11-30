@@ -88,6 +88,27 @@ test('after a wrong answer: the wrong step, its correct value, the explanation, 
   expect(errors).toEqual([]);
 });
 
+test('the result and explanation open in a pop-up that can be closed and reopened',async({page})=>{
+  const {errors}=await mock(page);
+  await page.goto(`${root}/exercises/x1`);
+  await page.getByTestId('current-step').locator('label').filter({hasText:'True'}).click();
+  await page.getByRole('button',{name:'Next step'}).click();
+  await page.keyboard.press('t');
+  await page.getByRole('button',{name:'Check answer'}).click();
+  const dialog=page.getByRole('dialog',{name:'Not quite right'});
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByTestId('explanation')).toHaveText('AI EXPLANATION TEXT');
+  if(process.env.RESULT_SCREENSHOT)await page.screenshot({path:process.env.RESULT_SCREENSHOT});
+  await dialog.getByTestId('close-result').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('Your next step')).toBeVisible();
+  await page.getByTestId('show-result').click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 test('the glossary is split: tests get symbols and readings only; practice adds meanings from the server',async({page})=>{
   const {requests,errors}=await mock(page);
   await page.goto(`${root}/tests/sessions/s1`);

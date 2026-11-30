@@ -104,8 +104,7 @@ test('missing, forged, expired, wrong-audience and wrong-algorithm tokens fail',
     jwt.sign({}, secret, { ...options, audience: 'other', expiresIn: '15m' }),
     jwt.sign({}, secret, { ...options, issuer: 'other', expiresIn: '15m' }),
     jwt.sign({}, secret, { ...options, algorithm: 'HS384', expiresIn: '15m' }),
-    jwt.sign({}, secret, options),
-  ];
+  ];   // A token without exp is valid: tokens do not expire (author decision 2026-11-26).
   for (const token of invalid) assert.equal((await request(`/attempts/${randomUUID()}/diagnostics`, { token })).status, 401);
 });
 
@@ -128,7 +127,7 @@ test('violation insert failure rolls back the entire attempt transaction', async
 
 test('migration ledger makes repeat application safe', async () => {
   await migrate(pool);
-  assert.equal((await pool.query('SELECT name FROM schema_migrations')).rows.length, 16);   // 001-016
+  assert.equal((await pool.query('SELECT name FROM schema_migrations')).rows.length, 17);   // 001-017
 });
 
 test('stateful sequence drops difficulty, advances retry, reaches and loses mastery with owner isolation', async () => {

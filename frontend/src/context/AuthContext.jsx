@@ -20,7 +20,8 @@ export function AuthProvider({children}) {
   useEffect(() => {
     if(!session){sessionStore.clear();return;}
     const check=()=>{if(tokenExpiry(session.token)<=Date.now())expireSession();};
-    const timer=setTimeout(check,Math.max(0,tokenExpiry(session.token)-Date.now()));
+    // Tokens without an expiry (all new ones) never time out, so no timer is set for them.
+    const expiry=tokenExpiry(session.token),timer=Number.isFinite(expiry)?setTimeout(check,Math.max(0,expiry-Date.now())):null;
     window.addEventListener('focus',check);
     return()=>{clearTimeout(timer);window.removeEventListener('focus',check);};
   },[session]);

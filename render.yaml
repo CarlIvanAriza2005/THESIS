@@ -24,15 +24,18 @@ services:
         sync: false
       - key: OPENAI_API_KEY
         sync: false
-      # Covers one supervised evaluation session (about three hours, with margin)
-      # on a single sign-in, so a student is not signed out during a test.
-      # Whole minutes, 5-480; code default 15 when unset.
-      - key: ACCESS_TOKEN_MINUTES
-        value: "240"
       - key: CORS_ORIGINS
         sync: false
       # Enter the verified ingress hop count (normally 1 for direct Render ingress).
       - key: TRUST_PROXY_HOPS
+        sync: false
+      # Show-day sign-in window (ISO UTC, both or neither, at most 8 hours), e.g.
+      # 2026-12-01T00:00:00Z to 2026-12-01T08:00:00Z. Inside it a shared Wi-Fi IP
+      # gets 120 logins and 60 registrations per 15 minutes instead of 10/15.
+      # Leave both blank to keep the ordinary limits.
+      - key: AUTH_EVALUATION_STARTS_AT
+        sync: false
+      - key: AUTH_EVALUATION_ENDS_AT
         sync: false
       # Participant evaluation requires consent. Startup fails (and Render keeps the
       # previous instance) until backend/config/research-consent.json is complete,

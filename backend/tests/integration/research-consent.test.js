@@ -151,7 +151,7 @@ test('research consent HTTP enforcement, ownership, persistence and document rev
       assert.equal(result.body.error.code, 'RESEARCH_CONSENT_UNAVAILABLE');
       assert.equal((await disabled('/progress')).status, 200);
       await migrate(pool);
-      assert.equal((await pool.query('SELECT name FROM schema_migrations')).rows.length, 16);   // 001-016
+      assert.equal((await pool.query('SELECT name FROM schema_migrations')).rows.length, 17);   // 001-017
     });
   } finally {
     await Promise.all(servers.map(server => new Promise(resolve => server.close(resolve))));

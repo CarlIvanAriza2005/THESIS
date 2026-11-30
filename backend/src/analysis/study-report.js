@@ -73,6 +73,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
       [`Took the pre-test (${formLabel(s.forms?.pretest)})`, s.withPretest], [`Took the post-test (${formLabel(s.forms?.posttest)})`, s.withPosttest], ['Pre-test and post-test (paired)', s.paired],
       ['CTA submitted (scored automatically)', s.withCTA], [`**Complete datasets** (pre-test, post-test, CTA; target ${s.targetCompleteDatasets})`, `**${s.completeDatasets}**`],
       ...(s.questionnaireStudentResponses !== null ? [['Student questionnaire responses', s.questionnaireStudentResponses]] : [])]));
+  if (s.converted?.length) out.push(`**Converted scores included:** ${s.converted.length} test session(s) on an earlier version are analysed converted to the study form by proportion (the same share correct; e.g. 11/15 counts as 73.3%): ${s.converted.map(c => `${c.pseudonym} ${c.testSetId} (${c.items} items)`).join(', ')}. They are left out of the per-level results and KR-20, which need the study form's own items.`, '');
   if (s.otherForms) out.push(`${s.otherForms} test session(s) were on another test form and are not analysed.`, '');
   if (s.missing.length) out.push('**Attrition** (participants missing an instrument):', '', ...table(['Participant', 'Missing'], s.missing.map(m => [m.pseudonym, m.missing.join(', ')])));
   else out.push('No participant is missing an instrument.', '');
@@ -118,29 +119,15 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
     if (q.problems.length) out.push(`**Data problems:** ${q.problems.join('; ')}.`, '');
   }
 
-  // 4.10 AI output quality
-  const a = r.aiOutputQuality;
-  out.push('## 4.10 AI Output Quality', '');
-  if (!a) out.push('No AI ratings file supplied.', '');
-  else {
-    out.push(`${a.agreement} Each criterion and the overall AOQS must reach 4.00.`, '');
-    for (const round of a.byRound) {
-      out.push(`### Round: ${round.round} (${round.aiOutputs} AI outputs${round.fallbackItems ? `, ${round.fallbackItems} fallback explanations for comparison` : ''})`, '',
-        ...table(['Criterion', 'Ratings', 'Mean', 'Interpretation (Table 3-9)', 'Reaches 4.00'], [
-          ...Object.entries(round.criteria).filter(([, d]) => d.n).map(([cr, d]) => [cap(cr), d.n, f(d.mean), `${d.verbal} (${d.qualitative})`, yes(d.meetsThreshold)]),
-          ...(round.aoqs ? [['**AOQS**', round.aoqs.n, f(round.aoqs.mean), `${round.aoqs.verbal} (${round.aoqs.qualitative})`, yes(round.aoqs.meetsThreshold)]] : [])]),
-        `**${round.accepted ? 'Accepted' : 'Not accepted'}.**${round.criteriaBelowThreshold.length ? ` Below 4.00: ${round.criteriaBelowThreshold.join(', ')}.` : ''}`, '');
-      if (round.fallbackComparison) out.push(...table(['Fallback explanations (comparison)', 'Ratings', 'Mean'],
-        Object.entries(round.fallbackComparison).filter(([, d]) => d.n).map(([cr, d]) => [cap(cr), d.n, f(d.mean)])));
-    }
-  }
+  // The AI Output Quality section (formerly 4.10) is dropped (author decision 2026-11-30,
+  // adviser-approved): the AI feedback is evaluated only through the ISO/IEC 25010 questionnaires.
 
-  // 4.12 Effort screening, then every pre/post result again excluding flagged participants (after 4.11).
+  // 4.11 Effort screening, then every pre/post result again excluding flagged participants (after 4.10).
   const effortSection = () => {
     const ef = r.effort, x = r.excludingFlagged;
-    out.push('## 4.12 Test-taking effort and answer patterns', '',
+    out.push('## 4.11 Test-taking effort and answer patterns', '',
       `Response Time Effort (Wise & Kong, 2005): a response is a rapid guess when its active time is under ${ef.baseMs / 1000} s plus ${ef.perStepMs / 1000} s per intermediate step of the item. RTE is the share of a participant's timed items answered at or above that threshold; RTE < ${ef.flagBelow.toFixed(2)} on either test is flagged. A test whose answers are all the same or strictly alternating is flagged too. Response time = active time with the question on screen.`, '',
-      ...table(['', 'n'], [['Participants with timing', ef.timedParticipants], ['Item thresholds (3 s + 1 s per step)', [...new Set(ef.thresholds.map(t => t.thresholdMs))].sort((x, y) => x - y).map(ms => `${ms / 1000} s`).join(', ') || 'n/a'],
+      ...table(['', 'n'], [['Participants with timing', ef.timedParticipants], ['Item thresholds (2 s + 1 s per step)', [...new Set(ef.thresholds.map(t => t.thresholdMs))].sort((x, y) => x - y).map(ms => `${ms / 1000} s`).join(', ') || 'n/a'],
         ['**Flagged participants**', `**${ef.flagged.length}**`]]));
     const flagged = ef.perStudent.filter(e => e.flagged);
     if (flagged.length) out.push(...table(['Participant', 'Pre-test RTE', 'Post-test RTE', 'Reasons'],
@@ -153,9 +140,9 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
     renderObjective5(out, x.objective5, sub);
   };
 
-  // 4.11 Error log
+  // 4.10 Error log
   const e = r.errorLog;
-  out.push('## 4.11 Diagnostic error log and practice', '', `Total recorded misconception occurrences: ${e.totalViolations}.`, '',
+  out.push('## 4.10 Diagnostic error log and practice', '', `Total recorded misconception occurrences: ${e.totalViolations}.`, '',
     ...table(['Misconception', 'Connective', 'f', '%'], e.perMisconception.map(m => [`\`${m.violationIdentifier}\``, m.connective, m.frequency, f(m.percentage, 1)])),
     ...table(['Connective', 'f', '%'], e.perConnective.map(m => [cap(m.connective), m.frequency, f(m.percentage, 1)])),
     ...table(['Per participant', 'n', 'Mean', 'SD', 'Median', 'Min', 'Max'], [['Time on task (minutes, reconstructed sessions)', e.timeOnTaskMinutes],

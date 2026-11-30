@@ -115,7 +115,7 @@ test('the post-test: results are unchanged in shape, focus stays from the pre-te
   const preResults = (await request('GET', '/tests/sessions/' + (await pool.query(`SELECT id FROM test_sessions WHERE kind='pretest'`)).rows[0].id + '/results')).body;
   const post = await takeTest('posttest', correctAnswer);   // every final answer right
   const postResults = (await request('GET', `/tests/sessions/${post}/results`)).body;
-  const keys = ['correct', 'kind', 'sessionId', 'status', 'submittedAt', 'testSetId', 'total'];
+  const keys = ['converted', 'correct', 'kind', 'sessionId', 'status', 'submittedAt', 'testSetId', 'total'];
   assert.deepEqual(Object.keys(postResults).sort(), keys);
   assert.deepEqual(Object.keys(preResults).sort(), keys);
   assert.equal(postResults.total, items.length);

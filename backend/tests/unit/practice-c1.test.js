@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { parseFormula } from '../../src/domain/logic/formula-parser.js';
 import { variablesOf, reservationKey } from '../../src/domain/logic/reservation-identity.js';
 import { allAssignments, formulaRelation } from '../../src/domain/logic/test-overlap.js';
@@ -29,14 +29,7 @@ function practiceSources() {
   const templates = EXERCISE_TEMPLATES.filter(t => isPracticeTemplate(t.id)).flatMap(t =>
     allAssignments(variablesOf(parseFormula(t.formula))).map(a => ({ origin: `template ${t.id}`, version: `template-v1:${t.id}`, formula: t.formula, variableAssignment: a })));
   const manual = MANUAL_EXERCISE_FIXTURES.map(f => ({ origin: 'manual fixture', version: 'manual-test-v1', formula: f.formula, variableAssignment: f.assignment }));
-  const aiReports = ['ai-exercise-level1-batch/report.json',
-    ...(existsSync(new URL('ai-exercise-l23-batch/', docs)) ? readdirSync(new URL('ai-exercise-l23-batch/', docs), { withFileTypes: true })
-      .filter(d => d.isDirectory()).map(d => `ai-exercise-l23-batch/${d.name}/report.json`).filter(p => existsSync(new URL(p, docs))) : [])];
-  const ai = aiReports.flatMap(p => json(p).results.filter(r => r.stored).map(r => {
-    const item = r.exercise ?? r.candidate;
-    return { origin: `AI ${p.split('/')[0]} ${r.label}`, version: 'ai-rule-validated-v2', formula: item.formula, variableAssignment: item.variableAssignment };
-  }));
-  return { author, templates, manual, ai };
+  return { author, templates, manual };
 }
 const isTestItem = i => testKeys.has(keyOf(i.formula, i.variableAssignment));
 const isRetired = i => RETIRED_PRACTICE_VERSIONS.some(v => i.version.startsWith(v.versionPrefix))
@@ -48,7 +41,6 @@ test('every practice source is read', () => {
   assert.equal(s.author.length, 28);
   assert.ok(s.templates.length > 100);
   assert.equal(s.manual.length, 2);
-  assert.ok(s.ai.length >= 2);
 });
 
 test('no active practice item of any origin is identical or equivalent to a formal test item (decision C1)', () => {
@@ -74,6 +66,5 @@ test('each retirement is a real C1 violation in a committed source, with a reaso
 
 test('AI-generated exercises (ai-rule-validated-*) are retired as a whole version (author decision 2026-11-25)', () => {
   assert.deepEqual(RETIRED_PRACTICE_VERSIONS.map(v => [v.versionPrefix, v.reason, v.retiredOn]), [['ai-rule-validated-', 'ai-exercises-removed-2026-11-25', '2026-11-25']]);
-  const ai = practiceSources().ai;
-  assert.ok(ai.length > 0 && ai.every(isRetired), 'every AI exercise in the committed batch records counts as retired');
+  assert.ok(isRetired({ version: 'ai-rule-validated-v2' }), 'every AI exercise version counts as retired');
 });

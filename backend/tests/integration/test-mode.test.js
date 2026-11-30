@@ -39,7 +39,9 @@ after(async()=>{if(server)await new Promise(resolve=>server.close(resolve));if(d
 test('start returns fixed ordering and only student-safe fields, and resumes idempotently',async()=>{
   const started=await request('/tests/sessions',{testSetId:'pretest-v1'});assert.equal(started.status,200);session=started.body;
   assert.deepEqual(session.exercises.map(e=>e.exerciseId),[ids[1],ids[0]]);
-  for(const item of session.exercises)assert.deepEqual(Object.keys(item).sort(),['exerciseId','formula','variableAssignment','intermediateSteps'].sort());
+  for(const item of session.exercises)assert.deepEqual(Object.keys(item).sort(),['exerciseId','formula','english','variableAssignment','intermediateSteps'].sort());
+  // The English reading carries no answer: no truth value, only the formula in words.
+  for(const item of session.exercises)assert.doesNotMatch(item.english,/\b(true|false)\b/);
   assert.equal(session.kind,'pretest');assert.equal(session.status,'in-progress');
   assert.equal((await request('/tests/sessions',{testSetId:'pretest-v1'})).body.sessionId,session.sessionId);
   assert.equal((await request('/tests/sessions',{testSetId:'posttest-v1'})).status,409);

@@ -34,7 +34,7 @@ test('real API: register, login, protected page, bearer request, expiry, logout'
  await page.evaluate(async()=>{const {assessmentApi}=await import('/src/api/client.js');try{await assessmentApi.diagnostics('00000000-0000-4000-8000-000000000001');}catch{}});
  const authorized=await endpoint;expect(authorized.status()).toBe(409);expect((await authorized.json()).error.code).toBe('PRETEST_REQUIRED');
  expect((await authorized.request().allHeaders()).authorization).toMatch(/^Bearer /);
- // Sign out lives on the Profile page.
+ // Sign out is in the top bar of every student page (here: Profile).
  await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Profile',exact:true}).click();
  await page.getByRole('button',{name:'Sign out'}).click();
  await expect(page).toHaveURL(/login/);

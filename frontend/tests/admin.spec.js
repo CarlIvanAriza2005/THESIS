@@ -8,8 +8,8 @@ const root='http://127.0.0.1:5174';
 const forms={pretest:'pretest-v5',posttest:'posttest-v5'};
 const base={generatedAt:'2026-11-25T08:00:00.000Z',studyForms:forms,excluded:{testAccounts:1,adminAccounts:'never exported'}};
 const participants=[
-  {code:'Student1',pseudonym:'S-aaa',consent:true,pretestSubmitted:true,practiceAttempts:42,posttestSubmitted:true,ctaSubmitted:true,pre:40,post:80,gain:40},
-  {code:'Student2',pseudonym:'S-bbb',consent:true,pretestSubmitted:true,practiceAttempts:7,posttestSubmitted:false,ctaSubmitted:false,pre:53.333333,post:null,gain:null},
+  {code:'Student1',pseudonym:'S-aaa',consent:true,pretestSubmitted:true,practiceAttempts:42,posttestSubmitted:true,ctaSubmitted:true,pre:40,post:80,gain:40,preForm:'pretest-v6',postForm:'posttest-v6',preInStatistics:true,postInStatistics:true,preConverted:{testSetId:'pretest-v6',from:'pretest-v5',fromCorrect:6,fromTotal:15,correct:8,total:20}},
+  {code:'Student2',pseudonym:'S-bbb',consent:true,pretestSubmitted:true,practiceAttempts:7,posttestSubmitted:false,ctaSubmitted:false,pre:53.333333,post:null,gain:null,preForm:'pretest-v6',postForm:null,preInStatistics:false,postInStatistics:false},
   {code:'Student10',pseudonym:'S-ccc',consent:false,pretestSubmitted:false,practiceAttempts:0,posttestSubmitted:false,ctaSubmitted:false,pre:null,post:null,gain:null}];
 const CONNECTIVES=['negation','conjunction','disjunction','implication','biconditional'];
 const phase=(total,top)=>({total,top,perConnective:CONNECTIVES.map((connective,i)=>({connective,frequency:i===3?total:0,percentage:i===3?100:0}))});
@@ -51,7 +51,11 @@ for(const [label,viewport] of [['desktop',{width:1280,height:900}],['360 px',{wi
     await expect(table.getByRole('columnheader')).toHaveText(['Code','Consent','Pre-test','Practice attempts','Post-test','CTA','Pre %','Post %','Gain']);
     await expect(table.locator('tbody tr')).toHaveCount(3);
     expect(await table.locator('tbody tr td:first-child').allInnerTexts()).toEqual(['Student1','Student2','Student10']);
-    await expect(table.locator('tbody tr').first()).toContainText('40.0');
+    await expect(table.locator('tbody tr').first()).toContainText('40pretest-v6');
+    await expect(table.locator('tbody tr').first().getByTestId('score-pre')).toHaveText('40pretest-v68/20, converted from 6/15 on pretest-v5');
+    // A test on another version still shows its score, marked * (not in the statistics).
+    await expect(table.locator('tbody tr').nth(1).getByTestId('score-pre')).toHaveText('53*pretest-v6');
+    await expect(page.getByTestId('score-note')).toContainText('left out of the statistics');
     await expect(page.locator('main')).not.toContainText('@');   // codes only, never an email
     expect(await noSideScroll(page)).toBe(true);
 

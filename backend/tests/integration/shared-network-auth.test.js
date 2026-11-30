@@ -104,7 +104,7 @@ test('evaluation: 40 participants share one IP while account brute force is bloc
         algorithms: ['HS256'], issuer: 'logic-remediation', audience: 'logic-students',
       });
       assert.equal(claims.sub, registrations[i].body.studentId);
-      assert.equal(claims.exp - claims.iat, 900);
+      assert.equal(claims.exp, undefined);   // tokens do not expire
       assert.equal(credentialLookups.get(participants[i].email), 1);
     });
     const slowest = Math.ceil(Math.max(...registrations.map(r => r.elapsedMs), ...logins.map(r => r.elapsedMs)));

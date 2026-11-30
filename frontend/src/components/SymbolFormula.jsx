@@ -32,7 +32,17 @@ export default function SymbolFormula({tex,highlight=null,legend=true,testId}){
 }
 
 // Variable values as coloured chips: TRUE green, FALSE red.
-export function ValueChips({assignment}){
-  return <div className="my-5 flex flex-wrap justify-center gap-3" data-testid="value-chips">{Object.entries(assignment).map(([name,value])=>
-    <span key={name} data-testid={`value-${name}`} className={`value-chip ${value?'is-true':'is-false'}`}>{name} = {EXERCISE_SCREEN.valueText(value)}</span>)}</div>;
+// Then (practice only) the same values as a sentence ("p is true and q is false."), on its own
+// line. The pre-test and post-test pass sentence={false}: chips only (author decision 2026-11-26).
+export function ValueChips({assignment,sentence=true}){
+  return <>
+    <div className="my-5 flex flex-wrap justify-center gap-3" data-testid="value-chips">{Object.entries(assignment).map(([name,value])=>
+      <span key={name} data-testid={`value-${name}`} className={`value-chip ${value?'is-true':'is-false'}`}>{name} = {EXERCISE_SCREEN.valueText(value)}</span>)}</div>
+    {sentence&&<p className="value-sentence" data-testid="value-sentence">{EXERCISE_SCREEN.assignmentSentence(assignment)}</p>}
+  </>;
+}
+
+// The formula read in English, from the server (display only; never with values substituted).
+export function EnglishReading({english}){
+  return english?<p className="english-reading" data-testid="english-reading">{english}</p>:null;
 }

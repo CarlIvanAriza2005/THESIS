@@ -12,10 +12,10 @@ This supersedes earlier plans in this file wherever they differ.
    - There is no minimum gap between the tests. None exists in code or configuration (checked 2026-11-24), and none should be added.
    - The only ordering rule is the pre-test-first lock (patch 0004): the post-test is hidden and refused until that student has submitted the pre-test.
 2. **Reviewers:**
-   - The thesis adviser does the content review of all instruments (tests, questionnaires, CTA) and rates the AI outputs on the AI Output Quality Rubric.
+   - The thesis adviser does the content review of all instruments (tests, questionnaires, CTA). ~~She also rates the AI outputs on the AI Output Quality Rubric.~~
+   - **AI Output Quality rating dropped (author decision 2026-11-30, adviser-approved):** the AI feedback is evaluated only through the ISO/IEC 25010 questionnaires (its AI Feature Quality items). Removed: the Chapter 4 report section (formerly 4.10; the error log is now 4.10 and the effort screening 4.11), `analyze-study.js --ai-ratings`, the rating sample (`docs/ai-rating-sample/`, `docs/ai-output-rating.md`), `build-ai-rating-sample.js`, `score-rating-sample.js`, `rating-sample.js`, `score-ratings.js` and their tests. Kept: `rating-rubric.js`, whose Table 3-9 interpretation the questionnaire results use. This also supersedes the fallback-rating plan in verdict 8.
    - The three IT experts only answer the ISO/IEC 25010 expert questionnaire.
    - There is no CVI, and nothing in the repository is marked expert-reviewed.
-   - The rating tools default to one rater; Fleiss' kappa is reported only when two or more raters take part.
 3. **Sample:** 30 complete datasets; recruit 33-35 students.
 4. **Authentication limits:** no new limits.
    - The existing scheduled evaluation window (120 logins and 60 registrations per IP per 15 minutes, at most 8 hours) and `TRUST_PROXY_HOPS=1` cover about 35 students behind one IP.
@@ -122,7 +122,7 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
   - **`protected-test-items.js`:** templates, the audits and the content copy use it.
   - **The AOQS rubric module and scorer**, which are still used to rate the explanations.
   - **The migrations and the `ai_generation_logs` table**, which holds historical rows only; no destructive migration.
-- **Rating sample:** `docs/ai-rating-sample/` holds 30 AI feedback explanations, built with `scripts/build-ai-rating-sample.js` (see `docs/ai-output-rating.md`).
+- **Rating sample:** `docs/ai-rating-sample/` held 30 AI feedback explanations, built with `scripts/build-ai-rating-sample.js`. Removed on 2026-11-30 together with the AI Output Quality rating (see below).
 - **Figures:** `AIExerciseService` is gone from the class diagrams, and `ai_generation_logs` from the ERDs; it is listed as historical in `docs/figures/README.md`.
 
 ## Read-only admin dashboard (author decision 2026-11-25)
@@ -201,6 +201,10 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 - **No pilot group.** The 10-student pilot is cancelled. KR-20 (tests) and Cronbach's alpha (questionnaires) come from the study sample.
 - **Response Time Effort thresholds are rule-based:** a response is a rapid guess when its active time is under 3 seconds plus 1 second per intermediate step of that item. RTE = share of a participant's timed items at or above the threshold; flagged when RTE < 0.90 on either test, or when a test's answers are all the same or strictly alternating.
 - RTE uses active on-screen time per question. The export no longer takes `--pilot-accounts`, and `analyze-study.js` no longer takes `--pilot`; `--test-accounts` stays. Method: `docs/chapter4-effort-screening.md`.
+
+## Effort threshold base 2 s (author decision 2026-11-29)
+
+- The rapid-guess threshold is now **2 s plus 1 s per intermediate step** (was 3 s + 1 s): `RTE_BASE_MS = 2000` in `src/analysis/effort.js`. Rationale, the alternatives compared and the effect on the study data: `docs/chapter4-effort-screening.md`.
 
 ## IT experts and questionnaire reliability (author decisions 2026-11-25)
 

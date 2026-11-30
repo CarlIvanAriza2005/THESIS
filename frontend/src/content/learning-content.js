@@ -184,6 +184,7 @@ export const NEXT_ACTIONS = Object.freeze({
   'continue-practice': 'Continue practicing',
   'start-practice': 'Start practicing',
   'take-posttest': 'Take the post-test',
+  'take-cta': 'Take the CTA tasks',
   'view-progress': 'View your progress',
 });
 export const DASHBOARD = Object.freeze({
@@ -222,6 +223,9 @@ export const STUDY_PLAN = Object.freeze({
 });
 export const TEST_RESULTS = Object.freeze({
   submitted: 'Your complete test has been submitted. This score is separate from your practice progress.',
+  score: (correct, total) => `${correct} / ${total} correct`,
+  // A test of another length (the earlier 15-question tests) shown out of 20, always with the raw score.
+  convertedNote: (correct, total) => `Converted from ${correct} / ${total}: your test had ${total} questions, and scores are now shown out of 20.`,
 });
 // Landing-page sentences that said "connective" (the Section 1 truth-rule example changes in a later prompt).
 export const LANDING = Object.freeze({
@@ -281,7 +285,6 @@ export const JOURNEY = Object.freeze({
     { key: 'practice', label: 'Practice' },
     { key: 'posttest', label: 'Post-test' },
     { key: 'tasks', label: 'Tasks' },
-    { key: 'questionnaire', label: 'Questionnaire' },
   ]),
   current: 'You are here',
   done: 'Done',
@@ -302,6 +305,13 @@ export const EXERCISE_SCREEN = Object.freeze({
   back: 'Back to exercises',
   symbolsLabel: 'Symbols in this formula:',
   valueText: value => (value ? 'TRUE' : 'FALSE'),
+  // The values on their own line, never substituted into the English reading of the formula.
+  assignmentSentence: assignment => {
+    const parts = Object.entries(assignment).map(([name, value]) => `${name} is ${value ? 'true' : 'false'}`);
+    return `${parts.length < 3 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}`}.`;
+  },
+  // A step's English reading (from the server), after its symbols in the step question.
+  stepEnglish: english => ` — ${english}`,
   stepOf: (i, n) => `Step ${i} of ${n}`,
   stepQuestion: 'what is the value of',
   finalQuestion: 'final answer: what is the value of the whole statement?',
@@ -353,7 +363,7 @@ export const DEMO_TEXT = Object.freeze({
 // The question count comes from the test itself, never from this file. No timing is ever shown.
 export const TEST_RUNNER = Object.freeze({
   questionOf: (i, n) => `Question ${i} of ${n}`,
-  stepLabel: (j, formula) => `Step ${j}: ${formula}`,
+  stepLabel: (j, formula, english) => `Step ${j}: ${formula}${english ? ` — ${english}` : ''}`,
   finalLabel: 'Final answer',
   back: 'Back',
   next: 'Next',
@@ -371,6 +381,10 @@ export const TEST_RUNNER = Object.freeze({
   submit: 'Finish and submit all answers',
   submitting: 'Submitting complete test…',
   backToLast: 'Back to the last question',
+  // Shortcut after answering a question opened from the review screen.
+  missedDone: 'Answered. Where to next?',
+  nextMissed: i => `Next missed question (Question ${i})`,
+  backToReview: 'Back to review',
 });
 
 // ---------------------------------------------------------------------------------------

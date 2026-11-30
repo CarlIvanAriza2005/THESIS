@@ -10,9 +10,9 @@ const exercise={exerciseId:'exercise-demo',targetConnective:'conjunction',diffic
 const mastery={scoredCount:5,correctCount:4,accuracy:.8,sufficientEvidence:true,mastered:true};
 const rows=['negation','conjunction','disjunction','implication','biconditional'].map((connectiveType,i)=>({connectiveType,hasAttempts:i<3,masteryStatus:i===0?'mastered':'not-mastered',currentDifficulty:i<3?2:null,mastery:i===0?mastery:{scoredCount:i<3?3:0,correctCount:i<3?2:0,accuracy:i<3?2/3:null,sufficientEvidence:false,mastered:false}}));
 
-test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',async({page})=>{
+test('UX layouts, keyboard, drafts, glossary and accessible progress',async({page})=>{
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
-  await page.addInitScript(session=>sessionStorage.setItem('logic-lab-session',JSON.stringify(session)),{token:token(115),email:'preview@example.test'});
+  await page.addInitScript(session=>sessionStorage.setItem('logic-lab-session',JSON.stringify(session)),{token:token(900),email:'preview@example.test'});
   const submissions=[];
   await page.route('**/api/v1/**',async route=>{
     const path=new URL(route.request().url()).pathname;
@@ -32,7 +32,6 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   await page.goto(`${root}/exercises/exercise-demo`);
   await expect(page.getByTestId('exercise-formula')).toBeVisible();
   await expect(page.getByText('· Standard',{exact:false})).toBeVisible();
-  await expect(page.locator('.session-warning')).toBeVisible();
   // Steps come one at a time; T/F answer the current step.
   await page.keyboard.press('t');
   await expect(page.locator('input[name="/right"][value="true"]')).toBeChecked();
@@ -52,11 +51,6 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   await page.getByRole('button',{name:'Next step'}).click();
   await expect(page.locator('input[name="final"][value="false"]')).toBeChecked();
   await page.screenshot({path:`${folder}/exercise.png`,fullPage:true});
-  await page.getByRole('button',{name:'Renew session',exact:true}).click();
-  await page.getByLabel('Password',{exact:true}).fill('preview-password-only');
-  await page.getByRole('dialog').getByRole('button',{name:'Renew session'}).click();
-  await expect(page.getByRole('dialog')).not.toBeVisible();
-  await expect(page.locator('.session-warning')).toHaveCount(0);
   await expect(page.locator('input[name="final"][value="false"]')).toBeChecked();   // still on the final step, draft kept
   await page.locator('input[name="final"][value="true"]').check();
   await page.getByRole('button',{name:'Check answer',exact:true}).click();
@@ -67,6 +61,7 @@ test('UX layouts, keyboard, drafts, glossary, renewal and accessible progress',a
   await page.getByRole('heading',{name:'Not quite right'}).scrollIntoViewIfNeeded();
   await page.evaluate(()=>window.scrollTo(0,document.body.scrollHeight));
   await page.screenshot({path:`${folder}/feedback.png`});
+  await page.getByTestId('close-result').click();   // the result pop-up covers the page until closed
   await page.getByRole('link',{name:'Progress',exact:true}).click();
   await expect(page.getByTestId('progress-negation')).toContainText('Got it ✓');
   await expect(page.getByRole('meter')).toHaveCount(5);

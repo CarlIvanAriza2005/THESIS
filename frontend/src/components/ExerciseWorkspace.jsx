@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import SymbolFormula,{ValueChips} from './SymbolFormula.jsx';
+import SymbolFormula,{ValueChips,EnglishReading} from './SymbolFormula.jsx';
 import {EXERCISE_SCREEN,STEP_NOTES} from '../content/learning-content.js';
 
 // One exercise, step by step: "Step 1 of 3: what is the value of p → q?" with that part of the
@@ -29,13 +29,14 @@ export default function ExerciseWorkspace({exercise,answers,onChoose,busy=false,
   return <section className="mt-8 rounded-2xl border border-stone-200 bg-white p-6 sm:p-9">
     <Note field="formula"/>
     <div className="overflow-x-auto py-4 text-center text-3xl" data-testid="exercise-formula"><SymbolFormula tex={exercise.formulaTex} highlight={isFinal?null:steps[index].formulaTex}/></div>
+    <EnglishReading english={exercise.english}/>
     <Note field="values"/>
     <ValueChips assignment={exercise.variableAssignment}/>
     <form onSubmit={submit}><fieldset disabled={busy}>
       <Note field="steps"/>
       {steps.length>0&&<p className="mt-6 text-sm text-stone-600" data-testid="practice-step-note">{STEP_NOTES.practice}</p>}
       <fieldset className="answer-group step-card" data-answer={name} data-testid="current-step">
-        <legend className="step-question"><span data-testid="step-counter">{EXERCISE_SCREEN.stepOf(index+1,total)}</span>: {isFinal?EXERCISE_SCREEN.finalQuestion:<>{EXERCISE_SCREEN.stepQuestion} <SymbolFormula tex={steps[index].formulaTex} legend={false}/>?</>}</legend>
+        <legend className="step-question"><span data-testid="step-counter">{EXERCISE_SCREEN.stepOf(index+1,total)}</span>: {isFinal?EXERCISE_SCREEN.finalQuestion:<>{EXERCISE_SCREEN.stepQuestion} <SymbolFormula tex={steps[index].formulaTex} legend={false}/>{steps[index].english&&<span data-testid="step-english">{EXERCISE_SCREEN.stepEnglish(steps[index].english)}</span>}?</>}</legend>
         <Note field="buttons"/>
         <div className="answer-options large">{['true','false'].map(v=><label key={v} className={`answer-choice ${answers[name]===v?'is-selected':''}`}>
           <input type="radio" name={name} value={v} checked={answers[name]===v} onChange={()=>onChoose(name,v)}/>

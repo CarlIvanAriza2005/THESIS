@@ -12,9 +12,11 @@ import { createPretestFocusService } from './pretest-focus.service.js';
 //   4 a connective not yet mastered      -> Continue / Start practicing (first in course order)
 //   5 a post-test exists and isn't taken -> Take the post-test (once all five are mastered)
 //   6 otherwise                          -> View your progress
-export function nextAction({ activeSessionId, testKinds, submittedKinds, studyPlanOpen, progress }) {
+// ctaPosttestId: the submitted post-test's session while its CTA tasks are not yet submitted.
+export function nextAction({ activeSessionId, testKinds, submittedKinds, studyPlanOpen, progress, ctaPosttestId = null }) {
   if (activeSessionId) return { action: 'continue-test', to: `/tests/sessions/${activeSessionId}` };
   if (!submittedKinds.includes('pretest')) return { action: 'take-pretest', to: '/tests' };
+  if (ctaPosttestId) return { action: 'take-cta', to: `/cta/${ctaPosttestId}` };
   if (studyPlanOpen > 0) return { action: 'study-plan', to: '/study-plan' };
   const row = c => progress.find(r => r.connectiveType === c);
   const unfinished = CONNECTIVES.find(c => row(c)?.hasAttempts && row(c)?.masteryStatus !== 'mastered') ??
@@ -25,7 +27,7 @@ export function nextAction({ activeSessionId, testKinds, submittedKinds, studyPl
       ? { action: 'continue-practice', connective: unfinished, to: `/exercises?connective=${unfinished}&level=${r.currentDifficulty}` }
       : { action: 'start-practice', connective: unfinished, to: `/exercises?connective=${unfinished}` };
   }
-  if (testKinds.includes('posttest') && !submittedKinds.includes('posttest')) return { action: 'take-posttest', to: '/tests' };
+  if (testKinds.includes('posttest') && !submittedKinds.includes('posttest')) return { action: 'take-posttest', to: '/tests?start=posttest' };
   return { action: 'view-progress', to: '/progress' };
 }
 
@@ -38,6 +40,8 @@ export function createDashboardService({ students, testRepository, progressReade
         progressReader.findForStudent(studentId), studyPlanService.plan(studentId)]);
       // Step tracker: whether CTA tasks were submitted (the questionnaire is outside the system).
       const tasksSubmitted = ctaRepository ? await ctaRepository.hasSubmission(studentId) : false;
+      const ctaPosttestId = ctaRepository && !tasksSubmitted && submittedKinds.includes('posttest') && testRepository.submittedPosttestId
+        ? await testRepository.submittedPosttestId(studentId) : null;
       const openEpisodes = plan.status === 'available' ? plan.episodes.filter(e => e.status !== 'resolved') : [];
       const needsAttention = [
         ...openEpisodes.map(e => ({ kind: 'study-plan', connective: e.connective, violationIdentifier: e.violationIdentifier, to: '/study-plan' })),
@@ -49,7 +53,7 @@ export function createDashboardService({ students, testRepository, progressReade
       const showFocus = submittedKinds.includes('pretest') && !submittedKinds.includes('posttest') && !activeSessionId;
       return { fullName: profile?.fullName ?? null, practiceOpen: submittedKinds.includes('pretest'), tasksSubmitted,
         focus: showFocus ? (await focusService.focus(studentId)).areas : null,
-        nextAction: nextAction({ activeSessionId, testKinds: sets.map(s => s.kind), submittedKinds, studyPlanOpen: openEpisodes.length, progress }),
+        nextAction: nextAction({ activeSessionId, testKinds: sets.map(s => s.kind), submittedKinds, studyPlanOpen: openEpisodes.length, progress, ctaPosttestId }),
         summary: { mastered: progress.filter(r => r.masteryStatus === 'mastered').length, total: CONNECTIVES.length,
           practiced: progress.filter(r => r.hasAttempts).length, tests: { pretest: submittedKinds.includes('pretest'), posttest: submittedKinds.includes('posttest') } },
         needsAttention };

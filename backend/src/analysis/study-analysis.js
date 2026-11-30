@@ -1,14 +1,13 @@
 // Chapter 4 analysis (manuscript 3.8.3). Pure: takes parsed inputs, returns every number.
 // No database, no file I/O; scripts/analyze-study.js reads the files and writes the report.
 import * as S from './stats.js';
-import { interpretMean, round2, ACCEPTABILITY_THRESHOLD } from './rating-rubric.js';
+import { interpretMean, round2 } from './rating-rubric.js';
 import { summarizeCTA } from '../domain/cta/rubric.js';
 import { VIOLATION_IDENTIFIERS } from '../domain/diagnostics/rule-violation-identifier.js';
 import { itemThresholds, responseTimeEffort, RTE_BASE_MS, RTE_PER_STEP_MS, RTE_FLAG_BELOW } from './effort.js';
 
 export const CONNECTIVES = Object.freeze(['negation', 'conjunction', 'disjunction', 'implication', 'biconditional']);
 export const CTA_BANDS = Object.freeze(['High Transfer', 'Moderate', 'Partial', 'Minimal']);
-export const AI_CRITERIA = Object.freeze(['clarity', 'accuracy', 'relevance', 'variety']);
 const PREFIX_CONNECTIVE = { NEG: 'negation', AND: 'conjunction', OR: 'disjunction', IMP: 'implication', IFF: 'biconditional' };
 
 const bool = v => v === true || v === 'true';
@@ -47,7 +46,12 @@ export function hakeGain(prePct, postPct) {
 // never hard-coded (v5: 15 items, 3 per operation; 10 at Level 2 and 5 at Level 3). Sessions
 // on any other set are counted in otherForms and not analysed. Items per level come from the
 // export's level column; an export without it gives no per-level results.
-function forms(testItems, included) {
+// convertOtherVersions (author decision 2026-11-29, adviser-approved): a participant with no
+// session on the study form of a kind is analysed on their latest session of that kind on another
+// version (e.g. pretest-v5, 15 items), as a percentage, i.e. converted to the study form's length
+// by proportion. Those sessions are listed in `converted` and left out of per-level results and
+// KR-20 (both need the study form's exact items). Off by default.
+function forms(testItems, included, { convertOtherVersions = false } = {}) {
   const sets = new Map();
   for (const r of testItems) {
     if (!included.has(r.pseudonym)) continue;
@@ -57,8 +61,19 @@ function forms(testItems, included) {
     sets.get(key).items.push({ position: Number(r.position), connective: r.connective, level, correct: bool(r.isCorrect) ? 1 : 0 });
   }
   const out = { pretest: new Map(), posttest: new Map() }, otherForms = [], info = { pretest: null, posttest: null };
+  const converted = { pretest: new Set(), posttest: new Set() };
+  const byVersion = (a, b) => a.testSetId.localeCompare(b.testSetId, 'en', { numeric: true });
   for (const kind of ['pretest', 'posttest']) {
-    const mine = [...sets.values()].filter(s => s.kind === kind);
+    let mine = [...sets.values()].filter(s => s.kind === kind);
+    // With convertOtherVersions, the pre-test is the student's first one (author decision
+    // 2026-11-29): a pre-test on a newer version taken later, after the intervention, is not a
+    // pre-test; it is listed in otherForms. Without it (study forms only) this does not apply.
+    if (kind === 'pretest' && convertOtherVersions) {
+      const first = new Map();
+      for (const s of [...mine].sort(byVersion)) if (!first.has(s.pseudonym)) first.set(s.pseudonym, s);
+      for (const s of mine) if (first.get(s.pseudonym) !== s) otherForms.push({ pseudonym: s.pseudonym, kind, testSetId: s.testSetId, items: s.items.length, laterPretest: true });
+      mine = [...first.values()];
+    }
     for (const s of mine) s.items.sort((a, b) => a.position - b.position);
     const tally = new Map();
     for (const s of mine) tally.set(s.testSetId, (tally.get(s.testSetId) ?? 0) + 1);
@@ -70,11 +85,16 @@ function forms(testItems, included) {
         ? Object.fromEntries([...new Set(sample.items.map(i => i.level))].sort().map(l => [l, sample.items.filter(i => i.level === l).length])) : null };
     for (const s of mine) {
       if (s.testSetId === main && s.items.length === info[kind].items) out[kind].set(s.pseudonym, s);
-      else otherForms.push({ pseudonym: s.pseudonym, kind, testSetId: s.testSetId, items: s.items.length });
+    }
+    const latestFirst = [...mine].sort((a, b) => b.testSetId.localeCompare(a.testSetId, 'en', { numeric: true }));
+    for (const s of latestFirst) {
+      if (out[kind].get(s.pseudonym) === s) continue;
+      if (convertOtherVersions && !out[kind].has(s.pseudonym)) { out[kind].set(s.pseudonym, s); converted[kind].add(s.pseudonym); continue; }
+      otherForms.push({ pseudonym: s.pseudonym, kind, testSetId: s.testSetId, items: s.items.length });
     }
   }
   for (const s of sets.values()) if (!out[s.kind]) otherForms.push({ pseudonym: s.pseudonym, kind: s.kind, testSetId: s.testSetId, items: s.items.length });
-  return { ...out, otherForms, info };
+  return { ...out, otherForms, info, converted };
 }
 
 // Rule 6: CTA as ordered multiple choice, scored automatically (author decision 2026-11-25).
@@ -177,42 +197,22 @@ function questionnaires(rows, map) {
   return { byForm, reliability, reliabilityScope: 'student questionnaire only; expert questionnaire: weighted means only', mapProvided: Boolean(map?.length), problems };
 }
 
-// Rule 9: AI Output Quality per round (one rater; no agreement statistic).
-function aiQuality(rows) {
-  if (!rows?.length) return null;
-  const rounds = [...new Set(rows.map(r => r.round))];
-  const problems = [];
-  const summarize = list => Object.fromEntries(AI_CRITERIA.map(c => {
-    const values = list.map(r => num(r[c])).filter(v => v !== null);
-    for (const v of values) if (!Number.isInteger(v) || v < 1 || v > 5) problems.push(`value ${v} outside 1-5 (${c})`);
-    const m = values.length ? S.mean(values) : null;
-    return [c, { n: values.length, mean: m, ...(m === null ? {} : { rounded: round2(m), ...interpretMean(m), meetsThreshold: m >= ACCEPTABILITY_THRESHOLD }) }];
-  }));
-  const byRound = rounds.map(round => {
-    const mine = rows.filter(r => r.round === round), ai = mine.filter(r => (r.source ?? 'ai') === 'ai'), fallback = mine.filter(r => r.source === 'fallback');
-    const criteria = summarize(ai);
-    const all = ai.flatMap(r => AI_CRITERIA.map(c => num(r[c])).filter(v => v !== null));
-    const aoqs = all.length ? S.mean(all) : null;
-    const failing = Object.entries(criteria).filter(([, d]) => d.n && !d.meetsThreshold).map(([c]) => c);
-    return { round, aiOutputs: ai.length, fallbackItems: fallback.length, criteria,
-      aoqs: aoqs === null ? null : { n: all.length, mean: aoqs, rounded: round2(aoqs), ...interpretMean(aoqs), meetsThreshold: aoqs >= ACCEPTABILITY_THRESHOLD },
-      accepted: aoqs !== null && aoqs >= ACCEPTABILITY_THRESHOLD && failing.length === 0, criteriaBelowThreshold: failing,
-      fallbackComparison: fallback.length ? summarize(fallback) : null };
-  });
-  return { raters: 1, agreement: 'One rater (the thesis adviser): no kappa.', byRound, problems };
-}
+// Rule 9 (AI Output Quality rating) is dropped (author decision 2026-11-30, adviser-approved): the
+// AI feedback explanations are evaluated only through the ISO/IEC 25010 questionnaires.
 
 export function analyzeStudy({ students = [], testItems = [], ctaResponses = [], violations = [], episodes = [],
-  questionnaire = null, questionnaireMap = null, aiRatings = null, timings = [], testFlags = [], testViolations = [], mastery = [] } = {}) {
+  questionnaire = null, questionnaireMap = null, timings = [], testFlags = [], testViolations = [], mastery = [] } = {},
+  { convertOtherVersions = false } = {}) {
   // Rule 11: exclusions.
   const testAccounts = students.filter(s => bool(s.testAccount)).map(s => s.pseudonym);
   const included = new Set(students.filter(s => !bool(s.testAccount)).map(s => s.pseudonym));
-  const f = forms(testItems, included);
+  const f = forms(testItems, included, { convertOtherVersions });
+  const isConverted = p => f.converted.pretest.has(p) || f.converted.posttest.has(p);
   const ctaResult = ctaScores(ctaResponses, included);
   const ctaFlagged = new Set(ctaResult.effort.filter(e => e.flagged).map(e => e.pseudonym));
 
   // Test-taking effort: Response Time Effort and answer patterns (effort.js). Each item's threshold
-  // is 3 s + 1 s per intermediate step (its steps come from test-items.csv); a participant is flagged
+  // is 2 s + 1 s per intermediate step (its steps come from test-items.csv); a participant is flagged
   // when RTE < 0.90 on a study form or the answers on it are all the same or strictly alternating.
   const thresholds = itemThresholds(testItems.filter(t => ['pretest', 'posttest'].some(kind => t.kind === kind && t.testSetId === f.info[kind]?.testSetId)));
   const effortPerStudent = [...included].sort().map(p => {
@@ -231,7 +231,7 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
     return entry;
   });
   const flaggedSet = new Set(effortPerStudent.filter(e => e.flagged).map(e => e.pseudonym));
-  const effort = { method: 'Response Time Effort (Wise & Kong, 2005); rule-based thresholds: 3 s + 1 s per intermediate step', baseMs: RTE_BASE_MS,
+  const effort = { method: 'Response Time Effort (Wise & Kong, 2005); rule-based thresholds: 2 s + 1 s per intermediate step', baseMs: RTE_BASE_MS,
     perStepMs: RTE_PER_STEP_MS, flagBelow: RTE_FLAG_BELOW,
     timedParticipants: effortPerStudent.filter(e => (e.pretest?.timedItems ?? 0) + (e.posttest?.timedItems ?? 0) > 0).length,
     thresholds: [...thresholds.entries()].map(([key, t]) => { const [kind, testSetId, position] = key.split('|'); return { kind, testSetId, position: Number(position), ...t }; })
@@ -260,10 +260,11 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
     // Per level (Level 2 /15 and Level 3 /5 on v4): descriptive only, beside the totals. Correct
     // answers (M, SD) and percentages; levels from the pre-test form (both forms share them).
     const levels = f.info.pretest?.perLevel && f.info.posttest?.perLevel ? Object.keys(f.info.pretest.perLevel).map(Number) : [];
-    const perLevel = paired.length ? levels.map(level => {
+    const exact = paired.filter(p => !isConverted(p));   // per level needs the study form's own items
+    const perLevel = exact.length ? levels.map(level => {
       const correct = (form, p) => S.sum(form.get(p).items.filter(i => i.level === level).map(i => i.correct));
       const items = f.info.pretest.perLevel[level];
-      const pre = paired.map(p => correct(f.pretest, p)), post = paired.map(p => correct(f.posttest, p));
+      const pre = exact.map(p => correct(f.pretest, p)), post = exact.map(p => correct(f.posttest, p));
       return { level, items, postItems: f.info.posttest.perLevel[level] ?? 0, descriptiveOnly: true,
         preCorrect: S.describe(pre), postCorrect: S.describe(post),
         pre: S.describe(pre.map(v => pct(v, items))), post: S.describe(post.map(v => pct(v, items))),
@@ -271,7 +272,7 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
     }) : [];
     // Rule 5: KR-20 per form, on every kept participant who took that form.
     const reliability = ['pretest', 'posttest'].map(kind => {
-      const rows = [...f[kind].entries()].filter(([p]) => keep(p)).map(([, s]) => s.items.map(i => i.correct));
+      const rows = [...f[kind].entries()].filter(([p]) => keep(p) && !f.converted[kind].has(p)).map(([, s]) => s.items.map(i => i.correct));
       const value = rows.length >= 2 ? S.kr20(rows) : null;
       return { form: kind, testSetId: f.info[kind]?.testSetId ?? null, n: rows.length, k: f.info[kind]?.items ?? null, kr20: value, interpretation: S.reliabilityLabel(value) };
     });
@@ -353,6 +354,7 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
       withPretest: [...included].filter(p => f.pretest.has(p)).length, withPosttest: [...included].filter(p => f.posttest.has(p)).length,
       paired: paired.length, withCTA: [...ctaResult.perStudent.keys()].filter(p => included.has(p)).length, completeDatasets: complete, targetCompleteDatasets: 30,
       forms: f.info, otherForms: f.otherForms.length, missing: attrition.filter(a => a.missing.length),
+      converted: ['pretest', 'posttest'].flatMap(kind => [...f.converted[kind]].sort().map(p => ({ pseudonym: p, kind, testSetId: f[kind].get(p).testSetId, items: f[kind].get(p).items.length }))),
       questionnaireStudentResponses: questionnaire ? questionnaire.filter(r => (r.form ?? '').toLowerCase() === 'student').length : null,
     },
     prePost: overall, perConnective, perLevel, reliability, effort, scores, mastery: masteryResult,
@@ -364,7 +366,6 @@ export function analyzeStudy({ students = [], testItems = [], ctaResponses = [],
       excludingFlagged: { flagged: ctaFlagged.size, ...ctaBlock(p => !ctaFlagged.has(p)) } },
     objective5,
     questionnaires: questionnaires(questionnaire, questionnaireMap),
-    aiOutputQuality: aiQuality(aiRatings),
     errorLog: { totalViolations, perMisconception, perConnective: perConnectiveErrors, byPhase,
       timeOnTaskMinutes: S.describe(numbers('sessionMinutes')), practiceAttempts: S.describe(numbers('practiceAttempts')),
       distinctExercises: S.describe(numbers('distinctExercises')), episodes: episodeMeasures },
