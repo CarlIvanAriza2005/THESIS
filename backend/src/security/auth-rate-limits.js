@@ -5,6 +5,9 @@ import { EVALUATION_LOGIN_IP_LIMIT, EVALUATION_REGISTER_IP_LIMIT } from '../conf
 export const AUTH_RATE_WINDOW_MS = 15 * 60 * 1000;
 export const LOGIN_ATTEMPT_LIMIT = 10;
 export const REGISTER_ATTEMPT_LIMIT = 15;
+// One-click sign-in (QUICK_SIGN_IN=on): a class on one Wi-Fi, with no session dates to configure.
+// The route exists only while the switch is on; password limits are unaffected.
+export const QUICK_ATTEMPT_LIMIT = 60;
 export const LOGIN_ACCOUNT_ATTEMPT_LIMIT = 10;
 
 // Independent process-local stores. IP protection runs before JSON parsing;
@@ -32,6 +35,7 @@ export function createAuthRateLimits({ policy = { evaluation: null }, now = Date
     // Dynamic limits reuse the same counters when the schedule starts/expires.
     login: limiter(() => evaluationActive() ? EVALUATION_LOGIN_IP_LIMIT : LOGIN_ATTEMPT_LIMIT, 'sign-in', 'login-ip'),
     register: limiter(() => evaluationActive() ? EVALUATION_REGISTER_IP_LIMIT : REGISTER_ATTEMPT_LIMIT, 'registration', 'registration-ip'),
+    quick: limiter(QUICK_ATTEMPT_LIMIT, 'sign-in', 'quick-ip'),
     loginAccount: limiter(LOGIN_ACCOUNT_ATTEMPT_LIMIT, 'sign-in', 'login-account', {
       keyGenerator(req) {
         const email = req.body?.email;

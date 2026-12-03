@@ -43,15 +43,18 @@ test('off by default: no route, and the status does not offer it', async () => {
 test('on: each click is a new account numbered 1, 2, 3 ..., usable at once, shown by number to the admin, and limited', async () => {
   const request = await start(true);
   assert.deepEqual(await (await request('/auth/registration')).json(), { open: true, quickSignIn: true });
-  const entered = await Promise.all(Array.from({ length: 15 }, async () => (await request('/auth/quick', { method: 'POST' })).json()));
-  assert.deepEqual(entered.map(e => Number(e.participantCode)).sort((a, b) => a - b), Array.from({ length: 15 }, (_, i) => i + 1));
+  const entered = await Promise.all(Array.from({ length: 60 }, async () => (await request('/auth/quick', { method: 'POST' })).json()));
+  assert.deepEqual(entered.map(e => Number(e.participantCode)).sort((a, b) => a - b), Array.from({ length: 60 }, (_, i) => i + 1));
   const dashboard = await request('/dashboard', { token: entered[0].accessToken });
   assert.equal(dashboard.status, 200);
   assert.equal((await dashboard.json()).nextAction.action, 'take-pretest');
   assert.equal((await request('/auth/quick', { method: 'POST' })).status, 429);
+  // Password sign-up keeps its own, stricter budget.
+  const signUp = await request('/auth/register', { method: 'POST' });
+  assert.match(signUp.headers.get('ratelimit-policy'), /"registration-ip"; q=15;/);
   const data = await createAdminRepository(pool, { pseudonymKey: 'k'.repeat(40) }).dashboardData();
   const codes = adminDashboard(data).participants.map(p => p.code);
-  assert.deepEqual(codes.filter(c => /^\d+$/.test(c)), Array.from({ length: 15 }, (_, i) => String(i + 1)));
+  assert.deepEqual(codes.filter(c => /^\d+$/.test(c)), Array.from({ length: 60 }, (_, i) => String(i + 1)));
 });
 
 test('native bcrypt accepts existing bcryptjs hashes and the reverse', async () => {

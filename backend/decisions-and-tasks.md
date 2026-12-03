@@ -327,6 +327,6 @@ The revised manuscript already covers sample size, the statistical treatment, th
 ## One-click sign-in and native bcrypt (author decision, 2026-12-03)
 
 - **Tests stay on:** the author decided the pre-test, post-test and CTA remain throughout; `ASSESSMENTS=off` exists but is not used.
-- **`QUICK_SIGN_IN=on`** (default `off`): Sign in needs no email or password. `POST /auth/quick` creates an account with the next number as participant code, shown on the admin dashboard. It uses the registration limit (60 per 15 minutes per network in the evaluation window, otherwise 15). Consent is unchanged.
+- **`QUICK_SIGN_IN=on`** (default `off`): Sign in needs no email or password. `POST /auth/quick` creates an account with the next number as participant code, shown on the admin dashboard. It has its own limit of 60 per 15 minutes per network, on any date (author decision: the session date is not known); password sign-in and sign-up limits are unchanged. Consent is unchanged.
 - The browser remembers the account until sign-out, which asks first because the account cannot be reopened. Use one computer or browser per student. A different browser gives a new number and a second pre-test, so check for duplicates before analysis.
 - **Passwords:** `bcryptjs` replaced by native `bcrypt` (same hashes, cost 12, one check at a time).

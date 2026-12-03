@@ -46,7 +46,7 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
     // Before parsing and credential work, so malformed POSTs also count.
     app.post('/api/v1/auth/login', limits.login);
     app.post('/api/v1/auth/register', limits.register);
-    if (quickSignIn) app.post('/api/v1/auth/quick', limits.register);   // it creates an account too
+    if (quickSignIn) app.post('/api/v1/auth/quick', limits.quick);
   }
   app.use(express.json());
   if (authService) {

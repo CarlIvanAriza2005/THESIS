@@ -78,7 +78,7 @@ Set these environment variables in Render's dashboard:
 | AUTH_EVALUATION_ENDS_AT | Required alongside the start, positive window at most eight hours; automatically returns to ordinary limits |
 | STUDENT_SELF_REGISTRATION | `false` for the study: participants use pre-created accounts (`npm run participants:create`). Code default `true`; only `true` or `false` |
 | ASSESSMENTS | Code default `on`. `off` for a demonstration session only: no test or CTA can be started and practice opens without the pre-test. Set back to `on` (or remove) afterwards |
-| QUICK_SIGN_IN | Code default `off`. `on` for a supervised session: one-click sign-in, accounts numbered 1, 2, 3, ... Switch off afterwards |
+| QUICK_SIGN_IN | Code default `off`. `on` for a supervised session: one-click sign-in, accounts numbered 1, 2, 3, ..., at most 60 per network per 15 minutes without any session dates. Switch off afterwards |
 | DB_POOL_MAX | Optional, default 10; keep below the database pooler's connection limit |
 | PARTICIPANT_PASSWORD | Only where `create-participants.js` runs; the backend service itself does not read it |
 | ADMIN_PASSWORD | Only where `create-admin.js` runs (`npm run admin:create -- --email …`); the backend service does not read it. Migration 016 adds the admin role |
