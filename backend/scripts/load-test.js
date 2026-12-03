@@ -2,7 +2,8 @@
 //   node --env-file=.env scripts/load-test.js --url https://BACKEND [--students 50] [--ramp 60]
 //        [--rounds 5] [--think 5] [--ai]
 // Signs in as e2e-test-s1@logic-lab.local .. (PARTICIPANT_PASSWORD), so every account it uses is
-// already excluded from the study statistics. It saves practice attempts for those accounts.
+// already excluded from the study statistics. For those accounts it accepts the consent page when
+// consent is required, takes the pre-test once with random answers, and saves practice attempts.
 // --ramp: seconds over which sign-ins are spread. --think: average seconds between questions.
 // --ai: also request the explanation after a wrong answer (uses the OpenAI key, costs money).
 const args = process.argv.slice(2);
@@ -26,12 +27,27 @@ async function call(label, method, path, { token, body, limit = 15 } = {}) {
   if (status !== 'ok') failures[`${label}: ${status}`] = (failures[`${label}: ${status}`] ?? 0) + 1;
   return status === 'ok' ? data : null;
 }
+const pick = () => (Math.random() < 0.5 ? 'true' : 'false');
+const answer = item => ({ finalValue: pick(), intermediateValues: (item.intermediateSteps ?? []).map(s => ({ operationPath: s.operationPath, value: pick() })) });
 async function student(n) {
   await sleep(ramp * (n - 1) / students);
   const signedIn = await call('sign in', 'POST', '/auth/login', { body: { email: `e2e-test-s${n}@logic-lab.local`, password }, limit: 60 });
   const token = signedIn?.accessToken ?? signedIn?.token;
   if (!token) return false;
-  await Promise.all([call('session', 'GET', '/session', { token }), call('consent status', 'GET', '/research/consent', { token }), call('home', 'GET', '/dashboard', { token })]);
+  const consent = await call('consent status', 'GET', '/research/consent', { token });
+  if (consent?.required && !consent.accepted) await call('accept consent', 'POST', '/research/consent', { token,
+    body: { researchConsent: true, privacyAcknowledged: true, version: consent.document.version, documentHash: consent.document.hash } });
+  await Promise.all([call('session', 'GET', '/session', { token }), call('home', 'GET', '/dashboard', { token })]);
+  const sets = await call('test list', 'GET', '/tests/sets', { token });
+  const pretest = sets?.testSets?.find(s => s.kind === 'pretest');
+  if (pretest) {
+    const session = await call('start pre-test', 'POST', '/tests/sessions', { token, body: { testSetId: pretest.id } });
+    if (session?.exercises && session.status !== 'submitted') {
+      await sleep(think * (0.5 + Math.random()));
+      await call('submit pre-test', 'POST', `/tests/sessions/${session.sessionId}/submit`, { token,
+        body: { answers: session.exercises.filter(e => !e.carried).map(e => ({ exerciseId: e.exerciseId, response: answer(e) })) } });
+    }
+  }
   const list = await call('question list', 'GET', '/exercises', { token });
   const exercises = list?.exercises ?? [];
   if (!exercises.length) return false;
@@ -41,9 +57,7 @@ async function student(n) {
     const exercise = await call('open question', 'GET', `/exercises/${id}`, { token });
     if (!exercise) continue;
     await sleep(think * (0.5 + Math.random()));
-    const pick = () => (Math.random() < 0.5 ? 'true' : 'false');
-    const result = await call('check answer', 'POST', `/exercises/${id}/attempts`, { token, body: { response: { finalValue: pick(),
-      intermediateValues: (exercise.intermediateSteps ?? []).map(s => ({ operationPath: s.operationPath, value: pick() })) } } });
+    const result = await call('check answer', 'POST', `/exercises/${id}/attempts`, { token, body: { response: answer(exercise) } });
     if (!result) continue;
     const diagnostic = await call('feedback', 'GET', `/attempts/${result.attemptId}/diagnostics`, { token });
     if (ai && diagnostic?.violations?.length) await call('AI explanation', 'POST', `/attempts/${result.attemptId}/explanation`, { token, body: {} });
