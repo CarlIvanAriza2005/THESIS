@@ -46,7 +46,7 @@ export default function App() {
     <Route path="*" element={<Navigate to="/admin" replace/>}/>
   </Routes>;
   return <ResearchConsentProvider key={student}>
-    <AnswerDraftProvider key={student}>
+    <AnswerDraftProvider key={student} student={student}>
       <Routes>
         <Route path="/consent" element={<Protected requireConsent={false}><ConsentPage/></Protected>}/>
         <Route path="/cta/:posttestId" element={<Protected><CTAPage/></Protected>}/>

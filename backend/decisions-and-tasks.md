@@ -274,3 +274,59 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 ## Manuscript edits still outstanding
 
 The revised manuscript already covers sample size, the statistical treatment, the Objective 1 instrument, the TAM removal, ethics, and the CTA formula. Still to write, from the table above: items 5, 6, 7, 9, 10, 11, 12, 13, 14, 16 and 18. All are description changes, none needs new data, and the evidence for each is in the scan document.
+
+## Profile and session security (author decision 2026-11-30)
+
+- **School/section kept on profile save:** the profile page sends only the name; a save without `schoolSection` now keeps the stored value (an explicit empty value still clears it). The field stays off the sign-up and profile pages, as before.
+- **Session revocation (migration 018, `students.token_version`):** sign-in tokens still have no expiry (2026-11-26), but each token carries the account's token version and is refused once the version changes. A password change adds 1 (other devices are signed out; this device receives a new token), and `POST /api/v1/session/revoke` ("Sign out of all devices" on the profile page) adds 1 for every session, this one included. Tokens issued before 018 count as version 0. A failed version lookup is a 500, never a sign-out.
+- **Profile page:** Show/Hide buttons on the password fields, a live "Passwords match" check, the 12-character rule stated above the fields, and a "Signed-in devices" section with a confirm step.
+- Tests: `tests/integration/account-features.test.js` (3 new), `frontend/tests/design-features.spec.js` (2 new).
+
+## Practice verdict when a step is wrong (evaluator feedback, 2026-12-01)
+
+- **Problem (1st evaluator, Primary Concern 1):** a practice answer with the right final value but a wrong intermediate step was headed "Correct" while the AI explained the step mistake. Cause: `isCorrect` compares the final value only, while the explanation runs whenever the rule engine finds a violation.
+- **Fix:** scoring is unchanged (final value only, as during data collection, so the Chapter 4 data still matches). The submit response adds `hasStepErrors`; the result pop-up then reads "Final answer correct, but a step is wrong", marks the wrong step, labels the explanation "What went wrong in my steps?", and the next-step message says to check that step (also on a retry, where it no longer says "You corrected your answer"). The guided demo already checked every step.
+- Not done: the evaluator's stricter option (any wrong step makes the attempt incorrect). It would change mastery counting after data collection.
+- Tests: `tests/integration/auth-persistence.test.js` (response keys), `frontend/tests/exercise-screen.spec.js` (1 new).
+
+## Depth, card transitions and Reduce motion (evaluator feedback, 2026-12-01)
+
+- **Look only; no layout or size changes.** Soft shadows on white cards, answer buttons and the main button; answer buttons lift 1px on hover.
+- **Pop-in:** each new practice step, test question and result pop-up fades in from 97% to full size in about 0.2 s. There is no pop-out: the old card is simply replaced, which keeps it simple, as asked.
+- **Reduce motion:** a checkbox in a new "Display" section on the Profile page, saved on this device (`localStorage`). It turns off the pop-in and hover lift; the device's own reduced-motion setting does the same.
+- The pre-/post-test data was collected before this change, so the study timings are not affected.
+- Tests: `frontend/tests/exercise-screen.spec.js` (2 new); `practice-drafts.spec.js` now clicks the exact "Sign out" button (the profile has "Sign out of all devices" since 2026-11-30).
+
+## One colour palette (evaluator feedback, 2026-12-01)
+
+- **Problem:** 56 hand-picked colours (about 10 near-identical dark greens, about 12 greys) mixed with Tailwind's warm "stone" greys and bluish "emerald" green, so links and buttons were two different greens and text greys did not match.
+- **Fix:** one palette at the top of `frontend/src/styles.css`: `brand` (green, 11 shades), `ink` (green-tinted greys, 10), `danger` (wrong/errors) and `amber` (warnings/highlights). Tailwind's stone, emerald and red classes now point at these, and every hand-picked colour in the CSS and the pages was replaced (59 in CSS, 7 in pages). Same green identity, no layout or size changes.
+- **Contrast:** every text/background pair checked against WCAG AA (4.5:1); the lowest is 5.02 (amber highlight on white). The learning-history dates were 2.6:1 and now use the 5.4:1 grey. The TRUE value chip now uses the brand green instead of a separate bright green.
+- The only hex code left outside the palette is the KaTeX formula highlight (`#b45309` = amber-700), since KaTeX needs a literal colour.
+
+## Border colours for non-text contrast (2026-12-01)
+
+- Three border colours in `frontend/src/styles.css`: `--border` #8a8f88 (3.09:1 on the page background, 3.30:1 on white) for page-level dividers and card edges; `--border-strong` #7d847c (3.60:1 / 3.84:1) for inputs, answer buttons, outline buttons and focus rings; `--border-subtle` #c4c0ba (1.70:1) for decorative dividers inside a card and key caps only.
+- Reason: WCAG 1.4.11 (non-text contrast, 3:1). Before, input and answer-button borders were 1.47:1 and the focus ring 2.84:1, both below 3:1.
+- Tailwind `border-stone-100/200/300` now map to subtle/border/strong; elements with a bare `border` class get `--border`. Accent borders (emerald) and the borders on the dark landing panel are unchanged.
+
+## Practice answers survive a page refresh (bug fix, 2026-12-01)
+
+- **Problem:** refreshing in the middle of a practice exercise lost every chosen answer and went back to step 1, although the page says selections are kept. Practice drafts were kept in memory only. Choosing an answer also saved the draft inside a React state update ("Cannot update a component while rendering a different component").
+- **Fix:** drafts are kept in the browser tab (`sessionStorage`, `frontend/src/api/practice-draft-store.js`), keyed by student and exercise, like the test answers. They are cleared when the answer is checked and on sign-out, and another student on the same tab still starts empty. The exercise reopens at the first unanswered step (the final step when all are answered). The draft is now saved outside the state update. Nothing is sent to the server before "Check answer", as before.
+- Tests: `frontend/tests/practice-drafts.spec.js` (1 new); `ux-restyle.spec.js` now expects a fully answered exercise to reopen on the final step.
+
+## Demonstration session: assessments switch and load test (2026-12-03)
+
+- **`ASSESSMENTS=off`** (default `on`): no new pre-test, post-test or CTA; practice opens without the pre-test; Home hides those steps. A test already in progress can be finished. Not for study data collection.
+- **Database pool:** waits up to 14 s for a connection (was 5 s), keeps idle connections 5 minutes (was 10 s), and a dropped idle connection no longer ends the server. `DB_POOL_MAX` sets the size (default 10).
+- **`scripts/load-test.js`**: simulated class, `e2e-test-s1..` accounts only. Development machine, throwaway database, about 90 ms added database delay, 50 students: sign-ins spread over 4 minutes had no failed requests (check answer median 2.27 s, slowest 2.75 s). Sign-ins over 1 minute without the added delay had 27 timeouts in one run; with it, none but answers took up to 12.5 s. Not a Render measurement.
+- **Known limit, not changed:** password checking (bcryptjs) runs on the main thread, so many sign-ins at once delay everyone.
+- Tests: `tests/integration/assessments-off.test.js` (4 new).
+
+## One-click sign-in and native bcrypt (author decision, 2026-12-03)
+
+- **Tests stay on:** the author decided the pre-test, post-test and CTA remain throughout; `ASSESSMENTS=off` exists but is not used.
+- **`QUICK_SIGN_IN=on`** (default `off`): Sign in needs no email or password. `POST /auth/quick` creates an account with the next number as participant code, shown on the admin dashboard. It uses the registration limit (60 per 15 minutes per network in the evaluation window, otherwise 15). Consent is unchanged.
+- The browser remembers the account until sign-out, which asks first because the account cannot be reopened. Use one computer or browser per student. A different browser gives a new number and a second pre-test, so check for duplicates before analysis.
+- **Passwords:** `bcryptjs` replaced by native `bcrypt` (same hashes, cost 12, one check at a time).

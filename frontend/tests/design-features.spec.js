@@ -86,7 +86,50 @@ test('the profile can be saved, and a wrong current password shows an error with
   await expect(pw.getByRole('alert')).toHaveText('Current password is incorrect.');
   await expect(page).toHaveURL(/\/profile$/);
   expect(calls.find(c=>c.key==='PUT /profile').body).toEqual({fullName:'Ana R.'});
-  await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+// 2026-11-30: show/hide, a live match check, a renewed token after a password change, and
+// "Sign out of all devices".
+test('password fields can be shown, say whether they match, and a change keeps this device signed in',async({page})=>{
+  const renewed=token(1800);
+  const {errors,calls}=await mock(page,{overrides:{'POST /profile/password':{status:'updated',accessToken:renewed,tokenType:'Bearer'}}});
+  await page.goto(`${root}/profile`);
+  const pw=page.getByTestId('password-form');
+  const current=pw.getByLabel('Current password');
+  await current.fill('old-long-password');
+  await expect(current).toHaveAttribute('type','password');
+  await pw.getByRole('button',{name:/Show current password/}).click();
+  await expect(current).toHaveAttribute('type','text');
+  await pw.getByRole('button',{name:/Hide current password/}).click();
+  await expect(current).toHaveAttribute('type','password');
+  await pw.getByLabel(/New password/).fill('another-long-password');
+  await pw.getByLabel('Confirm new password').fill('another-long');
+  await expect(pw.getByTestId('password-match')).toHaveText('Passwords do not match yet.');
+  await pw.getByLabel('Confirm new password').fill('another-long-password');
+  await expect(pw.getByTestId('password-match')).toHaveText('Passwords match.');
+  await pw.getByRole('button',{name:'Change password'}).click();
+  await expect(pw.getByRole('status')).toContainText('Password changed.');
+  expect(calls.find(c=>c.key==='POST /profile/password').body).toEqual({currentPassword:'old-long-password',newPassword:'another-long-password'});
+  expect(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('logic-lab-session')).token)).toBe(renewed);
+  await expect(current).toHaveValue('');
+  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('sign out of all devices asks first, then ends this session too',async({page})=>{
+  const {errors,calls}=await mock(page,{overrides:{'POST /session/revoke':{}}});
+  await page.goto(`${root}/profile`);
+  const box=page.getByTestId('sessions');
+  await box.getByRole('button',{name:'Sign out of all devices'}).click();
+  await box.getByRole('button',{name:'Cancel'}).click();
+  expect(calls.some(c=>c.key==='POST /session/revoke')).toBe(false);
+  await box.getByRole('button',{name:'Sign out of all devices'}).click();
+  await box.getByRole('button',{name:'Yes, sign out everywhere'}).click();
+  await expect(page).toHaveURL(/\/login/);
+  expect(calls.filter(c=>c.key==='POST /session/revoke')).toHaveLength(1);
+  expect(await page.evaluate(()=>sessionStorage.getItem('logic-lab-session'))).toBeNull();
   expect(errors).toEqual([]);
 });
 

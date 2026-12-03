@@ -49,8 +49,20 @@ export function createAuthService({ students, tokens }) {
       const student = await students.findByEmail(email);
       const matches = await verifyPassword(password, student?.passwordHash ?? await dummyHash);
       if (!student || !matches) throw new ApplicationError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
-      // No expiresIn: tokens do not expire (see security/jwt.js).
-      return { accessToken: tokens.issue(student.studentId), tokenType: 'Bearer' };
+      // No expiresIn: tokens do not expire (see security/jwt.js); the token version lets them be revoked.
+      return { accessToken: tokens.issue(student.studentId, student.tokenVersion ?? 0), tokenType: 'Bearer' };
+    },
+    // A new numbered account without credentials: only its token can open it.
+    async quickSignIn() {
+      const studentId = randomUUID();
+      const participantCode = await students.createNumbered(studentId);
+      return { accessToken: tokens.issue(studentId, 0), tokenType: 'Bearer', participantCode };
+    },
+    // A token at the account's current version, e.g. after a password change revoked the old ones.
+    async reissue(studentId) {
+      const version = await students.tokenVersion(studentId);
+      if (version === null) throw new ApplicationError(401, 'UNAUTHENTICATED', 'A valid bearer token is required.');
+      return { accessToken: tokens.issue(studentId, version), tokenType: 'Bearer' };
     },
   };
 }

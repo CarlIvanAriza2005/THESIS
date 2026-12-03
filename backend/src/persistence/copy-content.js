@@ -25,7 +25,7 @@ async function ledger(client) {
   if (!(await client.query("SELECT to_regclass('schema_migrations') AS t")).rows[0].t) return null;
   return (await client.query('SELECT name, checksum FROM schema_migrations ORDER BY name')).rows;
 }
-const ledgerKey = rows => JSON.stringify(rows ?? []);
+const ledgerKey = rows => JSON.stringify((rows ?? []).map(row => row.name));
 
 async function occupiedTables(client) {
   const occupied = [];
@@ -66,6 +66,9 @@ export async function copyContent({ sourcePool, targetPool, write = false }) {
     if (sameDatabase(await identity(source), await identity(target))) {
       throw new Error('Source and target are the same database; refusing to copy.');
     }
+    // Digests compare to_jsonb text, which prints timestamps in the session time zone; a local
+    // server (e.g. Asia/Shanghai) and a hosted one (UTC) would differ for the same instant.
+    await source.query("SET TIME ZONE 'UTC'");
     await source.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
 
     const sourceLedger = await ledger(source);
@@ -84,9 +87,12 @@ export async function copyContent({ sourcePool, targetPool, write = false }) {
     target.release(); target = null;
     await migrate(targetPool);
     target = await targetPool.connect();
+    await target.query("SET TIME ZONE 'UTC'");
     await target.query('BEGIN');
     targetInTransaction = true;
     await target.query(`LOCK TABLE ${GUARD_TABLES.join(', ')} IN EXCLUSIVE MODE`);
+    // Same migrations by name: each side's runner has already verified its own checksums, which
+    // can differ only by line endings between a Windows checkout and the deployed copy.
     if (ledgerKey(await ledger(target)) !== ledgerKey(sourceLedger)) {
       throw new Error('Source and target migration ledgers differ after migrating; refusing to copy. Migrate the source from this same commit first.');
     }

@@ -37,7 +37,7 @@ export default function LearningHistory(){
       {history.remediation.length===0?<p className="mt-2 text-sm text-stone-500">No remediation yet.</p>:
       <ul className="mt-3 space-y-2 text-sm">{history.remediation.map(r=><li key={r.attemptId} className="rounded-lg border border-stone-200 bg-white px-4 py-3">
         <span className="font-medium">{operationLabel(r.targetConnective)}</span>: {ACTIONS[r.action]??r.action}{r.profile&&<span className="text-stone-500"> · {PROFILES[r.profile]??r.profile}</span>}<span className="text-stone-500"> · {levelLabel(r.currentDifficulty)}</span>
-        <span className="block text-xs text-stone-400">{date(r.submittedAt)}</span></li>)}</ul>}
+        <span className="block text-xs text-stone-500">{date(r.submittedAt)}</span></li>)}</ul>}
     </section>}
   </>;
 }

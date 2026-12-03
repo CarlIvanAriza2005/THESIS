@@ -47,9 +47,12 @@ test('UX layouts, keyboard, drafts, glossary and accessible progress',async({pag
   await expect(page).toHaveURL(/\/progress$/);   // leave the exercise before going back (else goBack can race the click)
   await page.goBack();
   await expect(page).toHaveURL(/\/exercises\/exercise-demo$/);
+  // Every step was answered, so the exercise reopens on the final step (2026-12-01); step 1 is kept.
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 2 of 2');
+  await expect(page.locator('input[name="final"][value="false"]')).toBeChecked();
+  await page.getByRole('button',{name:'Previous step'}).click();
   await expect(page.locator('input[name="/right"][value="true"]')).toBeChecked();
   await page.getByRole('button',{name:'Next step'}).click();
-  await expect(page.locator('input[name="final"][value="false"]')).toBeChecked();
   await page.screenshot({path:`${folder}/exercise.png`,fullPage:true});
   await expect(page.locator('input[name="final"][value="false"]')).toBeChecked();   // still on the final step, draft kept
   await page.locator('input[name="final"][value="true"]').check();

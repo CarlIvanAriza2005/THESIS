@@ -7,6 +7,35 @@ let issued=0;
 const tokenFor=(sub,seconds=900)=>`test.${Buffer.from(JSON.stringify({sub,exp:Math.floor(Date.now()/1000)+seconds,iat:Math.floor(Date.now()/1000),jti:++issued})).toString('base64url')}.test`;
 const exercise={exerciseId:'exercise-demo',targetConnective:'conjunction',difficultyLevel:2,formulaTex:String.raw`p \land \neg q`,variableAssignment:{p:true,q:true},intermediateSteps:[{operationPath:'/right',formulaTex:String.raw`\neg q`}]};
 
+// 2026-12-01: a refresh in the middle of an exercise used to lose every chosen answer and go back
+// to step 1. Drafts are now kept in the tab (per student) and the exercise reopens where it was.
+test('a page refresh keeps the chosen answers and reopens at the next unanswered step',async({page})=>{
+  const warnings=[];page.on('console',m=>{if(m.type()==='error')warnings.push(m.text());});
+  const twoSteps={...exercise,exerciseId:'exercise-two',formulaTex:String.raw`(p \land \neg q) \lor q`,intermediateSteps:[{operationPath:'/left/right',formulaTex:String.raw`\neg q`},{operationPath:'/left',formulaTex:String.raw`p \land \neg q`}]};
+  await page.addInitScript(session=>{if(!sessionStorage.getItem('logic-lab-session'))sessionStorage.setItem('logic-lab-session',JSON.stringify(session));},{token:tokenFor(STUDENT_A),email:'a@example.test'});
+  await page.route('**/api/v1/**',route=>{
+    const path=new URL(route.request().url()).pathname.replace('/api/v1','');
+    if(path==='/research/consent')return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});
+    if(path==='/exercises/exercise-two')return route.fulfill({json:twoSteps});
+    return route.abort();
+  });
+  await page.goto(`${root}/exercises/exercise-two`);
+  await page.getByTestId('current-step').locator('label').filter({hasText:'False'}).click();
+  await page.getByRole('button',{name:'Next step'}).click();
+  await page.getByTestId('current-step').locator('label').filter({hasText:'False'}).click();
+  await page.getByRole('button',{name:'Next step'}).click();
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 3 of 3');
+  await page.reload();
+  // Back where the student was: the two answered steps are kept, the final one is still open.
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 3 of 3');
+  await expect(page.locator('input[name="final"]:checked')).toHaveCount(0);
+  await page.getByRole('button',{name:'Previous step'}).click();
+  await expect(page.locator('input[name="/left"][value="false"]')).toBeChecked();
+  await page.getByRole('button',{name:'Previous step'}).click();
+  await expect(page.locator('input[name="/left/right"][value="false"]')).toBeChecked();
+  expect(warnings.filter(w=>/while rendering a different component/.test(w))).toEqual([]);
+});
+
 test('another student never inherits practice drafts',async({page})=>{
   const logins=[];
   await page.addInitScript(session=>{if(!sessionStorage.getItem('logic-lab-session'))sessionStorage.setItem('logic-lab-session',JSON.stringify(session));},{token:tokenFor(STUDENT_A),email:'a@example.test'});
@@ -29,7 +58,7 @@ test('another student never inherits practice drafts',async({page})=>{
 
   // Student A signs out; student B signs in on the same tab and opens the same exercise in-app.
   await page.getByRole('navigation',{name:'Main'}).getByRole('link',{name:'Profile',exact:true}).click();
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await page.getByRole('button',{name:'Sign out',exact:true}).click();
   await expect(page).toHaveURL(/\/login/);
   await page.getByLabel('Email address').fill('b@example.test');
   await page.getByLabel('Password',{exact:true}).fill('student-b-password');

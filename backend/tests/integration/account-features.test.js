@@ -10,6 +10,7 @@ import { createApp } from '../../src/app.js';
 import { createJwtAuth } from '../../src/security/jwt.js';
 import { createAuthService } from '../../src/application/services/auth.service.js';
 import { parseFormula } from '../../src/domain/logic/formula-parser.js';
+import jwt from 'jsonwebtoken';
 
 const secret = 'test-only-secret-at-least-32-bytes-account';
 const password = 'a-long-enough-password';
@@ -33,7 +34,7 @@ before(async () => {
     async connect() { return { query: pool.query, release() {} }; } };
   await migrate(pool);
   const repos = createRepositories(pool);
-  const tokens = createJwtAuth({ secret });
+  const tokens = createJwtAuth({ secret, currentVersion: id => repos.students.tokenVersion(id) });
   server = createApp({ ...repos, trustProxy: 1, authenticate: tokens.authenticate, authService: createAuthService({ students: repos.students, tokens }),
     feedbackProvider: { async generateFeedbackExplanation() { return { explanation: 'Negation flips a true value to false.' }; } } }).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -72,6 +73,47 @@ test('the profile can be edited and the password changed only with the current p
   assert.equal((await request('/profile/password', { token: student.token, body: { currentPassword: password, newPassword: 'another-long-password' } })).status, 200);
   assert.equal((await request('/auth/login', { body: { email: 'change@example.test', password } })).status, 401);
   assert.equal((await request('/auth/login', { body: { email: 'change@example.test', password: 'another-long-password' } })).status, 200);
+});
+
+// 2026-11-30: the profile page sends only the name; that keeps the stored school/section.
+test('saving the profile without schoolSection keeps it; sending it empty clears it', async () => {
+  const student = await account('keep@example.test', { fullName: 'Dee', schoolSection: 'BSIT 2-B' });
+  const kept = await request('/profile', { token: student.token, method: 'PUT', body: { fullName: 'Dee Santos' } });
+  assert.deepEqual(kept.body, { email: 'keep@example.test', fullName: 'Dee Santos', schoolSection: 'BSIT 2-B' });
+  const cleared = await request('/profile', { token: student.token, method: 'PUT', body: { fullName: 'Dee Santos', schoolSection: '' } });
+  assert.equal(cleared.body.schoolSection, null);
+});
+
+// 2026-11-30 (migration 018): a password change or "Sign out of all devices" ends earlier sessions.
+test('a password change signs out other sessions and keeps this one with a new token', async () => {
+  const student = await account('revoke-pw@example.test');
+  const other = (await request('/auth/login', { body: { email: 'revoke-pw@example.test', password } })).body.accessToken;
+  assert.equal((await request('/profile', { token: other })).status, 200);
+  const changed = await request('/profile/password', { token: student.token, body: { currentPassword: password, newPassword: 'another-long-password' } });
+  assert.equal(changed.status, 200);
+  assert.equal(changed.body.status, 'updated');
+  assert.ok(changed.body.accessToken, 'a new token for this device');
+  assert.equal((await request('/profile', { token: other })).status, 401, 'the other session is signed out');
+  assert.equal((await request('/profile', { token: student.token })).status, 401, 'the old token of this device too');
+  assert.equal((await request('/profile', { token: changed.body.accessToken })).status, 200, 'the new token works');
+  const fresh = (await request('/auth/login', { body: { email: 'revoke-pw@example.test', password: 'another-long-password' } })).body.accessToken;
+  assert.equal((await request('/profile', { token: fresh })).status, 200, 'signing in again works');
+});
+
+test('sign out of all devices ends every session of the account only', async () => {
+  const student = await account('revoke-all@example.test');
+  const second = (await request('/auth/login', { body: { email: 'revoke-all@example.test', password } })).body.accessToken;
+  const bystander = await account('bystander@example.test');
+  const revoked = await fetch(`${base}/api/v1/session/revoke`, { method: 'POST', headers: { Authorization: `Bearer ${student.token}`, 'x-forwarded-for': `10.0.0.${nextIp++}` } });
+  assert.equal(revoked.status, 204);
+  assert.equal((await request('/profile', { token: student.token })).status, 401);
+  assert.equal((await request('/profile', { token: second })).status, 401);
+  assert.equal((await request('/profile', { token: bystander.token })).status, 200, 'other accounts are untouched');
+  const again = (await request('/auth/login', { body: { email: 'revoke-all@example.test', password } })).body.accessToken;
+  assert.equal((await request('/profile', { token: again })).status, 200);
+  // A token issued before migration 018 has no version and counts as 0: it works until the first revocation.
+  const legacy = jwt.sign({}, secret, { algorithm: 'HS256', subject: bystander.id, issuer: 'logic-remediation', audience: 'logic-students' });
+  assert.equal((await request('/profile', { token: legacy })).status, 200);
 });
 
 test('password changes are rate limited per student', async () => {

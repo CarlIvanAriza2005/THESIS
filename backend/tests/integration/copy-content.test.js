@@ -1,6 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import { migrate } from '../../src/persistence/migrate.js';
 import { copyContent, CONTENT_TABLES } from '../../src/persistence/copy-content.js';
@@ -86,4 +87,36 @@ test('differing migration ledgers are refused; the same database is refused', as
   await ahead.query("INSERT INTO schema_migrations (name, checksum) VALUES ('999_future.sql', 'x')", []);
   await assert.rejects(copyContent({ sourcePool: ahead, targetPool: database(), write: true }), /ledgers differ/);
   await assert.rejects(copyContent({ sourcePool: source, targetPool: source }), /same database/);
+});
+
+// 2026-11-30: a local server in another time zone (Asia/Shanghai) copying to a UTC host. The
+// digest compares timestamps as text, so both sides are read in UTC.
+test('a source in another time zone copies and verifies', async () => {
+  const local = database();
+  await migrate(local);
+  await local.query(`INSERT INTO exercises (id, version, formula, variable_assignment, correct_value, created_at)
+    VALUES ($1, 'v', 'p', '{"p":true}', true, '2026-11-24 10:00:00+00')`, [randomUUID()]);
+  await local.query("SET TIME ZONE 'Asia/Shanghai'", []);
+  const target = database();
+  assert.equal((await copyContent({ sourcePool: local, targetPool: target, write: true })).mode, 'write');
+  assert.equal((await target.query("SELECT created_at = '2026-11-24 10:00:00+00' AS same FROM exercises", [])).rows[0].same, true);
+});
+
+// 2026-11-30: a Windows checkout (CRLF) and the deployed copy (LF) record different checksums
+// for the same migration; the copy compares migrations by name, and the runner accepts either form.
+test('a source whose ledger recorded CRLF checksums still copies to an LF-migrated target', async () => {
+  const windows = database();
+  await migrate(windows);
+  await windows.query(`INSERT INTO exercises (id, version, formula, variable_assignment, correct_value) VALUES ($1, 'v', 'p', '{"p":true}', true)`, [randomUUID()]);
+  const file = await readFile(new URL('../../database/migrations/006_reserved_test_items.sql', import.meta.url), 'utf8');
+  const crlf = createHash('sha256').update(file.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n')).digest('hex');
+  await windows.query("UPDATE schema_migrations SET checksum = $1 WHERE name = '006_reserved_test_items.sql'", [crlf]);
+  await migrate(windows);   // the runner accepts the CRLF checksum
+  const target = database();
+  const r = await copyContent({ sourcePool: windows, targetPool: target, write: true });
+  assert.equal(r.mode, 'write');
+  assert.equal(await count(target, 'exercises'), 1);
+  // Any other change is still refused.
+  await windows.query("UPDATE schema_migrations SET checksum = 'tampered' WHERE name = '006_reserved_test_items.sql'", []);
+  await assert.rejects(migrate(windows), /Applied migration changed: 006_reserved_test_items\.sql/);
 });

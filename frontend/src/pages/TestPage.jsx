@@ -15,7 +15,7 @@ import TestRunner from '../components/TestRunner.jsx';
 // uses its own slot: answers saved for the full-length version can never land on the wrong question.
 const draftId=(sessionId,value)=>value?.carriedCount>0?`${sessionId}:new`:sessionId;
 const openQuestions=exercises=>{const positions=[];const list=exercises.filter((e,i)=>e.carried?false:(positions.push(i),true));return {list,positions};};
-function TestShell({children}) {const {logout}=useAuth();return <div className="min-h-screen bg-[#f7f8f3]"><header className="practice-header"><Link to="/tests" className="brand">Logic Lab · Test</Link><div className="flex items-center gap-6"><Link to="/app" data-testid="header-home">Home</Link><button type="button" onClick={logout}>Sign out</button></div></header><main className="test-page mx-auto max-w-3xl px-6 py-10">{children}</main></div>;}
+function TestShell({children}) {const {logout}=useAuth();return <div className="min-h-screen bg-stone-50"><header className="practice-header"><Link to="/tests" className="brand">Logic Lab · Test</Link><div className="flex items-center gap-6"><Link to="/app" data-testid="header-home">Home</Link><button type="button" onClick={logout}>Sign out</button></div></header><main className="test-page mx-auto max-w-3xl px-6 py-10">{children}</main></div>;}
 export default function TestPage({results=false}) {
   const {sessionId}=useParams(),navigate=useNavigate(),{session}=useAuth(),student=studentKey(session);
   // /tests?start=posttest (from the pre-test results and Home) opens that test's guide directly, no scrolling.

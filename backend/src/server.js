@@ -13,6 +13,8 @@ import { loadRemediationTargeting } from './application/services/practice-recomm
 import { loadAboutFormulaNote } from './config/about-formula-note.js';
 import { loadStudyPlan } from './application/services/study-plan.service.js';
 import { loadSelfRegistration } from './config/self-registration.js';
+import { loadQuickSignIn } from './config/quick-sign-in.js';
+import { loadAssessments } from './config/assessments.js';
 import { createAdminRepository, adminPseudonymKey } from './persistence/admin-repository.js';
 
 const researchConsentConfig = loadResearchConsentConfig();
@@ -22,9 +24,12 @@ const remediationTargeting = loadRemediationTargeting();
 const aboutFormulaNote = loadAboutFormulaNote();
 const studyPlan = loadStudyPlan();
 const selfRegistration = loadSelfRegistration();
-const tokens = createJwtAuth({ secret: process.env.JWT_SECRET });
+const assessments = loadAssessments();
+const quickSignIn = loadQuickSignIn();
 const pool = createPool();
 const repositories = createRepositories(pool);
+// Every request checks the token against the account's current token version (migration 018).
+const tokens = createJwtAuth({ secret: process.env.JWT_SECRET, currentVersion: studentId => repositories.students.tokenVersion(studentId) });
 const proxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 0);
 if (!Number.isInteger(proxyHops) || proxyHops < 0) throw new Error('Invalid TRUST_PROXY_HOPS.');
 const configuredCorsOrigins = process.env.CORS_ORIGINS?.trim();
@@ -32,7 +37,7 @@ if (process.env.NODE_ENV === 'production' && !configuredCorsOrigins) {
   throw new Error('CORS_ORIGINS is required in production.');
 }
 const app = createApp({ ...repositories, feedbackProvider: new OpenAIProvider(), reviewedFeedback,
-  authRateLimitPolicy, feedbackPromptVersion, remediationTargeting, aboutFormulaNote, studyPlan, selfRegistration,
+  authRateLimitPolicy, feedbackPromptVersion, remediationTargeting, aboutFormulaNote, studyPlan, selfRegistration, assessments, quickSignIn,
   admin: createAdminRepository(pool, { pseudonymKey: adminPseudonymKey(process.env.JWT_SECRET) }),
   researchConsentService: createResearchConsentService({ researchConsents: repositories.researchConsents, config: researchConsentConfig }),
   corsOrigins: configuredCorsOrigins || undefined, trustProxy: proxyHops || false,

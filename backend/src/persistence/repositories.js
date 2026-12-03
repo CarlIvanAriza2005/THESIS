@@ -67,22 +67,51 @@ export function createRepositories(pool) {
         await pool.query('INSERT INTO students (id, email, password_hash, full_name, school_section) VALUES ($1, $2, $3, $4, $5)',
           [studentId, email, passwordHash, fullName, schoolSection]);
       },
+      // Quick sign-in: the next whole number as participant code. The lock makes simultaneous
+      // sign-ins take their numbers one after another (released at the end of the transaction).
+      async createNumbered(studentId) {
+        const client = await pool.connect();
+        try {
+          await client.query('BEGIN');
+          await client.query('SELECT pg_advisory_xact_lock($1)', [20261203]);
+          const { rows } = await client.query(`INSERT INTO students (id, participant_code)
+            SELECT $1, (COALESCE(max(participant_code::bigint), 0) + 1)::text FROM students WHERE participant_code ~ '^[0-9]{1,15}$'
+            RETURNING participant_code AS code`, [studentId]);
+          await client.query('COMMIT');
+          return rows[0].code;
+        } catch (error) {
+          await client.query('ROLLBACK');
+          throw error;
+        } finally { client.release(); }
+      },
       async findProfile(studentId) {
         const { rows } = await pool.query('SELECT email, full_name AS "fullName", school_section AS "schoolSection" FROM students WHERE id = $1', [studentId]);
         return rows[0] ?? null;
       },
+      // schoolSection undefined = not sent: the stored value is kept (2026-11-30; the profile page
+      // sends only the name, which used to clear the section). null clears it.
       async updateProfile(studentId, { fullName, schoolSection }) {
-        await pool.query('UPDATE students SET full_name = $2, school_section = $3 WHERE id = $1', [studentId, fullName, schoolSection]);
+        await pool.query('UPDATE students SET full_name = $2, school_section = CASE WHEN $4 THEN $3 ELSE school_section END WHERE id = $1',
+          [studentId, fullName, schoolSection ?? null, schoolSection !== undefined]);
       },
       async findPasswordHash(studentId) {
         return (await pool.query('SELECT password_hash AS "passwordHash" FROM students WHERE id = $1', [studentId])).rows[0]?.passwordHash ?? null;
       },
+      // A new password also signs out every earlier session (token version + 1, migration 018).
       async updatePasswordHash(studentId, passwordHash) {
-        await pool.query('UPDATE students SET password_hash = $2 WHERE id = $1', [studentId, passwordHash]);
+        await pool.query('UPDATE students SET password_hash = $2, token_version = token_version + 1 WHERE id = $1', [studentId, passwordHash]);
       },
       async findByEmail(email) {
-        const { rows } = await pool.query('SELECT id AS "studentId", password_hash AS "passwordHash" FROM students WHERE email = $1', [email]);
+        const { rows } = await pool.query('SELECT id AS "studentId", password_hash AS "passwordHash", token_version AS "tokenVersion" FROM students WHERE email = $1', [email]);
         return rows[0] ?? null;
+      },
+      // The account's token version, or null when there is no such account.
+      async tokenVersion(studentId) {
+        return (await pool.query('SELECT token_version AS v FROM students WHERE id = $1', [studentId])).rows[0]?.v ?? null;
+      },
+      // "Sign out of all devices": every token issued so far stops working.
+      async revokeSessions(studentId) {
+        await pool.query('UPDATE students SET token_version = token_version + 1 WHERE id = $1', [studentId]);
       },
     },
     exerciseReader: {
@@ -134,17 +163,14 @@ export function createRepositories(pool) {
           if (updateProgress) {
             await client.query('UPDATE attempts SET target_connective=$2, difficulty_level=$3 WHERE id=$1',
               [diagnostic.attemptId, targetConnective, difficultyLevel]);
-            // Latest five scored attempts at every level, with violations, for the remediation profile.
             const recent = await client.query(`SELECT a.is_correct AS "isCorrect",
                 ARRAY(SELECT DISTINCT v.violation_identifier FROM violation_records v WHERE v.attempt_id=a.id
                   ORDER BY 1) AS "violationIdentifiers"
               FROM attempts a WHERE a.student_id=$1 AND a.target_connective=$2 AND a.is_correct IS NOT NULL
               ORDER BY a.assessment_sequence DESC LIMIT $3`, [studentId, targetConnective, MASTERY_EVIDENCE_WINDOW]);
-            // The current attempt has no snapshot yet, so this reads earlier mastery only.
             const mastered = await client.query(`SELECT EXISTS (SELECT 1 FROM attempts WHERE student_id=$1
               AND target_connective=$2 AND is_correct IS NOT NULL
               AND adaptive_result->'mastery'->>'mastered'='true') AS "previouslyMastered"`, [studentId, targetConnective]);
-            // Mastery evidence: latest five eligible scored attempts; Level 1 attempts are retained but excluded.
             const eligible = await client.query(`SELECT is_correct AS "isCorrect", difficulty_level AS "difficultyLevel" FROM attempts
               WHERE student_id=$1 AND target_connective=$2 AND is_correct IS NOT NULL AND difficulty_level >= $3
               ORDER BY assessment_sequence DESC LIMIT $4`, [studentId, targetConnective, MASTERY_MIN_DIFFICULTY, MASTERY_EVIDENCE_WINDOW]);

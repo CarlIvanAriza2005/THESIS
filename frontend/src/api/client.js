@@ -17,7 +17,15 @@ export function studentKey(session) {
   } catch { /* fall through */ }
   return session?.email ? `email:${session.email.toLowerCase()}` : null;
 }
-export function expireSession() { sessionStore.clear(); window.dispatchEvent(new Event('session-expired')); }
+// Quick sign-in (QUICK_SIGN_IN=on) has no password, so this browser remembers the account until the
+// student signs out: closing the tab and pressing Sign in again returns to the same number.
+const QUICK_KEY = 'logic-lab-quick-session';
+export const quickStore = {
+  read() { try { return JSON.parse(localStorage.getItem(QUICK_KEY)); } catch { return null; } },
+  write(value) { try { localStorage.setItem(QUICK_KEY, JSON.stringify(value)); } catch { /* storage unavailable */ } },
+  clear() { try { localStorage.removeItem(QUICK_KEY); } catch { /* storage unavailable */ } },
+};
+export function expireSession() { if (quickStore.read()?.token === sessionStore.read()?.token) quickStore.clear(); sessionStore.clear(); window.dispatchEvent(new Event('session-expired')); }
 export async function apiRequest(path, {body, method = body ? 'POST' : 'GET', authenticated = true, timeoutMs = 15000} = {}) {
   const session = sessionStore.read();
   if (authenticated && (!session?.token || tokenExpiry(session.token) <= Date.now())) { expireSession(); throw new Error('Your session has expired. Please sign in again.'); }
@@ -46,6 +54,7 @@ export const authApi = {
   register: body => apiRequest('/auth/register', {body,authenticated:false,timeoutMs:60000}),
   // Whether student sign-up is open (STUDENT_SELF_REGISTRATION); public.
   registration: () => apiRequest('/auth/registration', {authenticated:false}),
+  quick: () => apiRequest('/auth/quick', {method:'POST',authenticated:false,timeoutMs:60000}),
   login: body => apiRequest('/auth/login', {body,authenticated:false,timeoutMs:60000}),
 };
 // The signed-in account's role ('admin' or 'student'), and the read-only admin dashboard.
@@ -61,7 +70,10 @@ export const adminApi = {
 export const profileApi = {
   get: () => apiRequest('/profile'),
   update: body => apiRequest('/profile', {method:'PUT', body}),
+  // Returns a new accessToken: the change signs out every earlier session, this one included.
   changePassword: body => apiRequest('/profile/password', {body}),
+  // "Sign out of all devices": every session of this account ends, this one too.
+  signOutEverywhere: () => apiRequest('/session/revoke', {method:'POST'}),
 };
 export const consentApi = {
   status: () => apiRequest('/research/consent'),

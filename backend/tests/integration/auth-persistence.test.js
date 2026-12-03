@@ -71,7 +71,7 @@ test('POST commits owned attempt and violations; GET returns the contract body',
   } });
   assert.equal(submitted.status, 201);
   assert.equal(submitted.location, submitted.body.diagnosticUrl);
-  assert.deepEqual(Object.keys(submitted.body).sort(), ['attemptId','exerciseId','exerciseVersion','responseStatus','isCorrect','diagnosticUrl','submittedAt','targetConnective','difficultyLevel','currentDifficulty','consecutiveFailures','mastery','remediation'].sort());
+  assert.deepEqual(Object.keys(submitted.body).sort(), ['attemptId','exerciseId','exerciseVersion','responseStatus','isCorrect','hasStepErrors','diagnosticUrl','submittedAt','targetConnective','difficultyLevel','currentDifficulty','consecutiveFailures','mastery','remediation'].sort());
   const retrieved = await request(`/attempts/${submitted.body.attemptId}/diagnostics`, { token: alice.token });
   assert.equal(retrieved.status, 200);
   assert.deepEqual(Object.keys(retrieved.body).sort(), ['attemptId','exerciseId','exerciseVersion','responseStatus','isCorrect','correctValue','ruleVersion','violations','targetConnective','difficultyLevel','currentDifficulty','consecutiveFailures','mastery','remediation'].sort());
@@ -127,7 +127,7 @@ test('violation insert failure rolls back the entire attempt transaction', async
 
 test('migration ledger makes repeat application safe', async () => {
   await migrate(pool);
-  assert.equal((await pool.query('SELECT name FROM schema_migrations')).rows.length, 17);   // 001-017
+  assert.equal((await pool.query('SELECT name FROM schema_migrations')).rows.length, 18);   // 001-018
 });
 
 test('stateful sequence drops difficulty, advances retry, reaches and loses mastery with owner isolation', async () => {

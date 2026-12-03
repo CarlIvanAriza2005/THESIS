@@ -73,6 +73,9 @@ export function createAssessmentService({ exerciseReader, attempts, createAttemp
         attemptId: diagnostic.attemptId, exerciseId: diagnostic.exerciseId,
         exerciseVersion: diagnostic.exerciseVersion, responseStatus: diagnostic.responseStatus,
         isCorrect: diagnostic.isCorrect,
+        // Scoring stays on the final value; this flag lets the screen say when a step was still
+        // wrong (e.g. a right final value reached by a wrong step), instead of a bare "Correct".
+        hasStepErrors: diagnostic.violations.length > 0,
         diagnosticUrl: `/api/v1/attempts/${diagnostic.attemptId}/diagnostics`, submittedAt: saved.submittedAt,
         ...saved.adaptive,
       };

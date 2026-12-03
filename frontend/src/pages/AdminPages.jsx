@@ -50,7 +50,7 @@ function Status({error,data,updated}){
 function AdminShell({children}){
   const {logout}=useAuth();
   const tab=({isActive})=>`rounded-lg px-3 py-1.5 text-sm ${isActive?'bg-emerald-900 text-white':'hover:bg-stone-100'}`;
-  return <div className="min-h-screen bg-[#f7f8f3]" data-testid="admin-shell">
+  return <div className="min-h-screen bg-stone-50" data-testid="admin-shell">
     <header className="border-b border-stone-200 bg-white"><div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
       <span className="mr-2 font-semibold">Logic Lab · Admin <span className="text-xs font-normal text-stone-500">(read-only)</span></span>
       <nav aria-label="Admin" className="flex flex-wrap gap-1">

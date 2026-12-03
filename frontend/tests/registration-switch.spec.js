@@ -36,3 +36,43 @@ test('sign-up on: the register form is unchanged',async({page})=>{
   await expect(page.getByRole('link',{name:'Sign in'})).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+// QUICK_SIGN_IN=on (author decision 2026-12-03): one click enters with a number; the same browser
+// returns to that number, and signing out asks first because the account cannot be reopened.
+test('quick sign-in: one click enters, a new tab returns to the same number, sign-out asks first',async({page,context})=>{
+  const b64=v=>Buffer.from(JSON.stringify(v)).toString('base64url');
+  const token=`${b64({alg:'HS256'})}.${b64({sub:'33000000-0000-4000-8000-000000000007',tv:0})}.x`;
+  let created=0;
+  await context.route('**/api/v1/**',route=>{const path=new URL(route.request().url()).pathname.replace(/^.*\/api\/v1/,'');
+    if(path==='/auth/registration')return route.fulfill({json:{open:true,quickSignIn:true}});
+    if(path==='/auth/quick'){created++;return route.fulfill({status:201,json:{accessToken:token,tokenType:'Bearer',participantCode:'7'}});}
+    if(path==='/session')return route.fulfill({json:{role:'student'}});
+    if(path==='/research/consent')return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});
+    if(path==='/dashboard')return route.fulfill({json:{fullName:null,practiceOpen:false,tasksSubmitted:false,focus:null,nextAction:{action:'take-pretest',to:'/tests'},
+      summary:{mastered:0,total:5,practiced:0,tests:{pretest:false,posttest:false}},needsAttention:[]}});
+    if(path==='/profile')return route.fulfill({json:{email:null,fullName:null,schoolSection:null}});
+    return route.abort();});
+  await page.goto(`${root}/login`);
+  await expect(page.getByTestId('quick-sign-in')).toBeVisible();
+  await expect(page.getByLabel('Email address')).toHaveCount(0);
+  await page.getByRole('button',{name:/Sign in/}).click();
+  await expect(page).toHaveURL(/\/app$/);
+  await expect(page.getByTestId('student-number')).toContainText('student number 7');
+  await expect(page.getByTestId('main-action')).toContainText('Take the pre-test');
+  await page.goto(`${root}/profile`);
+  await expect(page.getByTestId('profile-form')).toContainText('Student number: 7');
+  await expect(page.getByTestId('password-form')).toHaveCount(0);
+  const other=await context.newPage();   // the first tab was closed by accident
+  await other.goto(`${root}/login`);
+  await other.getByRole('button',{name:/Sign in/}).click();
+  await expect(other.getByTestId('student-number')).toContainText('7');
+  expect(created).toBe(1);
+  other.once('dialog',d=>d.dismiss());
+  await other.getByTestId('header-sign-out').click();
+  await expect(other.getByTestId('student-number')).toBeVisible();
+  other.once('dialog',d=>d.accept());
+  await other.getByTestId('header-sign-out').click();
+  await expect(other).toHaveURL(/\/login$/);
+  await other.getByRole('link',{name:'Sign in with email instead'}).click();
+  await expect(other.getByLabel('Email address')).toBeVisible();
+});

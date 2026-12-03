@@ -9,7 +9,7 @@ import {useAuth} from '../context/AuthContext.jsx';
 // stored for this student; an answer is saved when the student continues and is then locked (no
 // back button). Submit at the end. Scored automatically on the server; no score is shown here.
 // Seconds per question: active time with the question on screen, paused while the tab is hidden.
-export function CTAShell({children}){const {logout}=useAuth();return <div className="min-h-screen bg-[#f7f8f3]"><header className="practice-header"><Link to="/tests" className="brand">Logic Lab · CTA</Link><div className="flex items-center gap-6"><Link to="/app" data-testid="header-home">Home</Link><button type="button" onClick={logout} data-testid="header-sign-out">Sign out</button></div></header><main className="mx-auto max-w-3xl px-6 py-10">{children}</main></div>;}
+export function CTAShell({children}){const {logout}=useAuth();return <div className="min-h-screen bg-stone-50"><header className="practice-header"><Link to="/tests" className="brand">Logic Lab · CTA</Link><div className="flex items-center gap-6"><Link to="/app" data-testid="header-home">Home</Link><button type="button" onClick={logout} data-testid="header-sign-out">Sign out</button></div></header><main className="mx-auto max-w-3xl px-6 py-10">{children}</main></div>;}
 
 function useActiveSeconds(key){
   const total=useRef(0),since=useRef(null);

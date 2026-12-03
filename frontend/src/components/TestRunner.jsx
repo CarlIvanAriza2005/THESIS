@@ -68,7 +68,7 @@ export default function TestRunner({exercises,answers,setAnswers,busy,restored,o
     {restored>0&&<p role="status" className="notice mt-6" data-testid="answers-restored">{TEST_RUNNER.restored(restored)}</p>}
     <p className="mt-4 text-sm text-stone-600" data-testid="answers-saved-note">{TEST_RUNNER.savedNote}</p>
     <fieldset disabled={busy}>
-      {!reviewing&&<section key={exercise.exerciseId} className="mt-6 rounded-xl border bg-white p-7" data-testid="test-question">
+      {!reviewing&&<section key={exercise.exerciseId} className="mt-6 rounded-xl border bg-white p-7 pop-card" data-testid="test-question">
         <h2 className="text-lg font-semibold" data-testid="question-counter">{TEST_RUNNER.questionOf(index+1,n)}</h2>
         <TestFormula formula={exercise.formula} english={exercise.english}/>
         <ValueChips assignment={exercise.variableAssignment} sentence={false}/>

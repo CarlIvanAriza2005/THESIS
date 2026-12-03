@@ -30,6 +30,13 @@ async function mock(page,{pretest=true}={}){
       violations:[{violationIdentifier:'IMP_COUNTEREXAMPLE_ACCEPTED',evidence:{operationPath:'/left',expectedValue:false,observedValue:true}}]}});
     if(path==='/attempts/a1/explanation')return route.fulfill({json:{status:'generated',explanation:'AI EXPLANATION TEXT'}});
     if(path==='/attempts/a1/about-formula')return route.fulfill({json:{status:'unavailable'}});
+    // x3: the final value is right but step 1 is wrong (the evaluator's "Correct with an AI explanation" case).
+    if(path==='/exercises/x3')return route.fulfill({json:view('x3')});
+    if(path==='/exercises/x3/attempts')return route.fulfill({status:201,json:{attemptId:'a3',exerciseId:'x3',isCorrect:true,hasStepErrors:true,targetConnective:'conjunction',difficultyLevel:3,currentDifficulty:3,mastery,remediation:{action:'advance',profile:null}}});
+    if(path==='/attempts/a3/diagnostics')return route.fulfill({json:{attemptId:'a3',isCorrect:true,correctValue:false,
+      violations:[{violationIdentifier:'IMP_COUNTEREXAMPLE_ACCEPTED',evidence:{operationPath:'/left',expectedValue:false,observedValue:true}}]}});
+    if(path==='/attempts/a3/explanation')return route.fulfill({json:{status:'generated',explanation:'AI STEP EXPLANATION'}});
+    if(path==='/attempts/a3/about-formula')return route.fulfill({json:{status:'unavailable'}});
     if(path==='/tests/sessions/s1')return route.fulfill({json:{sessionId:'s1',testSetId:'pretest-v3',kind:'pretest',status:'in-progress',exercises:[{exerciseId:'t1',formula:'¬(p↔q)',variableAssignment:{p:true,q:true},intermediateSteps:[]}]}});
     return route.abort();
   });
@@ -86,6 +93,52 @@ test('after a wrong answer: the wrong step, its correct value, the explanation, 
   expect(order).toBe(true);
   expect(requests).toContain('POST /exercises/x1/attempts');
   expect(errors).toEqual([]);
+});
+
+// Evaluator fix (2026-11-30): never a bare "Correct" next to an explanation of a mistake.
+test('a right final answer reached through a wrong step is not labelled plain Correct',async({page})=>{
+  const {errors}=await mock(page);
+  await page.goto(`${root}/exercises/x3`);
+  await page.getByTestId('current-step').locator('label').filter({hasText:'True'}).click();
+  await page.getByRole('button',{name:'Next step'}).click();
+  await page.keyboard.press('f');
+  await page.getByRole('button',{name:'Check answer'}).click();
+  const dialog=page.getByTestId('result');
+  await expect(dialog.getByTestId('verdict')).toHaveText('Final answer correct, but a step is wrong');
+  await expect(dialog.getByTestId('wrong-step')).toContainText('Step 1 was not right:');
+  await expect(dialog.getByTestId('explanation')).toHaveText('AI STEP EXPLANATION');
+  await expect(dialog).toContainText('What went wrong in my steps?');
+  await expect(dialog).not.toContainText('Why was I wrong?');
+  await dialog.getByTestId('close-result').click();
+  await expect(page.getByTestId('next-step')).toContainText('Your final answer is right, but one of your steps is wrong.');
+  expect(errors).toEqual([]);
+});
+
+// Evaluator feedback (2026-12-01): a short pop-in on each new step, soft card shadows, and a
+// "Reduce motion" setting (Profile) that, like the device setting, turns the animation off.
+test('new steps pop in, cards have depth, and Reduce motion turns the animation off',async({page})=>{
+  const {errors}=await mock(page);
+  const anim=()=>page.getByTestId('current-step').evaluate(el=>getComputedStyle(el).animationName);
+  await page.goto(`${root}/exercises/x1`);
+  expect(await anim()).toBe('pop-in');
+  await page.getByRole('button',{name:'Next step'}).click();
+  expect(await anim()).toBe('pop-in');
+  expect(await page.getByTestId('current-step').evaluate(el=>el.closest('section').classList.contains('pop-card'))).toBe(false);
+  expect(await page.locator('section.rounded-2xl.bg-white').first().evaluate(el=>getComputedStyle(el).boxShadow)).not.toBe('none');
+  await page.route('**/api/v1/profile',route=>route.fulfill({json:{email:'preview@example.test',fullName:'Ana',schoolSection:null}}));
+  await page.goto(`${root}/profile`);
+  await page.getByTestId('display-settings').getByLabel(/Reduce motion/).check();
+  await page.goto(`${root}/exercises/x1`);
+  expect(await anim()).toBe('none');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 1 of 2');
+  expect(errors).toEqual([]);
+});
+
+test('the device reduced-motion setting also turns the pop-in off',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await mock(page);
+  await page.goto(`${root}/exercises/x1`);
+  expect(await page.getByTestId('current-step').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
 });
 
 test('the result and explanation open in a pop-up that can be closed and reopened',async({page})=>{

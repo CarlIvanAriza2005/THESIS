@@ -86,6 +86,7 @@ The server gets the student from authentication and loads the immutable exercise
   "exerciseVersion": "exercise-v1",
   "responseStatus": "evaluated",
   "isCorrect": false,
+  "hasStepErrors": true,
   "diagnosticUrl": "/api/v1/attempts/30000000-0000-4000-8000-000000000001/diagnostics",
   "submittedAt": "2026-09-19T08:00:00Z",
   "targetConnective": "conjunction",

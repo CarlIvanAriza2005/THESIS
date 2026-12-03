@@ -60,12 +60,19 @@ export default function ExercisePage(){
       else setFeedback({status:'not-applicable'});
     }catch{if(current===sequence.current)setError('We could not confirm your submission. It may have been saved. Check your connection before submitting again.');}
     finally{if(current===sequence.current)setBusy(false);}}
-  const choose=useCallback((name,value)=>{setAnswers(previous=>{const next={...previous,[name]:value};drafts.save(exerciseId,next);return next;});},[drafts,exerciseId]);
+  // The draft is saved outside the state update (saving inside it made React warn about updating
+  // one component while rendering another).
+  const choose=useCallback((name,value)=>{setAnswers(previous=>({...previous,[name]:value}));drafts.set(exerciseId,name,value);},[drafts,exerciseId]);
   const action=result?.remediation?.action;
   const profile=result?.remediation?.profile?.type;
   const profileMessage=profile==='persistent-misconception'?PRACTICE.repeatedPattern(result.targetConnective):profile==='targeted-refresher'?PRACTICE.refresher(result.targetConnective):profile==='introductory'?PRACTICE.introductory(result.targetConnective):'';
-  const nextMessage=action==='drop-difficulty'?PRACTICE.dropDifficulty(result.currentDifficulty):action==='advance'?'You corrected your answer. You can move on to another question.':action==='assign-practice'?PRACTICE.assignPractice(result.targetConnective,result.currentDifficulty):result?.isCorrect?'That answer is correct. Try another question when you are ready.':'Review your answer and try again.';
-  const wrong=result?.isCorrect===false&&diagnostic?wrongStepOf(exercise,diagnostic):null;
+  // Evaluator fix (2026-11-30): a right final value with a wrong step is not shown as plain
+  // "Correct". Scoring is unchanged (final value only); the label and messages say a step was wrong.
+  const stepWrong=result?.isCorrect===true&&(result.hasStepErrors===true||diagnostic?.violations?.length>0);
+  const nextMessage=stepWrong?'Your final answer is right, but one of your steps is wrong. Check the step marked in the result, then try another question.':action==='drop-difficulty'?PRACTICE.dropDifficulty(result.currentDifficulty):action==='advance'?'You corrected your answer. You can move on to another question.':action==='assign-practice'?PRACTICE.assignPractice(result.targetConnective,result.currentDifficulty):result?.isCorrect?'That answer is correct. Try another question when you are ready.':'Review your answer and try again.';
+  const located=(result?.isCorrect===false||stepWrong)&&diagnostic?wrongStepOf(exercise,diagnostic):null;
+  const wrong=located&&!(stepWrong&&located.final)?located:null;
+  const verdict=result?.isCorrect===false?'Not quite right':stepWrong?'Final answer correct, but a step is wrong':result?.isCorrect===true?'Correct':'Answer not scored';
   return <PracticeShell>
     <div className="flex flex-wrap items-center justify-between gap-3"><Link to="/exercises" className="text-sm text-emerald-800 underline">{EXERCISE_SCREEN.back}</Link>{!loadError&&<Link to="/practice/demo" className="text-sm text-emerald-800 underline" data-testid="demo-link">{DEMO_TEXT.link}</Link>}</div>
     {!exercise&&!loadError&&<p role="status" className="notice mt-8">Loading exercise...</p>}
@@ -80,10 +87,10 @@ export default function ExercisePage(){
         {error&&<p role="alert" className="error mt-5">{error}</p>}
       </ExerciseWorkspace>
       {result&&<ResultDialog key={result.attemptId}>
-        <h2 id="result-heading" className="font-serif text-3xl">{result.isCorrect===true?'Correct':result.isCorrect===false?'Not quite right':'Answer not scored'}</h2>
+        <h2 id="result-heading" className="font-serif text-3xl" data-testid="verdict">{verdict}</h2>
         {wrong&&<WrongStep wrong={wrong}/>}
         {['checking','loading'].includes(feedback?.status)&&<p role="status" className="notice mt-5">{feedback.status==='loading'?'Preparing your explanation...':'Loading your feedback...'}</p>}
-        {feedback?.explanation&&<div className="explanation-panel"><p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">{feedback.status==='reviewed'?'Why was I wrong? · Reviewed feedback':'Why was I wrong? · AI explanation'}</p><p className="mt-1 text-xs text-stone-500">Learning support &middot; separate from your system score</p><p data-testid="explanation" className="mt-2 leading-7">{feedback.explanation}</p><ExplanationRating key={result.attemptId} attemptId={result.attemptId}/></div>}
+        {feedback?.explanation&&<div className="explanation-panel"><p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">{`${stepWrong?'What went wrong in my steps?':'Why was I wrong?'} · ${feedback.status==='reviewed'?'Reviewed feedback':'AI explanation'}`}</p><p className="mt-1 text-xs text-stone-500">Learning support &middot; separate from your system score</p><p data-testid="explanation" className="mt-2 leading-7">{feedback.explanation}</p><ExplanationRating key={result.attemptId} attemptId={result.attemptId}/></div>}
         {feedback?.status==='unavailable'&&<p role="status" className="notice mt-5">Your answer is saved, but an explanation is unavailable right now. You can review your steps or continue practicing.</p>}
         {nextId&&<Link className="primary mt-5 max-w-xs" data-testid="next-exercise" to={`/exercises/${nextId}`}>{EXERCISE_SCREEN.nextExercise} <span aria-hidden="true">&#8594;</span></Link>}
       </ResultDialog>}

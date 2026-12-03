@@ -6,7 +6,7 @@ const exactKeys = (body, required, optional = []) => body && typeof body === 'ob
   required.every(k => Object.hasOwn(body, k)) && Object.keys(body).every(k => required.includes(k) || optional.includes(k));
 
 // The authenticated student's own account details. Email is not editable here.
-export function createProfileService({ students }) {
+export function createProfileService({ students, reissue = null }) {
   return {
     async get(studentId) {
       const profile = await students.findProfile(studentId);
@@ -19,7 +19,9 @@ export function createProfileService({ students }) {
       }
       const fullName = profileText(body.fullName, 'fullName');
       if (!fullName) throw new ApplicationError(400, 'INVALID_REQUEST', 'fullName is required.');
-      await students.updateProfile(studentId, { fullName, schoolSection: profileText(body.schoolSection, 'schoolSection') });
+      // Not sent = keep the stored school/section (the profile page sends only the name).
+      const schoolSection = Object.hasOwn(body, 'schoolSection') ? profileText(body.schoolSection, 'schoolSection') : undefined;
+      await students.updateProfile(studentId, { fullName, schoolSection });
       return this.get(studentId);
     },
     // A wrong current password is 400, not 401: the client treats 401 as an expired session.
@@ -32,8 +34,10 @@ export function createProfileService({ students }) {
         throw new ApplicationError(400, 'INVALID_CURRENT_PASSWORD', 'Current password is incorrect.');
       }
       try { validatePassword(body.newPassword); } catch (error) { throw new ApplicationError(400, 'INVALID_REQUEST', error.message); }
+      // The new password ends every earlier session (token version + 1); this device gets a new
+      // token so it stays signed in.
       await students.updatePasswordHash(studentId, await hashPassword(body.newPassword));
-      return { status: 'updated' };
+      return { status: 'updated', ...(reissue ? await reissue(studentId) : {}) };
     },
   };
 }

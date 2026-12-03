@@ -19,6 +19,7 @@ import { createProfileService } from './application/services/profile.service.js'
 import { createDashboardService } from './application/services/dashboard.service.js';
 import { REGISTRATION_CLOSED_MESSAGE } from './config/self-registration.js';
 import { createAdminRouter } from './api/routes/admin.routes.js';
+import { ASSESSMENTS_OFF_MESSAGE } from './config/assessments.js';
 
 // Everything that teaches or gives feedback refuses with 409 PRETEST_REQUIRED until the
 // student has submitted a pre-test, so nothing taught in practice can reach the pre-test:
@@ -32,7 +33,7 @@ export const PRACTICE_PATHS = Object.freeze(['/exercises', '/attempts', '/study-
 
 // Production supplies JWT middleware and repositories. Diagnostic-only mode is
 // explicit and confined to the earlier nonpersistent integration harness.
-export function createApp({ exerciseReader, exerciseCatalog, students, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), feedbackPromptVersion = 'v4', remediationTargeting = false, aboutFormulaNote = false, studyPlan = false, selfRegistration = true, admin = null, diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
+export function createApp({ exerciseReader, exerciseCatalog, students, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), feedbackPromptVersion = 'v4', remediationTargeting = false, aboutFormulaNote = false, studyPlan = false, selfRegistration = true, assessments = true, quickSignIn = false, admin = null, diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
   if (!attempts && !diagnosticOnly) throw new Error('Attempt repository is required.');
   const app = express();
   app.disable('x-powered-by');
@@ -45,12 +46,17 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
     // Before parsing and credential work, so malformed POSTs also count.
     app.post('/api/v1/auth/login', limits.login);
     app.post('/api/v1/auth/register', limits.register);
+    if (quickSignIn) app.post('/api/v1/auth/quick', limits.register);   // it creates an account too
   }
   app.use(express.json());
   if (authService) {
     // STUDENT_SELF_REGISTRATION=false: participants use pre-created accounts, so sign-up is
     // refused before any parsing or account work; the register page reads this status.
-    app.get('/api/v1/auth/registration', (_req, res) => res.json({ open: selfRegistration === true }));
+    app.get('/api/v1/auth/registration', (_req, res) => res.json({ open: selfRegistration === true, ...(quickSignIn ? { quickSignIn: true } : {}) }));
+    // QUICK_SIGN_IN=on (config/quick-sign-in.js): one click, no credentials, next number.
+    if (quickSignIn) app.post('/api/v1/auth/quick', async (_req, res, next) => {
+      try { res.status(201).json(await authService.quickSignIn()); } catch (error) { next(error); }
+    });
     app.post('/api/v1/auth/register', async (req, res, next) => {
       if (selfRegistration !== true) return next(new ApplicationError(403, 'REGISTRATION_CLOSED', REGISTRATION_CLOSED_MESSAGE));
       try { res.status(201).json(await authService.register(req.body)); } catch (error) { next(error); }
@@ -69,6 +75,11 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
   // The signed-in account's role, so the frontend shows the admin dashboard or the student flow.
   app.get('/api/v1/session', async (req, res, next) => {
     try { res.json({ role: admin && await admin.isAdmin(req.auth.studentId) ? 'admin' : 'student' }); } catch (error) { next(error); }
+  });
+  // "Sign out of all devices" (author decision 2026-11-30): ends every session of this account,
+  // this one included. Before the admin and consent guards, so every account can use it.
+  if (students?.revokeSessions) app.post('/api/v1/session/revoke', async (req, res, next) => {
+    try { await students.revokeSessions(req.auth.studentId); res.status(204).end(); } catch (error) { next(error); }
   });
   if (admin) {
     // Read-only admin dashboard (author decision 2026-11-25): students get 403 there, and admin
@@ -93,8 +104,14 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
   const studyPlanService = createStudyPlanService({ enabled: studyPlan === true, attempts, progressReader, exerciseCatalog });
   // Profile and dashboard stay available during an active test (before that guard).
   if (students && testRepository && progressReader) app.use('/api/v1', createAccountRouter({
-    profileService: createProfileService({ students }),
-    dashboardService: createDashboardService({ students, testRepository, progressReader, studyPlanService, ctaRepository }) }));
+    profileService: createProfileService({ students, reissue: authService?.reissue ? studentId => authService.reissue(studentId) : null }),
+    dashboardService: createDashboardService({ students, testRepository, progressReader, studyPlanService, ctaRepository, assessments }) }));
+  // ASSESSMENTS=off (config/assessments.js): nothing new can be started; a test in progress can be finished.
+  const assessmentsOff = (_req, _res, next) => next(new ApplicationError(409, 'ASSESSMENTS_OFF', ASSESSMENTS_OFF_MESSAGE));
+  if (testRepository && !assessments) {
+    app.get('/api/v1/tests/sets', (_req, res) => res.json({ testSets: [], posttestLocked: false }));
+    app.post('/api/v1/tests/sessions', assessmentsOff);
+  }
   if(testRepository) {
     app.use('/api/v1/tests',createTestRouter(testRepository));
     app.use('/api/v1',async(req,_res,next)=>{
@@ -104,13 +121,14 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
       } catch(error) { next(error); }
     });
   }
+  if (!assessments) app.use('/api/v1/cta', assessmentsOff);
   if (ctaRepository) app.use('/api/v1/cta',createCTARouter(ctaRepository));
   if (progressReader) app.get('/api/v1/progress', async (req, res, next) => {
     try { res.json({ connectives: await progressReader.findForStudent(req.auth.studentId) }); }
     catch (error) { next(error); }
   });
   // Practice opens after the pre-test, enforced here like the post-test lock: see PRACTICE_PATHS.
-  if (testRepository) app.use(PRACTICE_PATHS.map(path => `/api/v1${path}`), async (req, _res, next) => {
+  if (testRepository && assessments) app.use(PRACTICE_PATHS.map(path => `/api/v1${path}`), async (req, _res, next) => {
     try {
       if (!(await testRepository.pretestSubmitted(req.auth.studentId))) throw new ApplicationError(409, 'PRETEST_REQUIRED', 'Practice opens after the pre-test.');
       next();

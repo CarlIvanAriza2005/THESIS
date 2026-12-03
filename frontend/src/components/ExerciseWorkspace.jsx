@@ -9,8 +9,11 @@ import {EXERCISE_SCREEN,STEP_NOTES} from '../content/learning-content.js';
 // passes notes (one per field) and its own onSubmit that posts nothing.
 export default function ExerciseWorkspace({exercise,answers,onChoose,busy=false,onSubmit,submitLabel,submitClass='primary',notes=null,children}){
   const steps=exercise.intermediateSteps,total=steps.length+1,names=[...steps.map(s=>s.operationPath),'final'];
-  const [index,setIndex]=useState(0),[missing,setMissing]=useState(false);
-  useEffect(()=>{setIndex(0);setMissing(false);},[exercise.exerciseId]);
+  // Opens at the first unanswered step, so answers restored after a refresh pick up where the
+  // student left off (the final step when all are answered).
+  const firstOpen=()=>{const i=names.findIndex(n=>!answers[n]);return i<0?names.length-1:i;};
+  const [index,setIndex]=useState(firstOpen),[missing,setMissing]=useState(false);
+  useEffect(()=>{setIndex(firstOpen());setMissing(false);},[exercise.exerciseId]);
   const isFinal=index===steps.length,name=names[index];
   useEffect(()=>{function shortcut(event){
     if(busy||event.altKey||event.ctrlKey||event.metaKey||event.repeat||document.querySelector('dialog[open]'))return;
@@ -35,7 +38,7 @@ export default function ExerciseWorkspace({exercise,answers,onChoose,busy=false,
     <form onSubmit={submit}><fieldset disabled={busy}>
       <Note field="steps"/>
       {steps.length>0&&<p className="mt-6 text-sm text-stone-600" data-testid="practice-step-note">{STEP_NOTES.practice}</p>}
-      <fieldset className="answer-group step-card" data-answer={name} data-testid="current-step">
+      <fieldset key={name} className="answer-group step-card pop-card" data-answer={name} data-testid="current-step">
         <legend className="step-question"><span data-testid="step-counter">{EXERCISE_SCREEN.stepOf(index+1,total)}</span>: {isFinal?EXERCISE_SCREEN.finalQuestion:<>{EXERCISE_SCREEN.stepQuestion} <SymbolFormula tex={steps[index].formulaTex} legend={false}/>{steps[index].english&&<span data-testid="step-english">{EXERCISE_SCREEN.stepEnglish(steps[index].english)}</span>}?</>}</legend>
         <Note field="buttons"/>
         <div className="answer-options large">{['true','false'].map(v=><label key={v} className={`answer-choice ${answers[name]===v?'is-selected':''}`}>

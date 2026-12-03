@@ -10,13 +10,13 @@ import {OperationsTable} from '../components/GuideContent.jsx';
 // practice for the five logical connectives, with AI-assisted explanations.
 const Section=({id,eyebrow,title,children,visual})=><section id={id} className="mx-auto grid max-w-5xl items-center gap-8 px-6 py-14 md:grid-cols-[1fr_auto]">
   <div><p className="eyebrow text-emerald-800">{eyebrow}</p><h2 className="mt-3 font-serif text-3xl text-emerald-950">{title}</h2><div className="mt-4 max-w-2xl space-y-3 leading-7 text-stone-600">{children}</div></div>
-  {visual&&<div className="flex min-w-[10rem] items-center justify-center rounded-2xl bg-[#f1f4ea] p-8 text-2xl text-emerald-900">{visual}</div>}
+  {visual&&<div className="flex min-w-[10rem] items-center justify-center rounded-2xl bg-emerald-50 p-8 text-2xl text-emerald-900">{visual}</div>}
 </section>;
 
 export default function LandingPage(){
   const {session}=useAuth();
   if(session)return <Navigate to="/app" replace/>;
-  return <div className="min-h-screen bg-[#f7f8f3]">
+  return <div className="min-h-screen bg-stone-50">
     <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 px-6 py-5 md:px-12">
       <span className="brand text-emerald-950"><span className="brand-mark" aria-hidden="true">&#8756;</span> {SITE.name}</span>
       <nav className="flex items-center gap-3 text-sm"><Link to="/login" className="rounded-lg px-4 py-2 hover:bg-white">Log in</Link><Link to="/register" className="rounded-lg border border-emerald-800 px-4 py-2 font-semibold text-emerald-900 hover:bg-white">Sign up</Link></nav>
