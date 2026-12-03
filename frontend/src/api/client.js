@@ -53,7 +53,7 @@ export const authApi = {
   // the burst to finish instead of inviting duplicate submissions after 15s.
   register: body => apiRequest('/auth/register', {body,authenticated:false,timeoutMs:60000}),
   // Whether student sign-up is open (STUDENT_SELF_REGISTRATION); public.
-  registration: () => apiRequest('/auth/registration', {authenticated:false}),
+  registration: () => apiRequest('/auth/registration', {authenticated:false,timeoutMs:90000})   /* a sleeping free server can take a minute */,
   quick: () => apiRequest('/auth/quick', {method:'POST',authenticated:false,timeoutMs:60000}),
   login: body => apiRequest('/auth/login', {body,authenticated:false,timeoutMs:60000}),
 };

@@ -409,6 +409,7 @@ export const CTA_SCREEN = Object.freeze({
 // ---------------------------------------------------------------------------------------
 // One-click sign-in for a supervised session (QUICK_SIGN_IN=on, author decision 2026-12-03).
 export const QUICK_SIGN_IN = Object.freeze({
+  waking: 'Starting the server. This can take about a minute. Please keep this page open.',
   intro: 'No email or password needed. Select Sign in to start.',
   email: 'Sign in with email instead',
   number: n => `You are student number ${n}. Use it as your Respondent code.`,

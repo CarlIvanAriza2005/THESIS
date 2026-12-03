@@ -76,3 +76,12 @@ test('quick sign-in: one click enters, a new tab returns to the same number, sig
   await other.getByRole('link',{name:'Sign in with email instead'}).click();
   await expect(other.getByLabel('Email address')).toBeVisible();
 });
+
+test('a sleeping server: the page says it is starting, then offers one-click sign-in, never the email form',async({page})=>{
+  await page.route('**/api/v1/auth/registration',async route=>{await new Promise(r=>setTimeout(r,17000));await route.fulfill({json:{open:true,quickSignIn:true}});});
+  await page.goto(`${root}/register`);
+  await expect(page.getByTestId('server-waking')).toBeVisible();
+  await expect(page.getByLabel('Email address')).toHaveCount(0);
+  await expect(page.getByTestId('quick-sign-in')).toBeVisible({timeout:25000});
+  await expect(page.getByTestId('server-waking')).toHaveCount(0);
+});
