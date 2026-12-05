@@ -9,7 +9,7 @@ import { migrate } from '../../src/persistence/migrate.js';
 import { loadAssessments } from '../../src/config/assessments.js';
 import { poolOptions } from '../../src/persistence/pool.js';
 
-// ASSESSMENTS=off (demonstration sessions): no test or CTA can be started, practice opens
+// ASSESSMENTS=off (demonstration sessions): no test can be started, practice opens
 // without the pre-test, and a test already in progress can still be finished.
 const fresh = '31000000-0000-4000-8000-000000000001', midTest = '31000000-0000-4000-8000-000000000002';
 const itemId = '41000000-0000-4000-8000-000000000001', practiceId = '41000000-0000-4000-8000-000000000002';
@@ -41,7 +41,7 @@ after(async () => { for (const s of servers) await new Promise(r => s.close(r));
 test('off: nothing can be started and practice is open', async () => {
   const request = await client(fresh, false);
   assert.deepEqual((await request('GET', '/tests/sets')).body, { testSets: [], posttestLocked: false });
-  for (const [method, path, body] of [['POST', '/tests/sessions', { testSetId: 'pretest-off' }], ['GET', `/cta/${itemId}`]]) {
+  for (const [method, path, body] of [['POST', '/tests/sessions', { testSetId: 'pretest-off' }]]) {
     const r = await request(method, path, body);
     assert.deepEqual([r.status, r.body.error.code], [409, 'ASSESSMENTS_OFF'], path);
   }

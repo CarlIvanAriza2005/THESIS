@@ -1,14 +1,14 @@
 import {test,expect} from '@playwright/test';
 // Mocked API only. Start the dev server first:
 //   npm run dev -- --port 5175 --strictPort
-// Shortcuts through the study flow: pre-test results -> post-test, Home -> post-test, Home -> CTA;
+// Shortcuts through the study flow: pre-test results -> post-test, Home -> post-test (no CTA step, removed 2026-12-05);
 // and the larger text on test screens.
 const root=process.env.ANNOTATION_UI_ROOT||'http://127.0.0.1:5175';
 const token=seconds=>`test.${Buffer.from(JSON.stringify({exp:Math.floor(Date.now()/1000)+seconds})).toString('base64url')}.test`;
 const ex=(id,targetConnective,difficultyLevel)=>({exerciseId:id,targetConnective,difficultyLevel,formulaTex:'p',variableAssignment:{p:true},intermediateSteps:[]});
 const library=[ex('n1','negation',1),ex('n3','negation',3),ex('c1','conjunction',1),ex('c2','conjunction',2),ex('c3','conjunction',3),ex('i2','implication',2)];
 const sets=[{id:'pre-v5',kind:'pretest',count:15},{id:'post-v5',kind:'posttest',count:15}];
-const dashboard=(tests,nextAction)=>({fullName:'Pat Cruz',practiceOpen:true,focus:null,needsAttention:[],tasksSubmitted:false,nextAction,
+const dashboard=(tests,nextAction)=>({fullName:'Pat Cruz',practiceOpen:true,focus:null,needsAttention:[],nextAction,
   summary:{mastered:0,total:5,practiced:0,tests}});
 
 async function mock(page,{dash}={}){
@@ -44,7 +44,7 @@ test('pre-test results offer the post-test at the top, and it opens the post-tes
   expect(errors).toEqual([]);
 });
 
-test('Home: after the pre-test a post-test button sits beside the main action; after the post-test the main action is the CTA',async({page})=>{
+test('Home: after the pre-test a post-test button sits beside the main action; after the post-test there is no CTA step',async({page})=>{
   let errors=await mock(page,{dash:dashboard({pretest:true,posttest:false},{action:'start-practice',to:'/exercises'})});
   await page.goto(`${root}/app`);
   await expect(page.getByTestId('main-action')).toContainText('Start practicing');
@@ -53,21 +53,33 @@ test('Home: after the pre-test a post-test button sits beside the main action; a
   expect(errors).toEqual([]);
 
   await page.unrouteAll();
-  errors=await mock(page,{dash:dashboard({pretest:true,posttest:true},{action:'take-cta',to:'/cta/p9'})});
+  errors=await mock(page,{dash:dashboard({pretest:true,posttest:true},{action:'view-progress',to:'/progress'})});
   await page.goto(`${root}/app`);
-  await expect(page.getByTestId('main-action')).toContainText('Take the CTA tasks');
-  await expect(page.getByTestId('main-action')).toHaveAttribute('href','/cta/p9');
+  await expect(page.getByTestId('main-action')).not.toContainText('CTA');
+  await expect(page.getByTestId('main-action')).toHaveAttribute('href','/progress');
   await expect(page.getByTestId('home-take-posttest')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test('test questions use smaller but still readable text (reduced 2026-11-26)',async({page})=>{
+test('test questions use smaller but still readable text (reduced 2026-11-26, compact 2026-12-04)',async({page})=>{
   const errors=await mock(page);
   await page.goto(`${root}/tests/sessions/s-run`);
   const size=selector=>page.locator(selector).first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
-  expect(await size('[data-testid="test-formula"]')).toBeGreaterThanOrEqual(32);
-  expect(await size('.answer-choice')).toBeGreaterThanOrEqual(18);
-  expect(await size('.answer-group legend')).toBeGreaterThanOrEqual(16);
+  expect(await size('[data-testid="test-formula"]')).toBeGreaterThanOrEqual(24);
+  expect(await size('.answer-choice')).toBeGreaterThanOrEqual(16);
+  expect(await size('.answer-group legend')).toBeGreaterThanOrEqual(15);
+  // True is green and False red; tap targets stay at least 44 px tall.
+  const look=selector=>page.locator(selector).first().evaluate(el=>({color:getComputedStyle(el).color,height:el.offsetHeight}));
+  const yes=await look('.answer-choice.is-true'),no=await look('.answer-choice.is-false');
+  expect(yes.color).toBe('rgb(33, 77, 62)');expect(no.color).toBe('rgb(140, 48, 34)');
+  expect(yes.height).toBeGreaterThanOrEqual(44);   // layout height, not affected by the entrance animation
+  // Side by side (2026-12-05): True on the left, False on the right, on the same row, compact.
+  const box=selector=>page.locator(selector).first().evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:el.offsetWidth};});
+  const t=await box('.answer-choice.is-true'),f=await box('.answer-choice.is-false');
+  expect(Math.abs(t.y-f.y)).toBeLessThan(1);expect(t.x).toBeLessThan(f.x);expect(t.w).toBeLessThanOrEqual(150);
+  await page.setViewportSize({width:360,height:740});   // still one row on a small phone
+  const t2=await box('.answer-choice.is-true'),f2=await box('.answer-choice.is-false');
+  expect(Math.abs(t2.y-f2.y)).toBeLessThan(1);
   if(process.env.TEST_SCREENSHOT)await page.screenshot({path:process.env.TEST_SCREENSHOT,fullPage:true});
   expect(errors).toEqual([]);
 });
@@ -153,6 +165,6 @@ test('consent: the information and a single I agree button come first; agreeing 
   await page.getByRole('button',{name:'I agree',exact:true}).click();
   await expect(page).toHaveURL(/\/app$/);
   expect(posts).toEqual([{researchConsent:true,privacyAcknowledged:true,version:'consent-v3',documentHash:'h3'}]);
-  await expect(page.getByTestId('journey').locator('li')).toHaveCount(5);
+  await expect(page.getByTestId('journey').locator('li')).toHaveCount(4);
   expect(errors).toEqual([]);
 });

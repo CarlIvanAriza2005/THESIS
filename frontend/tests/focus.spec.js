@@ -57,7 +57,7 @@ test('post-test results are unchanged: no Where to focus, no focus request',asyn
   const {requests,errors}=await mock(page);
   await page.goto(`${root}/tests/sessions/s-posttest/results`);
   await expect(page.getByRole('heading',{name:'11 / 15 correct'})).toBeVisible();
-  await expect(page.getByRole('link',{name:'Continue to CTA tasks'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Continue to CTA tasks'})).toHaveCount(0);   // CTA removed 2026-12-05
   await expect(page.getByTestId('focus-areas')).toHaveCount(0);
   expect(requests).not.toContain('/tests/focus');
   expect(errors).toEqual([]);

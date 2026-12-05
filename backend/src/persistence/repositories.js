@@ -1,4 +1,3 @@
-import {createCTARepository} from './cta-repository.js';
 import { isReservedTestItem, loadReservations, matchesReservation } from './test-item-reservations.js';
 import { ApplicationError } from '../application/errors.js';
 import { randomUUID } from 'node:crypto';
@@ -11,7 +10,6 @@ import { createResearchConsentRepository } from './research-consent-repository.j
 export function createRepositories(pool) {
   return {
     researchConsents: createResearchConsentRepository(pool),
-    ctaRepository: createCTARepository(pool),
     testRepository: createTestRepository(pool),
     progressReader: {
       async findForStudent(studentId) {

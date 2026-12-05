@@ -211,7 +211,20 @@ Standing constraints: never read or commit `backend/.env`; never write to the Re
 - **Three IT experts instead of five.** Criteria: 3+ years teaching computing courses, OR 3+ years of software development with a computing degree. They answer only the ISO/IEC 25010 expert questionnaire.
 - **Cronbach's alpha only for the student questionnaire** (from the study sample); the expert questionnaire is reported with weighted means only (`scripts/analyze-study.js`, report 4.9).
 
+## Critical thinking removed (adviser decision 2026-12-05)
+
+The adviser removed the critical-thinking part of the study throughout. This supersedes "CTA as ordered multiple choice" below and Objective 5.
+
+- **Students:** no CTA tasks. The post-test results page has no "Continue to CTA tasks" link, Home never suggests the tasks, and the step tracker is Consent → Pre-test → Practice → Post-test. The `/api/v1/cta` routes and the CTA page are deleted.
+- **Title:** "and Critical Thinking Skills" is dropped from the site title and the consent form; the landing page's "Why it matters for critical thinking" section is gone.
+- **Consent:** `consent-v5` removes the tasks from the procedures and the data-use text. Its hash differs, so every student, including those who agreed to v4, clicks "I agree" once more; v4 records stay.
+- **Admin and analysis:** no CTA tab, column or summary rows. The Chapter 4 report has no CTA section and no Objective 5 (gain vs CTA%). A complete dataset is now pre-test and post-test. Later sections are renumbered: questionnaires 4.7, error log 4.8, effort 4.9.
+- **Stored data kept:** the CTA tables, any answers in them, the export's `cta_responses.csv` (archive only), the domain/persistence CTA modules and the publication scripts are untouched and unused.
+- **Manuscript (author):** remove critical thinking from the title, objectives (Objective 5), the CTA instrument, its rubric and bands, and the related Chapter 3 and 4 sections.
+
 ## CTA as ordered multiple choice (author decision 2026-11-25)
+
+**Superseded 2026-12-05: the CTA was removed (see above).**
 
 - **Decision (author, 2026-11-25):** the CTA becomes ordered multiple choice, scored automatically. There are 3 tasks with 4 questions each, one question per criterion. Each question has exactly 4 options, and each option carries a rubric level from 1 to 4. The content is `docs/cta-ordered-choice-v2.json`, saved exactly as the author supplied it.
 - **Review status:** `author-reviewed`, reviewed by the author on 2026-11-25. **The adviser's review is pending.** No adviser approval, name or date is recorded. The status can be changed later with `scripts/set-cta-review-status.js`, once an actual review has taken place.

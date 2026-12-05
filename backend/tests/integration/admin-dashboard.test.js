@@ -94,7 +94,7 @@ before(async () => {
 });
 after(async () => { if (server) await new Promise(r => server.close(r)); if (db) await db.close(); if (dir) rmSync(dir, { recursive: true, force: true }); });
 
-const ADMIN_GETS = ['/admin/participants', '/admin/misconceptions', '/admin/mastery', '/admin/cta', '/admin/students/Student1'];
+const ADMIN_GETS = ['/admin/participants', '/admin/misconceptions', '/admin/mastery', '/admin/students/Student1'];
 
 test('access: logged out 401, students 403 on every admin route, admins 200; admins get 403 on student routes', async () => {
   for (const path of ADMIN_GETS) {
@@ -126,13 +126,13 @@ test('exclusions: admin and test accounts are in no list and no statistic; codes
   assert.deepEqual(body.participants.map(p => p.code), ['Student1', 'Student2', 'Student3', 'Student4']);
   assert.equal(body.excluded.testAccounts, 1);
   const s4 = body.participants.find(p => p.code === 'Student4');
-  assert.deepEqual([s4.consent, s4.pretestSubmitted, s4.practiceAttempts, s4.posttestSubmitted, s4.ctaSubmitted, s4.pre], [false, false, 0, false, false, null]);
+  assert.deepEqual([s4.consent, s4.pretestSubmitted, s4.practiceAttempts, s4.posttestSubmitted, s4.pre], [false, false, 0, false, null]);
   const s1 = body.participants.find(p => p.code === 'Student1');
-  assert.deepEqual([s1.consent, s1.pretestSubmitted, s1.practiceAttempts, s1.posttestSubmitted, s1.ctaSubmitted, s1.pre, s1.post, s1.gain], [true, true, 2, true, true, 100, 100, 0]);
+  assert.deepEqual([s1.consent, s1.pretestSubmitted, s1.practiceAttempts, s1.posttestSubmitted, s1.pre, s1.post, s1.gain], [true, true, 2, true, 100, 100, 0]);
   const text = JSON.stringify(await Promise.all(ADMIN_GETS.map(p => call(p, { id: adminId }))));
   for (const leaked of ['@example.test', 'e2e-test-', adminId, ids.s1, ids.t1]) assert.equal(text.includes(leaked), false, leaked);
-  const cta = (await call('/admin/cta', { id: adminId })).body.cta;
-  assert.equal(cta.n, 2, 'the test account\'s CTA is not counted');
+  assert.equal(Object.hasOwn(s1, 'ctaSubmitted'), false, 'CTA removed 2026-12-05');
+  assert.notEqual((await call('/admin/cta', { id: adminId })).status, 200, 'the admin CTA view is gone');
   const mastery = (await call('/admin/mastery', { id: adminId })).body.mastery;
   assert.deepEqual(Object.fromEntries(mastery.perConnective.map(m => [m.connective, m.mastered])), { negation: 1, conjunction: 1, disjunction: 0, implication: 0, biconditional: 0 });
   assert.equal(mastery.participants, 4);
@@ -188,11 +188,6 @@ test('the dashboard shows the same pre/post/gain and CTA figures as scripts/anal
   const s2 = scored.find(p => p.code === 'Student2');
   assert.equal(s2.pre, 0);
   assert.ok(Math.abs(s2.post - 200 / 3) < 1e-9, 'Student2: 2 of 3 on the post-test');
-  const cta = (await call('/admin/cta', { id: adminId })).body.cta;
-  assert.deepEqual({ n: cta.n, raw: cta.raw, percentage: cta.percentage, bands: cta.bands, perQuestion: cta.perQuestion },
-    { n: results.cta.n, raw: results.cta.raw, percentage: results.cta.percentage, bands: results.cta.bands, perQuestion: results.cta.perQuestion });
-  assert.equal(cta.raw.mean, (48 + 30) / 2);
-  assert.ok(cta.perQuestion[0].meanLevel <= cta.perQuestion.at(-1).meanLevel, 'hardest first');
   const mastery = (await call('/admin/mastery', { id: adminId })).body.mastery;
   assert.deepEqual(mastery.perConnective, results.mastery.perConnective);
   // Summary page (2026-11-29): the headline figures of the same report; real data, so no sample flag.
@@ -202,7 +197,8 @@ test('the dashboard shows the same pre/post/gain and CTA figures as scripts/anal
   const sm = summary.body.summary;
   assert.equal(sm.completeDatasets, results.sample.completeDatasets);
   assert.deepEqual([sm.prePost.pre, sm.prePost.post, sm.prePost.gain, sm.prePost.test], [results.prePost.pre.mean, results.prePost.post.mean, results.prePost.gain.mean, results.prePost.test]);
-  assert.equal(sm.cta.mean, results.cta.percentage.mean);
+  assert.equal(sm.cta, undefined);
+  assert.equal(sm.objective5, undefined);
   assert.equal(sm.flagged, results.effort.flagged.length);
   assert.deepEqual(sm.perConnective.map(c => c.pre), results.perConnective.map(c => c.pre?.mean ?? null));
   // The dashboard lists every non-admin, non-test account (Student4 has not consented and has no data);

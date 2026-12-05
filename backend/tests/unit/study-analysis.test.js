@@ -64,13 +64,13 @@ test('exclusions, form selection and attrition', () => {
   assert.equal(sample.withPretest, 4);
   assert.equal(sample.withPosttest, 3);
   assert.equal(sample.paired, 3);
-  assert.equal(sample.withCTA, 3);
+  assert.equal(Object.hasOwn(sample, 'withCTA'), false, 'CTA removed 2026-12-05');
   assert.equal(sample.completeDatasets, 3);
   assert.equal(sample.otherForms, 1, 'the 10-item form is set aside, not scored');
   // The form size is read from the data: the set most analysed students took.
   assert.deepEqual(sample.forms.pretest, { testSetId: 'pretest-v2', items: 25,
     perOperation: { negation: 5, conjunction: 5, disjunction: 5, implication: 5, biconditional: 5 }, perLevel: null });   // no level column here
-  assert.deepEqual(sample.missing, [{ pseudonym: 'S-p4', missing: ['post-test', 'CTA incomplete'] }]);
+  assert.deepEqual(sample.missing, [{ pseudonym: 'S-p4', missing: ['post-test'] }]);
   assert.deepEqual(reliability.map(r => [r.form, r.n]), [['pretest', 4], ['posttest', 3]]);
 });
 
@@ -108,22 +108,11 @@ test('pre/post scores, Hake gain and per-connective scores', () => {
   assert.equal(prePost.test, 'Wilcoxon signed-rank');
 });
 
-test('CTA (ordered choice): scored from the chosen levels; alpha over 12 items; effort flags; reported without flagged', () => {
-  const { cta } = analyzeStudy(fixture());
-  assert.equal(cta.n, 3);
-  assert.equal(cta.incomplete, 1);
-  assert.deepEqual(cta.byReviewStatus, { 'author-reviewed': 3 });
-  close(cta.percentage.mean, (100 / 3 + 200 / 3 + 100) / 3);
-  assert.deepEqual(cta.bands, { 'High Transfer': 1, Moderate: 0, Partial: 1, Minimal: 1 });
-  assert.equal(cta.icc, undefined, 'no raters, no ICC');
-  assert.deepEqual([cta.alpha.k, cta.alpha.n], [12, 3]);
-  close(cta.alpha.alpha, 1);   // every item ranks the three students identically
-  const reasons = Object.fromEntries(cta.effort.perStudent.map(e => [e.pseudonym, e.reasons]));
-  assert.deepEqual(reasons, { 'S-p1': [], 'S-p2': ['CTA: same displayed position on all 12 questions'], 'S-p3': ['CTA RTE < 0.90'] });
-  close(cta.effort.perStudent.find(e => e.pseudonym === 'S-p3').rte, 8 / 12);
-  assert.deepEqual(cta.effort.flagged.sort(), ['S-p2', 'S-p3']);
-  assert.deepEqual([cta.excludingFlagged.flagged, cta.excludingFlagged.n], [2, 1]);
-  assert.deepEqual(cta.excludingFlagged.bands, { 'High Transfer': 0, Moderate: 0, Partial: 0, Minimal: 1 });
+test('CTA removed (adviser decision 2026-12-05): stored CTA answers are ignored, no CTA or Objective 5 results', () => {
+  const r = analyzeStudy(fixture());
+  assert.equal(r.cta, undefined);
+  assert.equal(r.objective5, undefined);
+  assert.equal(r.excludingFlagged.objective5, undefined);
 });
 
 test('error log counts only analysed participants', () => {

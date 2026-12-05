@@ -57,7 +57,7 @@ export default function TestRunner({exercises,answers,setAnswers,busy,restored,o
     setAnswers(all=>({...all,[key]:value}));
   }
   const choice=(key,label)=><fieldset key={key} className="answer-group"><legend>{label}</legend><div className="answer-options large">{['true','false'].map(value=>
-    <label className={`answer-choice ${answers[key]===value?'is-selected':''}`} key={value}><input type="radio" name={key} value={value} checked={answers[key]===value} onChange={()=>choose(key,value)}/><span>{value==='true'?EXERCISE_SCREEN.trueLabel:EXERCISE_SCREEN.falseLabel}</span></label>)}</div></fieldset>;
+    <label className={`answer-choice is-${value} ${answers[key]===value?'is-selected':''}`} key={value}><input type="radio" name={key} value={value} checked={answers[key]===value} onChange={()=>choose(key,value)}/><span>{value==='true'?EXERCISE_SCREEN.trueLabel:EXERCISE_SCREEN.falseLabel}</span></label>)}</div></fieldset>;
   function submit(event){event.preventDefault();if(busy||unanswered.length)return;onSubmit(timing.collect());}
   const exercise=exercises[index];
   const currentDone=!reviewing&&!keysOf(index).some(k=>!answers[k]);
@@ -80,7 +80,7 @@ export default function TestRunner({exercises,answers,setAnswers,busy,restored,o
             {nextMissed!==undefined&&<button type="button" className="primary" data-testid="next-missed" onClick={()=>setIndex(nextMissed)}>{TEST_RUNNER.nextMissed(nextMissed+1)}</button>}
             <button type="button" className={nextMissed!==undefined?'secondary-action':'primary'} data-testid="back-to-review" onClick={()=>setIndex(n)}>{TEST_RUNNER.backToReview}</button>
           </div></div>}
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="test-nav mt-6 flex flex-wrap gap-3">
           {index>0&&<button type="button" className="secondary-action" onClick={()=>setIndex(i=>i-1)}>{TEST_RUNNER.back}</button>}
           <button type="button" className="primary" onClick={()=>setIndex(i=>i+1)}>{index===n-1?TEST_RUNNER.toReview:TEST_RUNNER.next}</button>
         </div>

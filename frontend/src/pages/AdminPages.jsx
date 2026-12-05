@@ -11,7 +11,6 @@ import {operationLabel} from '../content/learning-content.js';
 const REFRESH_MS = 30000;
 const num = (v, digits = 1) => (v === null || v === undefined || Number.isNaN(v) ? '—' : Number(v).toFixed(digits));
 const yes = v => (v ? 'Yes' : '—');
-const meanSd = d => (d?.n ? `${num(d.mean)} (${num(d.sd)})` : '—');
 // A participant's own test score with its version under it; * = not on the study form, so not in
 // the statistics (2026-11-27: the list shows every student's own test, whatever its version).
 // converted: a score from an older version shown on the newest one (e.g. 11/15 on v5 -> 15/20 on v6).
@@ -21,8 +20,6 @@ const scoreCell = (value, form, inStatistics, key, converted) => value === null 
     {converted && <span className="block text-xs text-stone-500" data-testid="score-converted">{num(converted.correct,0)}/{converted.total}, converted from {converted.fromCorrect}/{converted.fromTotal} on {converted.from}</span>}</span>;
 const SCORE_NOTE = 'Scores from an earlier test version are shown converted to the current test and counted in the statistics. * = left out of the statistics. Gain compares the two scores shown.';
 const PHASE_LABEL = Object.freeze({pretest: 'Pre-test', practice: 'Practice', posttest: 'Post-test'});
-const BAND_SHORT = Object.freeze({'High Transfer': 'High'});
-const band = b => BAND_SHORT[b] ?? b ?? '—';
 // p as written in the report: "< .001", otherwise three decimals without the leading zero.
 const pText = p => (p === null || p === undefined ? '—' : p < 0.001 ? 'p < .001' : `p = ${p.toFixed(3).replace(/^0/, '')}`);
 
@@ -55,7 +52,7 @@ function AdminShell({children}){
       <span className="mr-2 font-semibold">Logic Lab · Admin <span className="text-xs font-normal text-stone-500">(read-only)</span></span>
       <nav aria-label="Admin" className="flex flex-wrap gap-1">
         <NavLink end to="/admin" className={tab}>Participants</NavLink><NavLink to="/admin/summary" className={tab}>Summary</NavLink><NavLink to="/admin/misconceptions" className={tab}>Misconceptions</NavLink>
-        <NavLink to="/admin/mastery" className={tab}>Mastery</NavLink><NavLink to="/admin/cta" className={tab}>CTA</NavLink></nav>
+        <NavLink to="/admin/mastery" className={tab}>Mastery</NavLink></nav>
       <button type="button" onClick={logout} className="ml-auto rounded-lg px-3 py-1.5 text-sm hover:bg-stone-100">Sign out</button>
     </div></header>
     <main className="mx-auto max-w-6xl px-4 py-6">{children}</main></div>;
@@ -67,9 +64,9 @@ function ParticipantsPage(){
   return <AdminShell><h1 className="font-serif text-3xl">Participants</h1>
     <p className="mt-1 text-sm text-stone-600">One row per participant code. Refreshes every 30 seconds. Test and admin accounts are not shown or counted{state.data?` (${state.data.excluded.testAccounts} test account(s) left out)`:''}.</p>
     <Status {...state}/>
-    {state.data&&<Table testId="admin-participants" caption="Participants" head={['Code','Consent','Pre-test','Practice attempts','Post-test','CTA','Pre %','Post %','Gain']}
+    {state.data&&<Table testId="admin-participants" caption="Participants" head={['Code','Consent','Pre-test','Practice attempts','Post-test','Pre %','Post %','Gain']}
       rows={rows.map(p=>[<Link key="c" to={`/admin/students/${encodeURIComponent(p.code)}`} className="font-mono underline">{p.code}</Link>,
-        yes(p.consent),yes(p.pretestSubmitted),p.practiceAttempts,yes(p.posttestSubmitted),yes(p.ctaSubmitted),scoreCell(p.pre,p.preForm,p.preInStatistics,'pre',p.preConverted),scoreCell(p.post,p.postForm,p.postInStatistics,'post',p.postConverted),num(p.gain,0)])}/>}
+        yes(p.consent),yes(p.pretestSubmitted),p.practiceAttempts,yes(p.posttestSubmitted),scoreCell(p.pre,p.preForm,p.preInStatistics,'pre',p.preConverted),scoreCell(p.post,p.postForm,p.postInStatistics,'post',p.postConverted),num(p.gain,0)])}/>}
     {state.data&&<p className="mt-2 text-xs text-stone-500" data-testid="score-note">{SCORE_NOTE}</p>}
   </AdminShell>;
 }
@@ -79,7 +76,6 @@ function SummaryPage(){
   const state=useAdmin(adminApi.summary,{refreshMs:REFRESH_MS});
   const s=state.data?.summary;
   const pp=s?.prePost, t=pp?.tTest;
-  const bands=s?Object.entries(s.cta.bands).map(([b,n])=>`${n} ${band(b)}`).join(', '):'';
   const top=s?[...s.practiceMistakes.perConnective].filter(c=>c.frequency>0).sort((a,b)=>b.frequency-a.frequency).slice(0,2):[];
   const rows=s?[
     ['Complete datasets',`${s.completeDatasets} of ${s.analysed}, ${s.missing?`${s.missing} missing an instrument`:'no one missing an instrument'} (target ${s.target})`],
@@ -87,9 +83,6 @@ function SummaryPage(){
     [pp?.test==='Wilcoxon signed-rank'?'Wilcoxon signed-rank test':'Paired t-test',
       pp?(pp.test==='paired t-test'&&t?`t(${t.df}) = ${num(t.t,2)}, ${pText(t.p)}, d = ${num(t.cohensD,2)} (${t.dLabel})`:pText(pp.wilcoxon.p)):'—'],
     ['Hake normalized gain',pp?.hake?.g!=null?`${num(pp.hake.g,2)} (${pp.hake.label})`:'—'],
-    ['CTA',s.cta.n?`mean ${num(s.cta.mean)}%: ${bands}`:'—'],
-    ["CTA reliability (Cronbach's alpha)",s.alpha.value!=null?`${num(s.alpha.value,2)} (${s.alpha.interpretation})`:'—'],
-    ['Gain vs CTA (Objective 5)',s.objective5?`${s.objective5.method} = ${num(s.objective5.coefficient,2)}, ${pText(s.objective5.p)}`:'—'],
     ['Practice mistakes',s.practiceMistakes.total&&top.length?`${num(top.reduce((a,c)=>a+c.percentage,0),0)}% ${top.map(c=>`${c.connective} (${num(c.percentage)}%)`).join(' or ')}`:'—'],
     ['Flagged by the timing checks',s.flagged],
   ]:[];
@@ -132,22 +125,6 @@ function MasteryPage(){
   </AdminShell>;
 }
 
-function CtaPage(){
-  const state=useAdmin(adminApi.cta);
-  const c=state.data?.cta;
-  return <AdminShell><h1 className="font-serif text-3xl">CTA</h1>
-    <p className="mt-1 text-sm text-stone-600">Submitted CTA attempts, scored automatically (raw 12–48; CTA% = (raw − 12) / 36 × 100).</p>
-    <Status {...state}/>
-    {c&&<>
-      <Table testId="admin-cta-summary" caption="CTA summary" head={['Attempts','Raw M (SD)','CTA% M (SD)']} rows={[[c.n,meanSd(c.raw),meanSd(c.percentage)]]}/>
-      <h2 className="mt-6 font-semibold">Bands</h2>
-      <Table testId="admin-cta-bands" caption="CTA bands" head={['Band','Count']} rows={Object.entries(c.bands).map(([band,n])=>[band,n])}/>
-      <h2 className="mt-6 font-semibold">Mean level per question (hardest first)</h2>
-      <Table testId="admin-cta-questions" caption="Mean level per question" head={['Question','Task','Criterion','Mean level (1–4)','Answers']} rows={c.perQuestion.map(q=>[<span key="q" className="font-mono text-xs">{q.questionId}</span>,q.task,q.criterion,num(q.meanLevel,2),q.n])}/>
-    </>}
-  </AdminShell>;
-}
-
 function StudentPage(){
   const {code}=useParams();
   const load=useCallback(()=>adminApi.student(code),[code]);
@@ -156,8 +133,8 @@ function StudentPage(){
   return <AdminShell><p><Link to="/admin" className="text-sm underline">Back to participants</Link></p>
     <h1 className="mt-2 font-serif text-3xl">Participant <span className="font-mono">{code}</span></h1>
     {state.error?<p role="alert" className="error mt-4">{state.error}</p>:!d?<p role="status" className="mt-4">Loading…</p>:<>
-      <Table testId="admin-student-summary" caption="Summary" head={['Consent','Pre %','Post %','Gain','Practice attempts','CTA']}
-        rows={[[yes(d.participant.consent),scoreCell(d.participant.pre,d.participant.preForm,d.participant.preInStatistics,'pre',d.participant.preConverted),scoreCell(d.participant.post,d.participant.postForm,d.participant.postInStatistics,'post',d.participant.postConverted),num(d.participant.gain,0),d.participant.practiceAttempts,yes(d.participant.ctaSubmitted)]]}/>
+      <Table testId="admin-student-summary" caption="Summary" head={['Consent','Pre %','Post %','Gain','Practice attempts']}
+        rows={[[yes(d.participant.consent),scoreCell(d.participant.pre,d.participant.preForm,d.participant.preInStatistics,'pre',d.participant.preConverted),scoreCell(d.participant.post,d.participant.postForm,d.participant.postInStatistics,'post',d.participant.postConverted),num(d.participant.gain,0),d.participant.practiceAttempts]]}/>
       <p className="mt-2 text-xs text-stone-500">{SCORE_NOTE}</p>
       <h2 className="mt-6 font-semibold">Practice per connective</h2>
       <Table testId="admin-student-connectives" caption="Practice per connective" head={['Connective','Attempts','Correct','Mastered']} rows={d.perConnective.map(c=>[operationLabel(c.connective),c.attempts,c.correct,yes(c.mastered)])}/>
@@ -177,7 +154,6 @@ export default function AdminApp(){
     <Route path="summary" element={<SummaryPage/>}/>
     <Route path="misconceptions" element={<MisconceptionsPage/>}/>
     <Route path="mastery" element={<MasteryPage/>}/>
-    <Route path="cta" element={<CtaPage/>}/>
     <Route path="students/:code" element={<StudentPage/>}/>
     <Route path="*" element={<Navigate to="/admin" replace/>}/>
   </Routes>;

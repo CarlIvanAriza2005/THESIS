@@ -63,7 +63,6 @@ export const adminApi = {
   participants: () => apiRequest('/admin/participants'),
   misconceptions: () => apiRequest('/admin/misconceptions'),
   mastery: () => apiRequest('/admin/mastery'),
-  cta: () => apiRequest('/admin/cta'),
   summary: () => apiRequest('/admin/summary'),
   student: code => apiRequest(`/admin/students/${encodeURIComponent(code)}`),
 };

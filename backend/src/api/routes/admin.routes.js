@@ -23,7 +23,6 @@ export function createAdminRouter(admin) {
   router.get('/participants', view(d => ({ participants: d.participants })));
   router.get('/misconceptions', view(d => ({ misconceptions: d.misconceptions })));
   router.get('/mastery', view(d => ({ mastery: d.mastery })));
-  router.get('/cta', view(d => ({ cta: d.cta })));
   router.get('/summary', view(d => ({ summary: d.summary })));
   router.get('/students/:code', async (req, res, next) => {
     try {

@@ -4,7 +4,7 @@ import { convertedScore } from '../domain/test-score.js';
 
 // The read-only admin dashboard (author decision 2026-11-25). Every number comes from
 // analyzeStudy, the function scripts/analyze-study.js uses, run on export-format rows
-// (collectRemediationExport): pre/post/gain per participant, CTA, mistakes per phase and
+// (collectRemediationExport): pre/post/gain per participant, mistakes per phase and
 // mastery. Admin accounts are never in the export; test accounts are flagged there and left out
 // of every statistic and of the participant list here. Rows are shown by participant code
 // (or the pseudonym when an account has none): never a name or an email.
@@ -53,7 +53,7 @@ function convertTo(score, version) {
 
 // The headline results (Summary page), the same figures as the Chapter 4 report.
 export function studySummary(results) {
-  const pp = results.prePost, o5 = results.objective5;
+  const pp = results.prePost;
   return {
     analysed: results.sample.analysed, completeDatasets: results.sample.completeDatasets, target: results.sample.targetCompleteDatasets,
     missing: results.sample.missing.length,
@@ -61,9 +61,6 @@ export function studySummary(results) {
     prePost: pp && { n: pp.n, pre: pp.pre.mean, post: pp.post.mean, gain: pp.gain.mean, test: pp.test,
       tTest: pp.tTest && { df: pp.tTest.df, t: pp.tTest.t, p: pp.tTest.p, cohensD: pp.tTest.cohensD, dLabel: pp.tTest.dLabel },
       wilcoxon: { p: pp.wilcoxon?.p ?? null }, hake: { g: pp.hake?.classAverage ?? null, label: pp.hake?.classAverageLabel ?? null } },
-    cta: { n: results.cta.n, mean: results.cta.percentage?.mean ?? null, bands: results.cta.bands },
-    alpha: { value: results.cta.alpha?.alpha ?? null, interpretation: results.cta.alpha?.interpretation ?? null },
-    objective5: o5 && { n: o5.n, method: o5.method, coefficient: o5.coefficient, p: o5.p },
     practiceMistakes: { total: results.errorLog.byPhase.practice.total, perConnective: results.errorLog.byPhase.practice.perConnective },
     flagged: results.effort.flagged.length,
     perConnective: results.perConnective.map(c => ({ connective: c.connective, pre: c.pre?.mean ?? null, post: c.post?.mean ?? null })),
@@ -79,7 +76,6 @@ export function adminDashboard(data) {
   const identity = new Map((data.identities ?? []).map(i => [i.pseudonym, i]));
   const own = ownScores(data.testItems);
   const studyForms = { pretest: results.sample.forms.pretest?.testSetId ?? null, posttest: results.sample.forms.posttest?.testSetId ?? null };
-  const ctaSubmitted = new Set((data.ctaResponses ?? []).map(r => r.pseudonym));
   const analysed = (data.students ?? []).filter(s => !bool(s.testAccount));
   const newest = [...new Set((data.testItems ?? []).map(r => versionOf(r.testSetId)))].sort(byVersion).at(-1) ?? null;
   const participants = analysed.map(s => {
@@ -88,7 +84,7 @@ export function adminDashboard(data) {
     const pre = percent(mine.pretest), post = percent(mine.posttest);
     return { code: who?.participantCode ?? s.pseudonym, pseudonym: s.pseudonym, consent: Boolean(who?.consent), consentVersion: who?.consentVersion ?? null,
       pretestSubmitted: has(s.pretestTotal), practiceAttempts: Number(s.practiceAttempts) || 0, posttestSubmitted: has(s.posttestTotal),
-      ctaSubmitted: ctaSubmitted.has(s.pseudonym), pre, post, gain: pre !== null && post !== null ? post - pre : null,
+      pre, post, gain: pre !== null && post !== null ? post - pre : null,
       preForm: converted?.testSetId ?? mine.pretest?.testSetId ?? null, preConverted: converted,
       postForm: postConverted?.testSetId ?? mine.posttest?.testSetId ?? null, postConverted,
       preInStatistics: Boolean(mine.pretest) && (mine.pretest.testSetId === studyForms.pretest || convertedIn.pretest.has(s.pseudonym)),
@@ -103,7 +99,6 @@ export function adminDashboard(data) {
     participants,
     misconceptions: Object.fromEntries(PHASES.map(p => [p, phase(results.errorLog.byPhase[p])])),
     mastery: results.mastery,
-    cta: { n: results.cta.n, raw: results.cta.raw, percentage: results.cta.percentage, bands: results.cta.bands, perQuestion: results.cta.perQuestion },
     summary: studySummary(results),
     results,
   };

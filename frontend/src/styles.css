@@ -78,3 +78,20 @@ html[data-motion=reduce] .pop-card,html[data-motion=reduce] .ux-dialog[open]{ani
 html[data-motion=reduce] .answer-choice,html[data-motion=reduce] .primary{transition:none}
 html[data-motion=reduce] .answer-choice:hover{transform:none}
 @media (prefers-reduced-motion:reduce){.pop-card,.ux-dialog[open]{animation:none}.answer-choice,.primary{transition:none}.answer-choice:hover{transform:none}}
+/* Pre-/post-test: more compact (author request 2026-12-04; sizes and colours only, same layout).
+   True answers green, False answers red; the chosen one is filled. */
+.test-large [data-testid=test-question]{padding:20px 22px}.test-large [data-testid=question-counter]{font-size:1.05rem}
+.test-large [data-testid=test-formula]{font-size:1.6rem;margin:12px 0}
+.test-large .answer-group{margin:12px 0;padding-top:10px}.test-large .answer-group legend{font-size:.95rem}
+.test-large .answer-options{gap:6px}.test-large .answer-options.large .answer-choice,.test-large .answer-choice{font-size:1rem!important;min-height:44px;padding:9px 16px;font-weight:600}
+.test-large .answer-choice.is-selected{padding:8px 15px}
+.test-large .answer-choice.is-true{color:var(--color-brand-800);border-color:var(--color-brand-300);background:var(--color-brand-50)}
+.test-large .answer-choice.is-false{color:var(--color-danger-800);border-color:var(--color-danger-300);background:var(--color-danger-50)}
+.test-large .answer-choice.is-true:hover{background:var(--color-brand-100)}.test-large .answer-choice.is-false:hover{background:var(--color-danger-100)}
+.test-large .answer-choice.is-true.is-selected{background:var(--color-brand-700);border-color:var(--color-brand-800);color:white}
+.test-large .answer-choice.is-false.is-selected{background:var(--color-danger-700);border-color:var(--color-danger-800);color:white}
+.test-large .test-nav{margin-top:14px}.test-large .test-nav .primary,.test-large .test-nav .secondary-action{width:auto;min-width:120px;margin-top:0;padding:9px 18px;font-size:.95rem;justify-content:center;gap:8px}
+/* Test screens (2026-12-05): True and False side by side as two compact buttons, True first (reading
+   order of "True/False"), instead of two full-width rows. Each stays at least 44 px tall. */
+.test-large .answer-options,.test-large .answer-options.large{grid-template-columns:repeat(2,minmax(0,150px));gap:10px}
+.test-large .answer-options.large .answer-choice,.test-large .answer-choice{min-width:0;justify-content:center}

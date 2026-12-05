@@ -68,11 +68,13 @@ test('the deployed consent file is published with no placeholders, and placehold
   // consent-v1 was filled and published on 2026-11-24; consent-v2 (2026-11-25) changed the procedures
   // text for the 15-question tests; consent-v3 (2026-11-26) is a plainer rewrite for the one-button
   // "I agree" page, with no school section and the questionnaire given on paper; consent-v4
-  // (2026-11-27) changes only the procedures text to the 20-question v6 tests.
+  // (2026-11-27) changes only the procedures text to the 20-question v6 tests; consent-v5 (2026-12-05)
+  // removes the CTA tasks and "Critical Thinking Skills" from the title (adviser decision).
   const path = fileURLToPath(new URL('../../config/research-consent.json', import.meta.url));
   const { required, document } = loadResearchConsentConfig({ RESEARCH_CONSENT_MODE: 'required', RESEARCH_CONSENT_FILE: path });
   assert.equal(required, true);
-  assert.equal(document.version, 'consent-v4');
+  assert.equal(document.version, 'consent-v5');
+  assert.doesNotMatch(JSON.stringify(document.content), /critical thinking|three short tasks|task answers|score the tasks/i);
   assert.match(document.content.researchConsent.voluntaryParticipation, /18 or older/);
   assert.doesNotMatch(JSON.stringify(document.content), /school section|ticking/i);
   assert.match(document.content.researchConsent.procedures, /20-question pre-test/);

@@ -35,40 +35,16 @@ test('the post-test is suggested only once all five connectives are mastered', (
   assert.equal(nextAction({ ...base, testKinds: [], submittedKinds: ['pretest'], progress: allMastered }).action, 'view-progress');
 });
 
-test('the dashboard reports whether CTA tasks were submitted, for the step tracker', async () => {
-  const deps = submitted => createDashboardService({
-    students: { async findProfile() { return { fullName: 'Pat Cruz' }; } },
-    testRepository: { async active() { return null; }, async list() { return []; }, async submittedKinds() { return ['pretest', 'posttest']; },
-      async pretestFocusResponses() { return null; } },
-    progressReader: { async findForStudent() { return fresh; } },
-    studyPlanService: { async plan() { return { status: 'disabled' }; } },
-    ctaRepository: { async hasSubmission(id) { assert.equal(id, 's1'); return submitted; } },
-  });
-  assert.equal((await deps(true).summary('s1')).tasksSubmitted, true);
-  assert.equal((await deps(false).summary('s1')).tasksSubmitted, false);
-  const withoutCta = createDashboardService({ students: { async findProfile() { return null; } },
-    testRepository: { async active() { return null; }, async list() { return []; }, async submittedKinds() { return []; } },
-    progressReader: { async findForStudent() { return fresh; } }, studyPlanService: { async plan() { return { status: 'disabled' }; } } });
-  assert.equal((await withoutCta.summary('s1')).tasksSubmitted, false);
-});
-
-test('after the post-test, the CTA tasks are the main action until they are submitted', async () => {
+test('CTA tasks were removed (2026-12-05): after the post-test there is no CTA step', async () => {
   const allMastered = CONNECTIVES.map(c => row(c, { hasAttempts: true, mastered: true }));
   const afterPost = { ...base, submittedKinds: ['pretest', 'posttest'] };
-  assert.deepEqual(nextAction({ ...afterPost, ctaPosttestId: 'p9' }), { action: 'take-cta', to: '/cta/p9' });
-  assert.deepEqual(nextAction({ ...afterPost, studyPlanOpen: 2, ctaPosttestId: 'p9' }), { action: 'take-cta', to: '/cta/p9' });
-  assert.equal(nextAction({ ...afterPost, activeSessionId: 's1', ctaPosttestId: 'p9' }).action, 'continue-test');
   assert.equal(nextAction({ ...afterPost, progress: allMastered }).action, 'view-progress');
+  assert.equal(nextAction({ ...afterPost }).action, 'start-practice');
   assert.equal(nextAction({ ...base, submittedKinds: ['pretest'], progress: allMastered }).to, '/tests?start=posttest');
-
-  const service = submitted => createDashboardService({
-    students: { async findProfile() { return null; } },
+  const summary = await createDashboardService({ students: { async findProfile() { return null; } },
     testRepository: { async active() { return null; }, async list() { return []; }, async submittedKinds() { return ['pretest', 'posttest']; },
-      async submittedPosttestId(id) { assert.equal(id, 's1'); return 'p9'; } },
-    progressReader: { async findForStudent() { return fresh; } },
-    studyPlanService: { async plan() { return { status: 'disabled' }; } },
-    ctaRepository: { async hasSubmission() { return submitted; } },
-  });
-  assert.deepEqual((await service(false).summary('s1')).nextAction, { action: 'take-cta', to: '/cta/p9' });
-  assert.notEqual((await service(true).summary('s1')).nextAction.action, 'take-cta');
+      async pretestFocusResponses() { return null; } },
+    progressReader: { async findForStudent() { return allMastered; } }, studyPlanService: { async plan() { return { status: 'disabled' }; } } }).summary('s1');
+  assert.equal(summary.nextAction.action, 'view-progress');
+  assert.equal(Object.hasOwn(summary, 'tasksSubmitted'), false);
 });

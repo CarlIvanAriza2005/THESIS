@@ -5,7 +5,8 @@
 // (16+ characters) for pseudonyms that stay stable across exports. Output goes to
 // <repo>/exports/ by default, which Git ignores. Handle exported files as research data.
 // Files: students.csv, episodes.csv, test-items.csv (correct/incorrect per item and its
-// connective; no formulas or answers), cta_responses.csv (the ordered-choice CTA: one row per
+// connective; no formulas or answers), cta_responses.csv (archive only: the CTA was removed from the study on 2026-12-05
+// and is no longer analysed; the ordered-choice CTA: one row per
 // question per submitted attempt: participant code, task, question id, option id chosen, level,
 // displayed position, seconds), violations.csv (counts per misconception), timings.csv
 // (per-question active time, time to first answer, answer changes), test-flags.csv (per test:

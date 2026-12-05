@@ -8,16 +8,14 @@ const root='http://127.0.0.1:5174';
 const forms={pretest:'pretest-v5',posttest:'posttest-v5'};
 const base={generatedAt:'2026-11-25T08:00:00.000Z',studyForms:forms,excluded:{testAccounts:1,adminAccounts:'never exported'}};
 const participants=[
-  {code:'Student1',pseudonym:'S-aaa',consent:true,pretestSubmitted:true,practiceAttempts:42,posttestSubmitted:true,ctaSubmitted:true,pre:40,post:80,gain:40,preForm:'pretest-v6',postForm:'posttest-v6',preInStatistics:true,postInStatistics:true,preConverted:{testSetId:'pretest-v6',from:'pretest-v5',fromCorrect:6,fromTotal:15,correct:8,total:20}},
-  {code:'Student2',pseudonym:'S-bbb',consent:true,pretestSubmitted:true,practiceAttempts:7,posttestSubmitted:false,ctaSubmitted:false,pre:53.333333,post:null,gain:null,preForm:'pretest-v6',postForm:null,preInStatistics:false,postInStatistics:false},
-  {code:'Student10',pseudonym:'S-ccc',consent:false,pretestSubmitted:false,practiceAttempts:0,posttestSubmitted:false,ctaSubmitted:false,pre:null,post:null,gain:null}];
+  {code:'Student1',pseudonym:'S-aaa',consent:true,pretestSubmitted:true,practiceAttempts:42,posttestSubmitted:true,pre:40,post:80,gain:40,preForm:'pretest-v6',postForm:'posttest-v6',preInStatistics:true,postInStatistics:true,preConverted:{testSetId:'pretest-v6',from:'pretest-v5',fromCorrect:6,fromTotal:15,correct:8,total:20}},
+  {code:'Student2',pseudonym:'S-bbb',consent:true,pretestSubmitted:true,practiceAttempts:7,posttestSubmitted:false,pre:53.333333,post:null,gain:null,preForm:'pretest-v6',postForm:null,preInStatistics:false,postInStatistics:false},
+  {code:'Student10',pseudonym:'S-ccc',consent:false,pretestSubmitted:false,practiceAttempts:0,posttestSubmitted:false,pre:null,post:null,gain:null}];
 const CONNECTIVES=['negation','conjunction','disjunction','implication','biconditional'];
 const phase=(total,top)=>({total,top,perConnective:CONNECTIVES.map((connective,i)=>({connective,frequency:i===3?total:0,percentage:i===3?100:0}))});
 const misconceptions={pretest:phase(5,[{violationIdentifier:'IMP_TRUE_CASE_REJECTED',connective:'implication',frequency:5,percentage:100,title:'When an implication is true'}]),
   practice:phase(0,[]),posttest:phase(2,[{violationIdentifier:'IMP_TRUE_CASE_REJECTED',connective:'implication',frequency:2,percentage:100,title:'When an implication is true'}])};
 const mastery={participants:3,perConnective:CONNECTIVES.map((connective,i)=>({connective,mastered:i}))};
-const cta={n:2,raw:{n:2,mean:39,sd:12.73,median:39},percentage:{n:2,mean:75,sd:35.36,median:75},bands:{'High Transfer':1,Moderate:0,Partial:0,Minimal:1},
-  perQuestion:[{questionId:'t2-q3',task:2,criterion:'transferToCodeContext',n:2,meanLevel:1.5},{questionId:'t1-q0',task:1,criterion:'logicalAccuracy',n:2,meanLevel:3.5}]};
 const detail={participant:participants[0],perConnective:CONNECTIVES.map((connective,i)=>({connective,attempts:10-i,correct:5,mastered:i===0})),
   mistakes:{pretest:[{violationIdentifier:'NEG_TRUE_NOT_INVERTED',connective:'negation',count:2,title:'Negating a true statement'}],practice:[],posttest:[]}};
 
@@ -32,7 +30,6 @@ async function mock(page,{role='admin'}={}){
     if(path==='/admin/participants')return route.fulfill({json:{...base,participants}});
     if(path==='/admin/misconceptions')return route.fulfill({json:{...base,misconceptions}});
     if(path==='/admin/mastery')return route.fulfill({json:{...base,mastery}});
-    if(path==='/admin/cta')return route.fulfill({json:{...base,cta}});
     if(path==='/admin/students/Student1')return route.fulfill({json:detail});
     if(path==='/research/consent')return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});
     return route.abort();
@@ -42,13 +39,13 @@ async function mock(page,{role='admin'}={}){
 const noSideScroll=page=>page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth);
 
 for(const [label,viewport] of [['desktop',{width:1280,height:900}],['360 px',{width:360,height:740}]]){
-  test(`admin pages at ${label}: participants, misconceptions, mastery, CTA and student detail`,async({page})=>{
+  test(`admin pages at ${label}: participants, misconceptions, mastery and student detail (no CTA, removed 2026-12-05)`,async({page})=>{
     await page.setViewportSize(viewport);
     const {requests,errors}=await mock(page);
     await page.goto(`${root}/admin`);
     const table=page.getByTestId('admin-participants');
     await expect(table).toBeVisible();
-    await expect(table.getByRole('columnheader')).toHaveText(['Code','Consent','Pre-test','Practice attempts','Post-test','CTA','Pre %','Post %','Gain']);
+    await expect(table.getByRole('columnheader')).toHaveText(['Code','Consent','Pre-test','Practice attempts','Post-test','Pre %','Post %','Gain']);
     await expect(table.locator('tbody tr')).toHaveCount(3);
     expect(await table.locator('tbody tr td:first-child').allInnerTexts()).toEqual(['Student1','Student2','Student10']);
     await expect(table.locator('tbody tr').first()).toContainText('40pretest-v6');
@@ -70,11 +67,7 @@ for(const [label,viewport] of [['desktop',{width:1280,height:900}],['360 px',{wi
     await expect(page.getByTestId('admin-mastery')).toContainText('Or (∨)');
     expect(await noSideScroll(page)).toBe(true);
 
-    await page.getByRole('link',{name:'CTA'}).click();
-    await expect(page.getByTestId('admin-cta-summary')).toContainText('39.0 (12.7)');
-    await expect(page.getByTestId('admin-cta-bands').locator('tbody tr')).toHaveCount(4);
-    expect(await page.getByTestId('admin-cta-questions').locator('tbody tr td:first-child').allInnerTexts()).toEqual(['t2-q3','t1-q0']);   // hardest first
-    expect(await noSideScroll(page)).toBe(true);
+    await expect(page.getByRole('link',{name:'CTA'})).toHaveCount(0);
 
     await page.getByRole('link',{name:'Participants'}).click();
     await page.getByRole('link',{name:'Student1',exact:true}).click();

@@ -50,7 +50,7 @@ export function createTestRepository(pool) {
         violations: (r.diagnostic?.violations ?? []).map(v => v.violationIdentifier) }));
     },
     async submittedKinds(studentId) { return (await pool.query('SELECT DISTINCT kind FROM test_sessions WHERE student_id=$1 AND submitted_at IS NOT NULL',[studentId])).rows.map(r=>r.kind); },
-    // The student's submitted post-test session, which the CTA tasks hang off (/cta/:posttestId).
+    // The student's submitted post-test session (it was used by the CTA tasks, removed 2026-12-05).
     async submittedPosttestId(studentId) { return (await pool.query("SELECT id FROM test_sessions WHERE student_id=$1 AND kind='posttest' AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1",[studentId])).rows[0]?.id ?? null; },
     async active(studentId) { return (await pool.query('SELECT id FROM test_sessions WHERE student_id=$1 AND submitted_at IS NULL',[studentId])).rows[0]?.id ?? null; },
     async start(testSetId,studentId) {

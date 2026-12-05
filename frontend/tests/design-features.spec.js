@@ -32,7 +32,8 @@ test('the public landing page has the five sections, sign-up actions, and a foot
   const {errors}=await mock(page,{signedIn:false});
   await page.goto(`${root}/`);
   await expect(page.getByTestId('hero')).toContainText('rule-based adaptive practice system with AI-assisted explanations');
-  for(const id of ['what','computing','thinking','different','start'])await expect(page.locator(`#${id}`)).toBeVisible();
+  for(const id of ['what','computing','different','start'])await expect(page.locator(`#${id}`)).toBeVisible();
+  await expect(page.locator('#thinking')).toHaveCount(0);   // critical-thinking section removed 2026-12-05
   await expect(page.locator('#different')).toContainText('never used in the pre-test or post-test');
   await expect(page.getByRole('link',{name:'Sign up'})).toHaveAttribute('href','/register');
   const footer=page.getByTestId('site-footer');

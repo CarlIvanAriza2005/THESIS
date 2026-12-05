@@ -13,7 +13,7 @@ const rows=['negation','conjunction','disjunction','implication','biconditional'
 // lesson-cards-v2 shape: rule, truth table, example, common mistake (label from the server), then code.
 const card={operation:'negation',formula:'¬p',rule:'SERVER RULE TEXT',truthTable:{columns:['p','¬p'],rows:[[true,false],[false,true]]},
   example:'SERVER EXAMPLE',mistakeLabel:'Common mistake',commonMistake:'SERVER MISTAKE TEXT',code:'if (!isLoggedIn) {}'};
-const dashboard=({pretest=false,posttest=false,tasks=false}={})=>({fullName:'Pat Cruz',practiceOpen:pretest,tasksSubmitted:tasks,focus:null,needsAttention:[],
+const dashboard=({pretest=false,posttest=false}={})=>({fullName:'Pat Cruz',practiceOpen:pretest,focus:null,needsAttention:[],
   nextAction:pretest?{action:'start-practice',to:'/exercises'}:{action:'take-pretest',to:'/tests'},summary:{mastered:0,total:5,practiced:0,tests:{pretest,posttest}}});
 
 async function mock(page,{pretest=false,posttest=false,tasks=false,kind='pretest'}={}){
@@ -97,7 +97,7 @@ test('nothing a student sees before the pre-test states a truth rule',async({pag
   const about=anon.locator('#about');
   await expect(about.getByRole('heading',{name:'What is this?'})).toBeVisible();
   await expect(about.getByTestId('operations-table').locator('tbody tr')).toHaveCount(5);
-  await expect(about.getByTestId('session-flow').locator('li')).toHaveText([/^Pre-test:/,/^Practice:/,/^Post-test:/,/^Tasks:/,/^Questionnaire:/]);
+  await expect(about.getByTestId('session-flow').locator('li')).toHaveText([/^Pre-test:/,/^Practice:/,/^Post-test:/,/^Questionnaire:/]);   // no Tasks (CTA removed 2026-12-05)
   await expect(anon.locator('#what')).toContainText('read "if p, then q"');
   // Signed in, before the pre-test.
   const {errors}=await mock(page);
@@ -151,16 +151,17 @@ test('lesson cards: none before the pre-test; from the server on practice pages 
 });
 
 test('the dashboard step tracker highlights the current step, and the guide card links to the guide',async({page})=>{
-  const cases=[[{},'pretest'],[{pretest:true},'practice'],[{pretest:true,posttest:true},'tasks'],[{pretest:true,posttest:true,tasks:true},null]];
+  const cases=[[{},'pretest'],[{pretest:true},'practice'],[{pretest:true,posttest:true},null]];   // no Tasks step (CTA removed 2026-12-05)
   for(const [state,current] of cases){
     const tab=await page.context().newPage();
     await mock(tab,state);
     await tab.goto(`${root}/app`);
     const journey=tab.getByTestId('journey');
-    await expect(journey.locator('li')).toHaveCount(5);
+    await expect(journey.locator('li')).toHaveCount(4);
     await expect(tab.getByTestId('journey-questionnaire')).toHaveCount(0);   // done on paper
+    await expect(tab.getByTestId('journey-tasks')).toHaveCount(0);
     if(current)await expect(journey.locator('[aria-current="step"]')).toHaveAttribute('data-testid',`journey-${current}`);
-    else{await expect(journey.locator('[aria-current="step"]')).toHaveCount(0);await expect(journey.locator('[data-state="done"]')).toHaveCount(5);}
+    else{await expect(journey.locator('[aria-current="step"]')).toHaveCount(0);await expect(journey.locator('[data-state="done"]')).toHaveCount(4);}
     await expect(tab.getByTestId('journey-consent')).toHaveAttribute('data-state','done');
     await tab.close();
   }

@@ -53,14 +53,6 @@ function renderPrePost(out, { pp, perConnective, perLevel = [], reliability }, h
   'KR-20 uses the population variance of total scores, so it equals Cronbach\'s alpha on the same 0/1 data. 0.70 acceptable, 0.80 good.', '');
 
 }
-function renderObjective5(out, o, h) {
-  out.push(h('4.8', 'Mastery gain and critical thinking transfer (Objective 5)'), '');
-  if (o) out.push(...table(['Variable', 'W', 'p', 'Normal'], [['Gain (points)', o.normality.gain], ['CTA %', o.normality.cta]].map(([n, sw]) => [n, f(sw.W, 3), fp(sw.p), yes(sw.normal)])),
-    `**${o.method}** = ${f(o.coefficient, 3)}, p ${fp(o.p).startsWith('<') ? fp(o.p) : `= ${fp(o.p)}`}, n = ${o.n}.${o.method === 'Spearman rho' ? ' Spearman is used because at least one variable is not normally distributed.' : ''}`, '');
-  else out.push('Fewer than three participants have both a gain and a CTA score.', '');
-
-}
-
 export function renderStudyReport(r, { title = 'Chapter 4 results', banner = null, inputs = [] } = {}) {
   const out = [`# ${title}`, ''];
   if (banner) out.push(`> **${banner}**`, '');
@@ -71,7 +63,7 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
   out.push('## 4.1 Respondents and data completeness', '',
     ...table(['', 'n'], [['Accounts in the export', s.accountsInExport], ['Test accounts excluded', s.testAccountsExcluded], ['Participants analysed', s.analysed],
       [`Took the pre-test (${formLabel(s.forms?.pretest)})`, s.withPretest], [`Took the post-test (${formLabel(s.forms?.posttest)})`, s.withPosttest], ['Pre-test and post-test (paired)', s.paired],
-      ['CTA submitted (scored automatically)', s.withCTA], [`**Complete datasets** (pre-test, post-test, CTA; target ${s.targetCompleteDatasets})`, `**${s.completeDatasets}**`],
+      [`**Complete datasets** (pre-test and post-test; target ${s.targetCompleteDatasets})`, `**${s.completeDatasets}**`],
       ...(s.questionnaireStudentResponses !== null ? [['Student questionnaire responses', s.questionnaireStudentResponses]] : [])]));
   if (s.converted?.length) out.push(`**Converted scores included:** ${s.converted.length} test session(s) on an earlier version are analysed converted to the study form by proportion (the same share correct; e.g. 11/15 counts as 73.3%): ${s.converted.map(c => `${c.pseudonym} ${c.testSetId} (${c.items} items)`).join(', ')}. They are left out of the per-level results and KR-20, which need the study form's own items.`, '');
   if (s.otherForms) out.push(`${s.otherForms} test session(s) were on another test form and are not analysed.`, '');
@@ -80,28 +72,12 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
 
   renderPrePost(out, { pp: r.prePost, perConnective: r.perConnective, perLevel: r.perLevel, reliability: r.reliability }, mainHeading);
 
-  // 4.7 CTA (ordered multiple choice, scored automatically), all participants and without CTA-flagged.
-  const c = r.cta;
-  const ctaTables = (block, label) => [
-    `${label}CTA% = (raw - 12) / 36 x 100 for raw totals 12-48. ` + (block.n ? `n = ${block.n}; mean ${f(block.percentage.mean)}%, SD ${f(block.percentage.sd)}, median ${f(block.percentage.median)}.` : 'No CTA scores yet.'), '',
-    ...table(['Band', 'Range', 'f', '%'], [['High Transfer', '85-100'], ['Moderate', '70-84'], ['Partial', '55-69'], ['Minimal', 'below 55']]
-      .map(([band, range]) => [band, range, block.bands[band], block.n ? f(block.bands[band] / block.n * 100, 1) : 'n/a']))];
-  out.push('## 4.7 Critical Thinking Transfer (CTA)', '',
-    'Ordered multiple choice, scored automatically: each answer is the rubric level (1-4) of the chosen option for its criterion; the existing rubric code totals the 12 levels (raw 12-48). There are no raters, so no inter-rater reliability.', '',
-    ...ctaTables(c, ''),
-    `Instrument review status of the scored attempts: ${Object.entries(c.byReviewStatus).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}; ${c.incomplete} attempt(s) incomplete.`, '',
-    ...table(['Reliability over the 12 CTA items', 'Value'], [['Items (k)', c.alpha.k], ['Complete attempts (n)', c.alpha.n],
-      ["Cronbach's alpha", `${f(c.alpha.alpha, 3)} (${c.alpha.interpretation})`]]));
-  out.push(`**CTA effort screening:** a response under ${c.effort.rapidBelowSeconds} s is a rapid guess; a participant is flagged when CTA RTE < ${c.effort.flagBelow.toFixed(2)} or the same displayed position was chosen on all 12 questions. Flagged: ${c.effort.flagged.length}.`, '');
-  const ctaFlaggedRows = c.effort.perStudent.filter(e => e.flagged);
-  if (ctaFlaggedRows.length) out.push(...table(['Participant', 'CTA RTE', 'Reasons'], ctaFlaggedRows.map(e => [e.pseudonym, f(e.rte, 2), e.reasons.join('; ')])));
-  out.push(`### CTA excluding CTA-flagged participants (${c.excludingFlagged.flagged} excluded)`, '', ...ctaTables(c.excludingFlagged, ''));
+  // Sections 4.7 (CTA) and 4.8 (Objective 5) were removed with the critical-thinking part of the
+  // study (adviser decision 2026-12-05); the later sections are renumbered.
 
-  renderObjective5(out, r.objective5, mainHeading);
-
-  // 4.9 Questionnaires
+  // 4.7 Questionnaires
   const q = r.questionnaires;
-  out.push('## 4.9 ISO/IEC 25010 questionnaires', '');
+  out.push('## 4.7 ISO/IEC 25010 questionnaires', '');
   if (!q) out.push('No questionnaire file supplied.', '');
   else {
     if (!q.mapProvided) out.push('No item map supplied (`--questionnaire-map`): only per-item means are reported.', '');
@@ -119,13 +95,13 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
     if (q.problems.length) out.push(`**Data problems:** ${q.problems.join('; ')}.`, '');
   }
 
-  // The AI Output Quality section (formerly 4.10) is dropped (author decision 2026-11-30,
+  // The AI Output Quality section is dropped (author decision 2026-11-30,
   // adviser-approved): the AI feedback is evaluated only through the ISO/IEC 25010 questionnaires.
 
-  // 4.11 Effort screening, then every pre/post result again excluding flagged participants (after 4.10).
+  // 4.9 Effort screening, then every pre/post result again excluding flagged participants (after 4.8).
   const effortSection = () => {
     const ef = r.effort, x = r.excludingFlagged;
-    out.push('## 4.11 Test-taking effort and answer patterns', '',
+    out.push('## 4.9 Test-taking effort and answer patterns', '',
       `Response Time Effort (Wise & Kong, 2005): a response is a rapid guess when its active time is under ${ef.baseMs / 1000} s plus ${ef.perStepMs / 1000} s per intermediate step of the item. RTE is the share of a participant's timed items answered at or above that threshold; RTE < ${ef.flagBelow.toFixed(2)} on either test is flagged. A test whose answers are all the same or strictly alternating is flagged too. Response time = active time with the question on screen.`, '',
       ...table(['', 'n'], [['Participants with timing', ef.timedParticipants], ['Item thresholds (2 s + 1 s per step)', [...new Set(ef.thresholds.map(t => t.thresholdMs))].sort((x, y) => x - y).map(ms => `${ms / 1000} s`).join(', ') || 'n/a'],
         ['**Flagged participants**', `**${ef.flagged.length}**`]]));
@@ -134,15 +110,14 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
       flagged.map(e => [e.pseudonym, f(e.pretest?.rte, 2), f(e.posttest?.rte, 2), e.reasons.join('; ')])));
     else out.push('No participant is flagged.', '');
     out.push(`### Pre/post results excluding flagged participants (${x.flagged} excluded; ${x.paired} paired)`, '',
-      'The same analyses as 4.2-4.6 and 4.8, without the flagged participants. Compare with the results for all participants above.', '');
+      'The same analyses as 4.2-4.6, without the flagged participants. Compare with the results for all participants above.', '');
     const sub = (number, title) => `#### ${number}x ${title} (excluding flagged participants)`;
     renderPrePost(out, { pp: x.prePost, perConnective: x.perConnective, perLevel: x.perLevel, reliability: x.reliability }, sub);
-    renderObjective5(out, x.objective5, sub);
   };
 
-  // 4.10 Error log
+  // 4.8 Error log
   const e = r.errorLog;
-  out.push('## 4.10 Diagnostic error log and practice', '', `Total recorded misconception occurrences: ${e.totalViolations}.`, '',
+  out.push('## 4.8 Diagnostic error log and practice', '', `Total recorded misconception occurrences: ${e.totalViolations}.`, '',
     ...table(['Misconception', 'Connective', 'f', '%'], e.perMisconception.map(m => [`\`${m.violationIdentifier}\``, m.connective, m.frequency, f(m.percentage, 1)])),
     ...table(['Connective', 'f', '%'], e.perConnective.map(m => [cap(m.connective), m.frequency, f(m.percentage, 1)])),
     ...table(['Per participant', 'n', 'Mean', 'SD', 'Median', 'Min', 'Max'], [['Time on task (minutes, reconstructed sessions)', e.timeOnTaskMinutes],
@@ -156,8 +131,6 @@ export function renderStudyReport(r, { title = 'Chapter 4 results', banner = nul
     '- Shapiro-Wilk: Royston (1995) AS R94, ported from R\'s `swilk.c`. p >= .05 is treated as normal.',
     '- Pre/post: if the gains are normal, a two-tailed paired t-test with Cohen\'s d = mean gain / SD of gains (0.20 small, 0.50 medium, 0.80 large). Otherwise a Wilcoxon signed-rank test as in R: zero differences dropped, exact distribution when n < 50 with no ties and no zeros, otherwise the normal approximation with tie and continuity correction. The effect size is the matched-pairs rank-biserial r = (T+ - T-)/(T+ + T-).',
     '- Hake: class-average g from mean pre % and mean post %; individual g excludes pre = 100%. High >= 0.70, medium 0.30-0.69, low < 0.30.',
-    '- CTA: ordered multiple choice, scored automatically from the chosen options\' levels with the system\'s rubric code; Cronbach\'s alpha over the 12 items; rapid guess < 5 s, flag CTA RTE < 0.90 or one displayed position on all 12 answers; results reported with and without CTA-flagged participants.',
-    '- Objective 5: Pearson r if both variables pass Shapiro-Wilk, otherwise Spearman rho (t-distribution p, as SciPy).',
     '- Questionnaires: weighted mean = mean of all responses for the item, sub-characteristic or dimension, rounded to 2 decimals, then Table 3-9.', '');
   return out.join('\n');
 }

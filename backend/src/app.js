@@ -1,4 +1,3 @@
-import {createCTARouter} from './api/routes/cta.routes.js';
 import express from 'express';
 import { createAssessmentService } from './application/services/assessment.service.js';
 import { ApplicationError } from './application/errors.js';
@@ -26,14 +25,14 @@ import { ASSESSMENTS_OFF_MESSAGE } from './config/assessments.js';
 // practice exercises (list and detail), practice submissions and diagnostics, AI
 // explanations and their ratings, about-formula notes, suggested practice, the Study Plan
 // and the learning history (which replays explanations). Prefix matches. Consent, profile,
-// dashboard, the progress summary, tests and CTA stay reachable. Any new endpoint that
+// dashboard, the progress summary and tests stay reachable. Any new endpoint that
 // teaches truth rules (glossary meanings, lesson cards) must sit under one of these paths
 // or be added here.
 export const PRACTICE_PATHS = Object.freeze(['/exercises', '/attempts', '/study-plan', '/progress/history']);
 
 // Production supplies JWT middleware and repositories. Diagnostic-only mode is
 // explicit and confined to the earlier nonpersistent integration harness.
-export function createApp({ exerciseReader, exerciseCatalog, students, progressReader, testRepository, ctaRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), feedbackPromptVersion = 'v4', remediationTargeting = false, aboutFormulaNote = false, studyPlan = false, selfRegistration = true, assessments = true, quickSignIn = false, admin = null, diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
+export function createApp({ exerciseReader, exerciseCatalog, students, progressReader, testRepository, feedbackProvider, reviewedFeedback = {}, feedbackAudit, fallbackVersion = null, attempts, authService, authRateLimitPolicy, authRateLimitNow, researchConsentService = createResearchConsentService(), feedbackPromptVersion = 'v4', remediationTargeting = false, aboutFormulaNote = false, studyPlan = false, selfRegistration = true, assessments = true, quickSignIn = false, admin = null, diagnosticOnly = false, corsOrigins = '', trustProxy = false, authenticate = (_req, _res, next) => next() }) {
   if (!attempts && !diagnosticOnly) throw new Error('Attempt repository is required.');
   const app = express();
   app.disable('x-powered-by');
@@ -105,7 +104,7 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
   // Profile and dashboard stay available during an active test (before that guard).
   if (students && testRepository && progressReader) app.use('/api/v1', createAccountRouter({
     profileService: createProfileService({ students, reissue: authService?.reissue ? studentId => authService.reissue(studentId) : null }),
-    dashboardService: createDashboardService({ students, testRepository, progressReader, studyPlanService, ctaRepository, assessments }) }));
+    dashboardService: createDashboardService({ students, testRepository, progressReader, studyPlanService, assessments }) }));
   // ASSESSMENTS=off (config/assessments.js): nothing new can be started; a test in progress can be finished.
   const assessmentsOff = (_req, _res, next) => next(new ApplicationError(409, 'ASSESSMENTS_OFF', ASSESSMENTS_OFF_MESSAGE));
   if (testRepository && !assessments) {
@@ -121,8 +120,6 @@ export function createApp({ exerciseReader, exerciseCatalog, students, progressR
       } catch(error) { next(error); }
     });
   }
-  if (!assessments) app.use('/api/v1/cta', assessmentsOff);
-  if (ctaRepository) app.use('/api/v1/cta',createCTARouter(ctaRepository));
   if (progressReader) app.get('/api/v1/progress', async (req, res, next) => {
     try { res.json({ connectives: await progressReader.findForStudent(req.auth.studentId) }); }
     catch (error) { next(error); }

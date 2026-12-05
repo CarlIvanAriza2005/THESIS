@@ -57,8 +57,8 @@ test('research consent HTTP enforcement, ownership, persistence and document rev
       assert.equal(Number((await pool.query('SELECT count(*) FROM research_acknowledgments')).rows[0].count), 0);
     });
 
-    await t.test('direct learning/test/CTA requests are blocked before data is written', async () => {
-      for (const path of ['/progress', '/exercises', '/tests/sets', '/cta/research/submissions']) {
+    await t.test('direct learning/test requests are blocked before data is written', async () => {
+      for (const path of ['/progress', '/exercises', '/tests/sets']) {
         const result = await call(path);
         assert.equal(result.status, 403, path);
         assert.equal(result.body.error.code, 'RESEARCH_CONSENT_REQUIRED');

@@ -5,7 +5,7 @@
 //   same): a participant without a study-form session of a kind is analysed on their older-version
 //   session (v3, v5), converted by proportion; listed in 4.1 and left out of per-level and KR-20.
 // --export: a research export (scripts/export-remediation-metrics.js): students.csv,
-//   test-items.csv, cta_responses.csv, violations.csv, episodes.csv, and (optional) timings.csv and
+//   test-items.csv, violations.csv, episodes.csv, and (optional) timings.csv and
 //   test-flags.csv for the effort screening (thresholds: 2 s + 1 s per intermediate step, from
 //   test-items.csv). Optional: test-violations.csv (mistake codes per test phase) and mastery.csv
 //   (mastery per connective). Test accounts are flagged there
@@ -40,7 +40,6 @@ const optional = flag => (valueOf(flag) ? csvIn(resolve(valueOf(flag)), true) : 
 const inputs = {
   students: csvIn(join(exportDir, 'students.csv'), true),
   testItems: csvIn(join(exportDir, 'test-items.csv')),
-  ctaResponses: csvIn(join(exportDir, 'cta_responses.csv')),
   testViolations: csvIn(join(exportDir, 'test-violations.csv')),
   mastery: csvIn(join(exportDir, 'mastery.csv')),
   violations: csvIn(join(exportDir, 'violations.csv')),

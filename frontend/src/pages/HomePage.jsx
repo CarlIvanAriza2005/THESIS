@@ -34,7 +34,7 @@ export default function HomePage(){
         {data.practiceOpen===false&&<PracticeLocked action={false}/>}
       </section>
       {/* ASSESSMENTS=off on the server: the test and task steps are hidden. */}
-      {!data.assessmentsOff&&<JourneyTracker summary={s} tasksSubmitted={data.tasksSubmitted}/>}
+      {!data.assessmentsOff&&<JourneyTracker summary={s}/>}
       <FocusAreas areas={data.focus}/>
       <GuideCard/>
       <section className="mt-6 grid gap-4 sm:grid-cols-3">

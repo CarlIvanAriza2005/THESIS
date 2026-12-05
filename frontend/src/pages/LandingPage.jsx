@@ -46,15 +46,11 @@ export default function LandingPage(){
         <p>{LANDING.computing}</p>
         <p>Reading a condition correctly is the difference between code that works and a subtle bug.</p>
       </Section>
-      <Section id="thinking" eyebrow="3 · WHY IT MATTERS FOR CRITICAL THINKING" title="Clear reasoning starts with clear logic."
-        visual={<Formula tex={String.raw`\neg(p \land q)`}/>}>
-        <p>Knowing exactly when a statement is true helps you judge arguments, avoid jumping to conclusions, and notice when a claim doesn't follow.</p>
-      </Section>
-      <Section id="different" eyebrow="4 · WHAT MAKES THIS SYSTEM DIFFERENT" title="Rule-based adaptive remediation, with AI to explain.">
+      <Section id="different" eyebrow="3 · WHAT MAKES THIS SYSTEM DIFFERENT" title="Rule-based adaptive remediation, with AI to explain.">
         <p>Every answer is checked by fixed logic rules, not by AI. When you make a mistake, the system identifies which rule was misapplied and adjusts your practice: extra exercises, an easier level when needed, and targeted review for patterns that repeat.</p>
         <p>AI only writes short explanations of your mistakes. It never grades you and is never used in the pre-test or post-test.</p>
       </Section>
-      <Section id="start" eyebrow="5 · HOW IT WORKS" title="Four steps to get started.">
+      <Section id="start" eyebrow="4 · HOW IT WORKS" title="Four steps to get started.">
         <ol className="list-decimal space-y-1 pl-5">
           <li>Create an account and review the privacy and research information.</li>
           <li>Take the pre-test so your starting point is recorded.</li>

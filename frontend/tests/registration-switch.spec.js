@@ -48,7 +48,7 @@ test('quick sign-in: one click enters, a new tab returns to the same number, sig
     if(path==='/auth/quick'){created++;return route.fulfill({status:201,json:{accessToken:token,tokenType:'Bearer',participantCode:'7'}});}
     if(path==='/session')return route.fulfill({json:{role:'student'}});
     if(path==='/research/consent')return route.fulfill({json:{required:false,accepted:false,document:null,acceptedAt:null}});
-    if(path==='/dashboard')return route.fulfill({json:{fullName:null,practiceOpen:false,tasksSubmitted:false,focus:null,nextAction:{action:'take-pretest',to:'/tests'},
+    if(path==='/dashboard')return route.fulfill({json:{fullName:null,practiceOpen:false,focus:null,nextAction:{action:'take-pretest',to:'/tests'},
       summary:{mastered:0,total:5,practiced:0,tests:{pretest:false,posttest:false}},needsAttention:[]}});
     if(path==='/profile')return route.fulfill({json:{email:null,fullName:null,schoolSection:null}});
     return route.abort();});
